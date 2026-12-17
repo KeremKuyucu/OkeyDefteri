@@ -399,23 +399,13 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Column(
       children: [
-        Container(
-          width: 96,
-          height: 96,
-          padding: const EdgeInsets.all(6),
-          decoration: BoxDecoration(
-            color: colorScheme.primaryContainer,
-            borderRadius: BorderRadius.circular(28),
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(22),
-            child: Image.asset(
-              'assets/images/logo.png',
-              fit: BoxFit.cover,
-            ),
-          ),
+        Image.asset(
+          'assets/images/logo_foreground.png',
+          width: 108,
+          height: 108,
+          fit: BoxFit.contain,
         ),
-        const SizedBox(height: 18),
+        const SizedBox(height: 14),
         Text(
           Localization.t('home.okey_defteri'),
           textAlign: TextAlign.center,

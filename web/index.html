@@ -2,19 +2,6 @@
 <html>
 
 <head>
-  <!--
-    If you are serving your web app in a path other than the root, change the
-    href value below to reflect the base path you are serving from.
-
-    The path provided below has to start and end with a slash "/" in order for
-    it to work correctly.
-
-    For more details:
-    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
-
-    This is a placeholder for base href that will be replaced by the value of
-    the `--base-href` argument provided to `flutter build`.
-  -->
   <base href="$FLUTTER_BASE_HREF">
 
   <meta charset="UTF-8">
@@ -22,13 +9,14 @@
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="description" content="Okey Defteri - 101 ve Okey Skor Asistanı">
 
-  <!-- Android & Chrome PWA -->
-  <meta name="theme-color" content="#1E1E24">
+  <!-- Material You Light & Dark Theme Color -->
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F7FBF1">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#101510">
   <meta name="mobile-web-app-capable" content="yes">
 
   <!-- iOS PWA Meta Tags & Icons -->
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Okey Defteri">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
 
@@ -37,51 +25,72 @@
 
   <title>Okey Defteri</title>
 
-  <!-- Premium Yüklenme Ekranı CSS Stilleri -->
   <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg-color: #F7FBF1;
+      --text-color: #181D18;
+      --accent-color: #2E7D32;
+      --track-color: rgba(46, 125, 50, 0.16);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-color: #101510;
+        --text-color: #E1E3DD;
+        --accent-color: #81C784;
+        --track-color: rgba(129, 199, 132, 0.18);
+      }
+    }
+
     body {
-      background-color: #1E1E24;
+      background-color: var(--bg-color);
       margin: 0;
       padding: 0;
       overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
 
     #loading-indicator {
       position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background-color: #1E1E24;
+      inset: 0;
+      background-color: var(--bg-color);
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
       z-index: 999999;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      transition: opacity 0.4s ease-out;
+      transition: opacity 0.35s ease-out, visibility 0.35s ease-out;
       opacity: 1;
     }
 
-    .spinner {
-      width: 50px;
-      height: 50px;
-      border: 3px solid rgba(255, 255, 255, 0.05);
-      border-radius: 50%;
-      border-top-color: #00F2FE;
-      animation: spin 1s ease-in-out infinite;
-      box-shadow: 0 0 15px rgba(0, 242, 254, 0.2);
+    .logo-img {
+      width: 108px;
+      height: 108px;
+      object-fit: contain;
+      margin-bottom: 18px;
     }
 
     .loading-text {
-      margin-top: 20px;
-      color: #E2E8F0;
-      font-size: 1rem;
-      font-weight: 500;
-      letter-spacing: 0.15em;
-      text-transform: uppercase;
-      opacity: 0.8;
-      animation: pulse 1.5s ease-in-out infinite;
+      color: var(--text-color);
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      margin-bottom: 22px;
+    }
+
+    .spinner {
+      width: 32px;
+      height: 32px;
+      border: 3px solid var(--track-color);
+      border-top-color: var(--accent-color);
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
     }
 
     @keyframes spin {
@@ -89,22 +98,25 @@
         transform: rotate(360deg);
       }
     }
-
-    @keyframes pulse {
-
-      0%,
-      100% {
-        opacity: 0.3;
-      }
-
-      50% {
-        opacity: 0.9;
-      }
-    }
   </style>
 
   <script>
     (function () {
+      function hideLoader() {
+        var loader = document.getElementById('loading-indicator');
+        if (!loader || loader.dataset.hiding === '1') return;
+        loader.dataset.hiding = '1';
+        loader.style.opacity = '0';
+        loader.style.visibility = 'hidden';
+        setTimeout(function () {
+          if (loader.parentNode) {
+            loader.parentNode.removeChild(loader);
+          }
+        }, 380);
+      }
+
+      window.addEventListener('flutter-first-frame', hideLoader);
+
       try {
         var savedLang = localStorage.getItem('flutter.app_language');
         var resolvedLang = 'eng';
@@ -119,45 +131,33 @@
             return response.json();
           })
           .then(function (data) {
-            // 1. Dinamik Başlık Güncellemesi
             if (data && data.app && data.app.name) {
               document.title = data.app.name;
-
-              // Yükleme ekranı yazısını da dinamikleştir
               var textEl = document.querySelector('.loading-text');
               if (textEl) textEl.textContent = data.app.name;
             }
-            // 2. Dinamik Açıklama Güncellemesi (SEO)
             var descMeta = document.querySelector('meta[name="description"]');
             if (descMeta && data.about && data.about.description) {
               descMeta.content = data.about.description;
             }
           })
-          .catch(function (err) {
-            // Yükleme hatası durumunda varsayılan statik başlıkları kullan
+          .catch(function () {
             document.title = resolvedLang === 'tur' ? 'Okey Defteri' : 'Okey Notebook';
           });
 
-        // Flutter yüklendiğinde yüklenme ekranını otomatik olarak kapatan MutationObserver
+        // FLT- fallback observer
         var observer = new MutationObserver(function (mutations) {
-          mutations.forEach(function (mutation) {
-            for (var i = 0; i < mutation.addedNodes.length; i++) {
-              var node = mutation.addedNodes[i];
+          for (var m = 0; m < mutations.length; m++) {
+            var added = mutations[m].addedNodes;
+            for (var i = 0; i < added.length; i++) {
+              var node = added[i];
               if (node.nodeName && node.nodeName.startsWith('FLT-')) {
-                var loader = document.getElementById('loading-indicator');
-                if (loader) {
-                  loader.style.opacity = '0';
-                  setTimeout(function () {
-                    if (loader.parentNode) {
-                      loader.parentNode.removeChild(loader);
-                    }
-                  }, 400);
-                }
+                hideLoader();
                 observer.disconnect();
-                break;
+                return;
               }
             }
-          });
+          }
         });
         observer.observe(document.documentElement, { childList: true, subtree: true });
       } catch (e) {
@@ -169,20 +169,13 @@
 </head>
 
 <body>
-  <!-- Yüklenme Ekranı (Flutter yüklendiğinde otomatik kapanır) -->
+  <!-- Yüklenme Ekranı (Flutter ilk karede otomatik kapanır) -->
   <div id="loading-indicator">
-    <div class="spinner"></div>
+    <img src="icons/logo_transparent.png" alt="Okey Defteri" class="logo-img" onerror="this.src='icons/Icon-192.png'">
     <div class="loading-text">Okey Defteri</div>
+    <div class="spinner"></div>
   </div>
 
-  <!--
-    You can customize the "flutter_bootstrap.js" script.
-    This is useful to provide a custom configuration to the Flutter loader
-    or to give the user feedback during the initialization process.
-
-    For more details:
-    * https://docs.flutter.dev/platform-integration/web/initialization
-  -->
   <script src="flutter_bootstrap.js" async></script>
 </body>
 

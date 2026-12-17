@@ -36,11 +36,11 @@ flutter_launcher_icons:
   web:
     generate: true
     image_path: "assets/images/logo.png"
-    background_color: "#0A1A0D"
-    theme_color: "#0A1A0D"
+    background_color: "#101510"
+    theme_color: "#2D6634"
   image_path: "assets/images/logo.png"
-  adaptive_icon_background: "#0A1A0D"
-  adaptive_icon_foreground: "assets/images/logo.png"
+  adaptive_icon_background: "#2D6634"
+  adaptive_icon_foreground: "assets/images/logo_adaptive_foreground.png"
 
 flutter:
   uses-material-design: true
