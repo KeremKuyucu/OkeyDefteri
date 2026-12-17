@@ -138,6 +138,17 @@ class TeamScoreBar extends StatelessWidget {
             mainAxisAlignment:
                 isLeft ? MainAxisAlignment.start : MainAxisAlignment.end,
             children: [
+              if (isLeft) ...[
+                Container(
+                  width: 8,
+                  height: 8,
+                  decoration: BoxDecoration(
+                    color: colorScheme.primary,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                const SizedBox(width: 5),
+              ],
               if (isLeading && isLeft)
                 Padding(
                   padding: const EdgeInsets.only(right: 4),
@@ -163,22 +174,47 @@ class TeamScoreBar extends StatelessWidget {
                   padding: const EdgeInsets.only(left: 4),
                   child: Icon(
                     Icons.emoji_events_rounded,
-                    color: colorScheme.primary,
+                    color: colorScheme.tertiary,
                     size: 15,
                   ),
                 ),
+              if (!isLeft) ...[
+                const SizedBox(width: 5),
+                Container(
+                  width: 8,
+                  height: 8,
+                  decoration: BoxDecoration(
+                    color: colorScheme.tertiary,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              ],
             ],
           ),
           const SizedBox(height: 2),
-          Text(
-            '${team.totalScore}',
-            style: theme.textTheme.headlineSmall?.copyWith(
-              color: scoreColor,
-              fontWeight: FontWeight.w800,
-              fontFeatures: AppTheme.tabularFigures,
-              height: 1.15,
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 200),
+            transitionBuilder: (child, animation) => FadeTransition(
+              opacity: animation,
+              child: SlideTransition(
+                position: Tween<Offset>(
+                  begin: const Offset(0, 0.25),
+                  end: Offset.zero,
+                ).animate(animation),
+                child: child,
+              ),
             ),
-            textAlign: isLeft ? TextAlign.left : TextAlign.right,
+            child: Text(
+              '${team.totalScore}',
+              key: ValueKey<int>(team.totalScore),
+              style: theme.textTheme.headlineSmall?.copyWith(
+                color: scoreColor,
+                fontWeight: FontWeight.w800,
+                fontFeatures: AppTheme.tabularFigures,
+                height: 1.15,
+              ),
+              textAlign: isLeft ? TextAlign.left : TextAlign.right,
+            ),
           ),
           Text(
             '${team.player1.name} + ${team.player2.name}',

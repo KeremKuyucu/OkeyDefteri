@@ -141,51 +141,64 @@ class _PastGamesScreenState extends State<PastGamesScreen> {
     final colorScheme = theme.colorScheme;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(Localization.t('past_games.title')),
-      ),
-      body: _loading
-          ? Center(
-              child: CircularProgressIndicator(color: colorScheme.primary),
+      body: CustomScrollView(
+        slivers: [
+          SliverAppBar.medium(
+            title: Text(Localization.t('past_games.title')),
+          ),
+          if (_loading)
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: Center(
+                child: CircularProgressIndicator(color: colorScheme.primary),
+              ),
             )
-          : _games.isEmpty
-              ? Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(32),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          width: 72,
-                          height: 72,
-                          decoration: BoxDecoration(
-                            color: colorScheme.surfaceContainerHigh,
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(
-                            Icons.sports_esports_outlined,
-                            size: 36,
-                            color: colorScheme.onSurfaceVariant,
-                          ),
+          else if (_games.isEmpty)
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(32),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 72,
+                        height: 72,
+                        decoration: BoxDecoration(
+                          color: colorScheme.surfaceContainerHigh,
+                          shape: BoxShape.circle,
                         ),
-                        const SizedBox(height: 16),
-                        Text(
-                          Localization.t('past_games.no_games'),
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            color: colorScheme.onSurfaceVariant,
-                          ),
+                        child: Icon(
+                          Icons.sports_esports_outlined,
+                          size: 36,
+                          color: colorScheme.onSurfaceVariant,
                         ),
-                      ],
-                    ),
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        Localization.t('past_games.no_games'),
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
                   ),
-                )
-              : ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                  itemCount: _games.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 12),
-                  itemBuilder: (context, index) =>
-                      _buildGameCard(context, _games[index]),
                 ),
+              ),
+            )
+          else
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+              sliver: SliverList.separated(
+                itemCount: _games.length,
+                separatorBuilder: (_, _) => const SizedBox(height: 12),
+                itemBuilder: (context, index) =>
+                    _buildGameCard(context, _games[index]),
+              ),
+            ),
+        ],
+      ),
     );
   }
 

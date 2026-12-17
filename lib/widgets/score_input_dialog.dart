@@ -7,16 +7,32 @@ import '../theme/app_theme.dart';
 
 class CalculatorDialog extends StatefulWidget {
   final String title;
+  final bool isAmericano;
+  final int? cantOpenPoints;
 
-  const CalculatorDialog({super.key, required this.title});
+  const CalculatorDialog({
+    super.key,
+    required this.title,
+    this.isAmericano = false,
+    this.cantOpenPoints,
+  });
 
-  static Future<int?> show(BuildContext context, {required String title}) {
+  static Future<int?> show(
+    BuildContext context, {
+    required String title,
+    bool isAmericano = false,
+    int? cantOpenPoints,
+  }) {
     return showModalBottomSheet<int>(
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
       useSafeArea: true,
-      builder: (ctx) => CalculatorDialog(title: title),
+      builder: (ctx) => CalculatorDialog(
+        title: title,
+        isAmericano: isAmericano,
+        cantOpenPoints: cantOpenPoints,
+      ),
     );
   }
 
@@ -26,17 +42,13 @@ class CalculatorDialog extends StatefulWidget {
 
 class _CalculatorDialogState extends State<CalculatorDialog> {
   final List<int> _numbers = [];
-  String _currentInput = '';
 
   int get _total => _numbers.fold(0, (sum, n) => sum + n);
 
-  void _addNumber() {
-    if (_currentInput.isNotEmpty) {
-      setState(() {
-        _numbers.add(int.parse(_currentInput));
-        _currentInput = '';
-      });
-    }
+  void _addTile(int value) {
+    setState(() {
+      _numbers.add(value);
+    });
   }
 
   void _removeLastNumber() {
@@ -47,23 +59,8 @@ class _CalculatorDialogState extends State<CalculatorDialog> {
     }
   }
 
-  void _onDigit(String digit) {
-    setState(() {
-      _currentInput += digit;
-    });
-  }
-
-  void _onBackspace() {
-    if (_currentInput.isNotEmpty) {
-      setState(() {
-        _currentInput = _currentInput.substring(0, _currentInput.length - 1);
-      });
-    }
-  }
-
   void _onClear() {
     setState(() {
-      _currentInput = '';
       _numbers.clear();
     });
   }
@@ -72,8 +69,7 @@ class _CalculatorDialogState extends State<CalculatorDialog> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final previewTotal =
-        _total + (_currentInput.isNotEmpty ? int.tryParse(_currentInput) ?? 0 : 0);
+    final scoreColors = OkeyScoreColors.of(context);
 
     return SafeArea(
       top: false,
@@ -121,81 +117,63 @@ class _CalculatorDialogState extends State<CalculatorDialog> {
             ),
             const SizedBox(height: 14),
 
-            // Girilen taşlar
-            Card.filled(
-              color: colorScheme.surfaceContainerHigh,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 52, maxHeight: 112),
-                child: Padding(
-                  padding: const EdgeInsets.all(10),
-                  child: _numbers.isEmpty
-                      ? Align(
-                          alignment: Alignment.centerLeft,
-                          child: Text(
-                            '0',
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: colorScheme.onSurfaceVariant,
-                              fontFeatures: AppTheme.tabularFigures,
-                            ),
-                          ),
-                        )
-                      : SingleChildScrollView(
-                          child: Wrap(
-                            spacing: 6,
-                            runSpacing: 6,
-                            children: [
-                              for (int i = 0; i < _numbers.length; i++)
-                                InputChip(
-                                  label: Text(
-                                    '${_numbers[i]}',
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.w700,
-                                      fontFeatures: AppTheme.tabularFigures,
-                                    ),
-                                  ),
-                                  onDeleted: () {
-                                    setState(() => _numbers.removeAt(i));
-                                  },
-                                ),
-                            ],
-                          ),
-                        ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
-
-            // Mevcut giriş ve toplam
+            // Eklenen taşlar + toplam göstergesi
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 14,
-                    ),
-                    decoration: BoxDecoration(
-                      color: colorScheme.surfaceContainerHighest,
+                  child: Card.filled(
+                    color: colorScheme.surfaceContainerHigh,
+                    shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
                     ),
-                    child: Text(
-                      _currentInput.isEmpty ? '0' : _currentInput,
-                      style: theme.textTheme.headlineSmall?.copyWith(
-                        color: colorScheme.onSurface,
-                        fontWeight: FontWeight.w700,
-                        fontFeatures: AppTheme.tabularFigures,
+                    child: ConstrainedBox(
+                      constraints:
+                          const BoxConstraints(minHeight: 54, maxHeight: 108),
+                      child: Padding(
+                        padding: const EdgeInsets.all(10),
+                        child: _numbers.isEmpty
+                            ? Align(
+                                alignment: Alignment.centerLeft,
+                                child: Text(
+                                  Localization.t('game.calc_empty_hint'),
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: colorScheme.onSurfaceVariant,
+                                  ),
+                                ),
+                              )
+                            : SingleChildScrollView(
+                                child: Wrap(
+                                  spacing: 6,
+                                  runSpacing: 6,
+                                  children: [
+                                    for (int i = 0; i < _numbers.length; i++)
+                                      InputChip(
+                                        label: Text(
+                                          '${_numbers[i]}',
+                                          style: const TextStyle(
+                                            fontWeight: FontWeight.w700,
+                                            fontFeatures:
+                                                AppTheme.tabularFigures,
+                                          ),
+                                        ),
+                                        visualDensity: VisualDensity.compact,
+                                        onDeleted: () {
+                                          setState(
+                                              () => _numbers.removeAt(i));
+                                        },
+                                      ),
+                                  ],
+                                ),
+                              ),
                       ),
-                      textAlign: TextAlign.right,
                     ),
                   ),
                 ),
                 const SizedBox(width: 10),
                 Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 18,
+                    horizontal: 16,
                     vertical: 14,
                   ),
                   decoration: BoxDecoration(
@@ -213,20 +191,89 @@ class _CalculatorDialogState extends State<CalculatorDialog> {
                 ),
               ],
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
 
-            // Numpad
-            _buildNumpad(context),
+            // Hızlı bonus / açamadı kısayolları
+            if (widget.isAmericano || widget.cantOpenPoints != null) ...[
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  if (widget.isAmericano) ...[
+                    ActionChip(
+                      avatar: Icon(
+                        Icons.style_rounded,
+                        size: 16,
+                        color: scoreColors.onWarningContainer,
+                      ),
+                      backgroundColor: scoreColors.warningContainer,
+                      label: Text(
+                        Localization.t('game.calc_okey_bonus'),
+                        style: TextStyle(
+                          color: scoreColors.onWarningContainer,
+                          fontWeight: FontWeight.w700,
+                          fontFeatures: AppTheme.tabularFigures,
+                        ),
+                      ),
+                      onPressed: () => _addTile(30),
+                    ),
+                    ActionChip(
+                      avatar: Icon(
+                        Icons.auto_awesome_rounded,
+                        size: 16,
+                        color: scoreColors.onSpecialContainer,
+                      ),
+                      backgroundColor: scoreColors.specialContainer,
+                      label: Text(
+                        Localization.t('game.calc_joker_bonus'),
+                        style: TextStyle(
+                          color: scoreColors.onSpecialContainer,
+                          fontWeight: FontWeight.w700,
+                          fontFeatures: AppTheme.tabularFigures,
+                        ),
+                      ),
+                      onPressed: () => _addTile(50),
+                    ),
+                  ],
+                  if (!widget.isAmericano && widget.cantOpenPoints != null)
+                    ActionChip(
+                      avatar: Icon(
+                        Icons.block_rounded,
+                        size: 16,
+                        color: colorScheme.onErrorContainer,
+                      ),
+                      backgroundColor: colorScheme.errorContainer,
+                      label: Text(
+                        Localization.t(
+                          'game.calc_cant_open',
+                          args: [widget.cantOpenPoints],
+                        ),
+                        style: TextStyle(
+                          color: colorScheme.onErrorContainer,
+                          fontWeight: FontWeight.w700,
+                          fontFeatures: AppTheme.tabularFigures,
+                        ),
+                      ),
+                      onPressed: () =>
+                          Navigator.pop(context, widget.cantOpenPoints),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 12),
+            ],
+
+            // 1-13 Tek Dokunuşlu Taş Grid'i
+            _buildTileGrid(context),
             const SizedBox(height: 16),
 
             // Onay butonu
             SizedBox(
               height: 52,
               child: FilledButton.icon(
-                onPressed: () => Navigator.pop(context, previewTotal),
+                onPressed: () => Navigator.pop(context, _total),
                 icon: const Icon(Icons.check_circle_outline_rounded),
                 label: Text(
-                  'Onayla ($previewTotal puan)',
+                  Localization.t('game.calc_confirm', args: [_total]),
                   style: const TextStyle(
                     fontWeight: FontWeight.w700,
                     fontFeatures: AppTheme.tabularFigures,
@@ -240,7 +287,7 @@ class _CalculatorDialogState extends State<CalculatorDialog> {
     );
   }
 
-  Widget _buildNumpad(BuildContext context) {
+  Widget _buildTileGrid(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final scoreColors = OkeyScoreColors.of(context);
 
@@ -248,82 +295,61 @@ class _CalculatorDialogState extends State<CalculatorDialog> {
       children: [
         Row(
           children: [
-            _numButton(context, '1'),
-            _numButton(context, '2'),
-            _numButton(context, '3'),
-            _actionButton(
-              Icons.backspace_outlined,
-              _onBackspace,
-              scoreColors.warningContainer,
-              scoreColors.onWarningContainer,
-            ),
+            for (int n = 1; n <= 5; n++) _tileButton(context, n),
           ],
         ),
         const SizedBox(height: 6),
         Row(
           children: [
-            _numButton(context, '4'),
-            _numButton(context, '5'),
-            _numButton(context, '6'),
-            _actionButton(
-              Icons.add_circle_outline_rounded,
-              _addNumber,
-              scoreColors.goodContainer,
-              scoreColors.onGoodContainer,
-            ),
+            for (int n = 6; n <= 10; n++) _tileButton(context, n),
           ],
         ),
         const SizedBox(height: 6),
         Row(
           children: [
-            _numButton(context, '7'),
-            _numButton(context, '8'),
-            _numButton(context, '9'),
-            _actionButton(
-              Icons.remove_circle_outline_rounded,
-              _removeLastNumber,
-              colorScheme.errorContainer,
-              colorScheme.onErrorContainer,
+            for (int n = 11; n <= 13; n++) _tileButton(context, n),
+            _actionTileButton(
+              icon: Icons.backspace_outlined,
+              tooltip: Localization.t('common.undo'),
+              bgColor: scoreColors.warningContainer,
+              fgColor: scoreColors.onWarningContainer,
+              onTap: _numbers.isNotEmpty ? _removeLastNumber : null,
             ),
-          ],
-        ),
-        const SizedBox(height: 6),
-        Row(
-          children: [
-            _actionButton(
-              Icons.clear_all_rounded,
-              _onClear,
-              colorScheme.surfaceContainerHighest,
-              colorScheme.onSurfaceVariant,
+            _actionTileButton(
+              icon: Icons.clear_all_rounded,
+              tooltip: Localization.t('common.clear'),
+              bgColor: colorScheme.errorContainer,
+              fgColor: colorScheme.onErrorContainer,
+              onTap: _numbers.isNotEmpty ? _onClear : null,
             ),
-            _numButton(context, '0'),
-            const Expanded(flex: 2, child: SizedBox.shrink()),
           ],
         ),
       ],
     );
   }
 
-  Widget _numButton(BuildContext context, String digit) {
+  Widget _tileButton(BuildContext context, int value) {
     final colorScheme = Theme.of(context).colorScheme;
     return Expanded(
       child: Padding(
         padding: const EdgeInsets.all(3),
         child: FilledButton.tonal(
-          onPressed: () => _onDigit(digit),
+          onPressed: () => _addTile(value),
           style: FilledButton.styleFrom(
             backgroundColor: colorScheme.surfaceContainerHigh,
             foregroundColor: colorScheme.onSurface,
             padding: const EdgeInsets.symmetric(vertical: 14),
+            minimumSize: Size.zero,
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(14),
             ),
           ),
           child: Text(
-            digit,
+            '$value',
             style: const TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.w600,
+              fontSize: 18,
+              fontWeight: FontWeight.w700,
               fontFeatures: AppTheme.tabularFigures,
             ),
           ),
@@ -332,26 +358,32 @@ class _CalculatorDialogState extends State<CalculatorDialog> {
     );
   }
 
-  Widget _actionButton(
-    IconData icon,
-    VoidCallback onTap,
-    Color bgColor,
-    Color fgColor,
-  ) {
+  Widget _actionTileButton({
+    required IconData icon,
+    required String tooltip,
+    required Color bgColor,
+    required Color fgColor,
+    required VoidCallback? onTap,
+  }) {
     return Expanded(
       child: Padding(
         padding: const EdgeInsets.all(3),
-        child: FilledButton.tonal(
-          onPressed: onTap,
-          style: FilledButton.styleFrom(
-            backgroundColor: bgColor,
-            foregroundColor: fgColor,
-            padding: const EdgeInsets.symmetric(vertical: 14),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
+        child: Tooltip(
+          message: tooltip,
+          child: FilledButton.tonal(
+            onPressed: onTap,
+            style: FilledButton.styleFrom(
+              backgroundColor: bgColor,
+              foregroundColor: fgColor,
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              minimumSize: Size.zero,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
             ),
+            child: Icon(icon, size: 22),
           ),
-          child: Icon(icon, size: 24),
         ),
       ),
     );
@@ -557,7 +589,7 @@ class _ScoreInputDialogState extends State<ScoreInputDialog> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  'Taş Hesaplama Yöntemi',
+                  Localization.t('game.calc_method_title'),
                   style: theme.textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
@@ -575,14 +607,14 @@ class _ScoreInputDialogState extends State<ScoreInputDialog> {
                       color: colorScheme.onPrimaryContainer,
                     ),
                     title: Text(
-                      'Hesap Makinesi',
+                      Localization.t('game.calc_method_calculator'),
                       style: TextStyle(
                         color: colorScheme.onPrimaryContainer,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
                     subtitle: Text(
-                      'Taşları tek tek girin, otomatik toplanır',
+                      Localization.t('game.calc_method_calculator_desc'),
                       style: TextStyle(
                         color: colorScheme.onPrimaryContainer
                             .withValues(alpha: 0.8),
@@ -607,11 +639,13 @@ class _ScoreInputDialogState extends State<ScoreInputDialog> {
                       Icons.edit_rounded,
                       color: colorScheme.primary,
                     ),
-                    title: const Text(
-                      'Direkt Giriş',
-                      style: TextStyle(fontWeight: FontWeight.w700),
+                    title: Text(
+                      Localization.t('game.calc_method_direct'),
+                      style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
-                    subtitle: const Text('Toplam puanı kendiniz yazın'),
+                    subtitle: Text(
+                      Localization.t('game.calc_method_direct_desc'),
+                    ),
                     trailing: const Icon(Icons.chevron_right_rounded),
                     onTap: () => Navigator.pop(sheetCtx, 'manual'),
                   ),
@@ -628,7 +662,7 @@ class _ScoreInputDialogState extends State<ScoreInputDialog> {
         if (!mounted) return;
         final calcResult = await CalculatorDialog.show(
           context,
-          title: 'Kalan Taşları Hesapla',
+          title: Localization.t('game.calc_title'),
         );
         if (calcResult != null && mounted) {
           _addScore(type, manualPoints: calcResult);
@@ -658,9 +692,9 @@ class _ScoreInputDialogState extends State<ScoreInputDialog> {
                 fontWeight: FontWeight.w700,
                 fontFeatures: AppTheme.tabularFigures,
               ),
-          decoration: const InputDecoration(
-            hintText: 'Puan giriniz',
-            suffixText: 'puan',
+          decoration: InputDecoration(
+            hintText: Localization.t('game.enter_points_hint'),
+            suffixText: Localization.t('common.points_unit'),
           ),
         ),
         actions: [
@@ -740,7 +774,7 @@ class _ScoreInputDialogState extends State<ScoreInputDialog> {
                         ),
                       ),
                       Text(
-                        'Puan: ${widget.player.totalScore} • ${Localization.t('game.round', args: [widget.currentRound])}',
+                        '${Localization.t('game.score_label', args: [widget.player.totalScore])} • ${Localization.t('game.round', args: [widget.currentRound])}',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: colorScheme.onSurfaceVariant,
                           fontFeatures: AppTheme.tabularFigures,
@@ -780,11 +814,13 @@ class _ScoreInputDialogState extends State<ScoreInputDialog> {
                           size: 18,
                         ),
                         const SizedBox(width: 6),
-                        Text(
-                          'Çiftli Gidiyor — Taş puanı ×2 uygulanacak',
-                          style: theme.textTheme.labelMedium?.copyWith(
-                            color: scoreColors.onWarningContainer,
-                            fontWeight: FontWeight.w700,
+                        Flexible(
+                          child: Text(
+                            Localization.t('game.ciftli_banner'),
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              color: scoreColors.onWarningContainer,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                       ],
@@ -794,7 +830,7 @@ class _ScoreInputDialogState extends State<ScoreInputDialog> {
               ),
 
             // BİTİRME bölümü
-            _buildSectionHeader(context, 'BİTİRME'),
+            _buildSectionHeader(context, Localization.t('game.section_finish')),
             const SizedBox(height: 8),
             _buildScoreTile(
               context,
@@ -830,7 +866,10 @@ class _ScoreInputDialogState extends State<ScoreInputDialog> {
             const SizedBox(height: 18),
 
             // CEZA bölümü
-            _buildSectionHeader(context, 'CEZA'),
+            _buildSectionHeader(
+              context,
+              Localization.t('game.section_penalty'),
+            ),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
@@ -838,7 +877,7 @@ class _ScoreInputDialogState extends State<ScoreInputDialog> {
               children: [
                 FilterChip(
                   selected: _isOkeyFinish,
-                  label: const Text('Rakip Okey Attı (×2)'),
+                  label: Text(Localization.t('game.opponent_okey_x2')),
                   selectedColor: scoreColors.warningContainer,
                   checkmarkColor: scoreColors.onWarningContainer,
                   labelStyle: TextStyle(
@@ -854,7 +893,7 @@ class _ScoreInputDialogState extends State<ScoreInputDialog> {
                 ),
                 FilterChip(
                   selected: _isEldenFinish,
-                  label: const Text('Rakip Elden Bitti (×2)'),
+                  label: Text(Localization.t('game.opponent_elden_x2')),
                   selectedColor: colorScheme.secondaryContainer,
                   checkmarkColor: colorScheme.onSecondaryContainer,
                   labelStyle: TextStyle(
@@ -913,7 +952,7 @@ class _ScoreInputDialogState extends State<ScoreInputDialog> {
             const SizedBox(height: 18),
 
             // MANUEL GİRİŞ bölümü
-            _buildSectionHeader(context, 'MANUEL GİRİŞ'),
+            _buildSectionHeader(context, Localization.t('game.section_manual')),
             const SizedBox(height: 8),
             _buildScoreTile(
               context,
@@ -971,6 +1010,7 @@ class _ScoreInputDialogState extends State<ScoreInputDialog> {
     final theme = Theme.of(context);
     final isNegative = type.defaultPoints < 0;
     final isFinish = type.isFinishType;
+    final unit = Localization.t('common.points_unit');
 
     return Card.filled(
       color: containerColor,
@@ -1044,11 +1084,11 @@ class _ScoreInputDialogState extends State<ScoreInputDialog> {
                     Text(
                       isManual
                           ? (type == ScoreType.eldeKalanTaslar
-                              ? 'Hesap makinesi veya direkt giriş'
-                              : 'Puanı manuel giriniz')
+                              ? Localization.t('game.manual_remaining_hint')
+                              : Localization.t('game.manual_direct_hint'))
                           : (isFinish
-                              ? '${isNegative ? "" : "+"}${type.defaultPoints} puan • ${Localization.t('game.points_with_win')}'
-                              : '${isNegative ? "" : "+"}${type.defaultPoints} puan'),
+                              ? '${isNegative ? "" : "+"}${type.defaultPoints} $unit • ${Localization.t('game.points_with_win')}'
+                              : '${isNegative ? "" : "+"}${type.defaultPoints} $unit'),
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: onContainerColor.withValues(alpha: 0.78),
                         fontFeatures: AppTheme.tabularFigures,

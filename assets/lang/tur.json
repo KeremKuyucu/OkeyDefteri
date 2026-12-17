@@ -20,7 +20,12 @@
     "send": "Gönder",
     "finished": "Bitti",
     "ongoing": "Devam Ediyor",
-    "share": "Paylaş"
+    "share": "Paylaş",
+    "points_unit": "puan",
+    "points_short": "p",
+    "confirm": "Onayla",
+    "clear": "Temizle",
+    "dismiss": "Kapat"
   },
   "settings": {
     "title": "Ayarlar",
@@ -55,7 +60,10 @@
     "palette_felt_green": "Çuha Yeşili",
     "palette_lavender": "Lavanta",
     "palette_ocean_blue": "Okyanus Mavisi",
-    "palette_terracotta": "Terracotta"
+    "palette_terracotta": "Terracotta",
+    "theme_preview_title": "Canlı Önizleme",
+    "theme_preview_good": "Bitiş (-101)",
+    "theme_preview_penalty": "Ceza (+101)"
   },
   "cloud": {
     "title": "Bulut Yedekleme",
@@ -138,7 +146,29 @@
     "points_with_win": "+1 🏆 Galibiyet",
     "teammate_badge": "Eş",
     "teammate_no_penalty": "Takım arkadaşı ceza almaz",
-    "table_banter": "Masa Muhabbeti"
+    "table_banter": "Masa Muhabbeti",
+    "enter_round_end": "El Sonu Gir",
+    "score_label": "Puan: {0}",
+    "ciftli_banner": "Çiftli Gidiyor — Taş puanı ×2 uygulanacak",
+    "section_finish": "BİTİRME",
+    "section_penalty": "CEZA",
+    "section_manual": "MANUEL GİRİŞ",
+    "opponent_okey_x2": "Rakip Okey Attı (×2)",
+    "opponent_elden_x2": "Rakip Elden Bitti (×2)",
+    "manual_remaining_hint": "Hesap makinesi veya direkt giriş",
+    "manual_direct_hint": "Puanı manuel giriniz",
+    "calc_method_title": "Taş Hesaplama Yöntemi",
+    "calc_method_calculator": "Hesap Makinesi",
+    "calc_method_calculator_desc": "Taşlara tek dokunarak otomatik topla",
+    "calc_method_direct": "Direkt Giriş",
+    "calc_method_direct_desc": "Toplam puanı kendiniz yazın",
+    "calc_title": "Kalan Taşları Hesapla",
+    "calc_empty_hint": "Taşlara dokunarak toplamı oluşturun",
+    "calc_confirm": "Onayla ({0} puan)",
+    "calc_okey_bonus": "Okey (+30)",
+    "calc_joker_bonus": "Joker (+50)",
+    "calc_cant_open": "Açamadı ({0})",
+    "enter_points_hint": "Puan giriniz"
   },
   "new_game": {
     "title": "Yeni Oyun",
@@ -203,7 +233,10 @@
     "hint": "Silmek istediğiniz işlemin üstüne basılı tutun",
     "no_scores": "Henüz skor girişi yok",
     "round": "Tur: {0}",
-    "round_caused_by": "⚔️ Alan: {0}"
+    "round_caused_by": "⚔️ Alan: {0}",
+    "badge_ciftli": "×2 ÇİFTLİ",
+    "badge_okey": "×2 OKEY",
+    "badge_causer_ciftli": "×2 RAKİP ÇİFTLİ"
   },
   "stats": {
     "title": "İstatistikler",
@@ -219,7 +252,9 @@
     "total": "Toplam",
     "no_scores": "Henüz skor girişi yok",
     "error_type": "Hata Türü",
-    "win_with_emoji": "🏆 Galibiyet"
+    "win_with_emoji": "🏆 Galibiyet",
+    "score_trend": "Tur Bazlı Puan Grafiği",
+    "round_short": "T{0}"
   },
   "score_types": {
     "islek_atti": "İşlek Attı",
@@ -363,7 +398,9 @@
     "ground_card_limit": "Her oyuncu oyun boyunca en fazla 3 kez sırası dışında yerden kart alabilir.",
     "last_round": "Son tur! 👑",
     "game_rules": "Americano Kuralları",
-    "rules_text": "Her turda belirli bir kombinasyonu açmanız gerekir.\n\nNormal bitme: -30 puan \u2022 Okey atarak bitme: -100 puan\nOkey elinde kaldı: +30 puan \u2022 İşlek atma: +50 puan \u2022 Hile: +50 puan\n\nYerden kart: Sıranızda düşen kartı alabilirsiniz. Diğer oyuncular desteden ceza kartı çekerek yerden alabilir (maks 3 kez)."
+    "rules_text": "Her turda belirli bir kombinasyonu açmanız gerekir.\n\nNormal bitme: -30 puan \u2022 Okey atarak bitme: -100 puan\nOkey elinde kaldı: +30 puan \u2022 İşlek atma: +50 puan \u2022 Hile: +50 puan\n\nYerden kart: Sıranızda düşen kartı alabilirsiniz. Diğer oyuncular desteden ceza kartı çekerek yerden alabilir (maks 3 kez).",
+    "joker_info": "Joker = 50 puan",
+    "points_value": "{0} puan"
   },
   "normal_okey": {
     "title": "Normal Okey",
@@ -389,7 +426,12 @@
     "filter_least_penalty": "En Az Ceza",
     "no_data_title": "Henüz Karne Yok",
     "no_data_desc": "Tamamlanan maçlar arttıkça burada oyuncu istatistikleri ve ikili uyumları belirecek.",
-    "no_duo_yet": "Henüz eşli maç verisi bulunamadı."
+    "no_duo_yet": "Henüz eşli maç verisi bulunamadı.",
+    "matches_summary": "{0} Maç • {1} Galibiyet (%{2})",
+    "avg_score": "Ort. {0}p",
+    "stat_islek": "🎯 İşlek",
+    "stat_okey": "🃏 Okey",
+    "best_partner_prefix": "En uyumlu eş: "
   },
   "rules": {
     "tab_101": "🀄 101 Okey",

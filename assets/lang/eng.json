@@ -21,7 +21,12 @@
     "field_required": "This field is required",
     "finished": "Finished",
     "ongoing": "Ongoing",
-    "share": "Share"
+    "share": "Share",
+    "points_unit": "pts",
+    "points_short": "pts",
+    "confirm": "Confirm",
+    "clear": "Clear",
+    "dismiss": "Dismiss"
   },
   "settings": {
     "title": "Settings",
@@ -56,7 +61,10 @@
     "palette_felt_green": "Felt Green",
     "palette_lavender": "Lavender",
     "palette_ocean_blue": "Ocean Blue",
-    "palette_terracotta": "Terracotta"
+    "palette_terracotta": "Terracotta",
+    "theme_preview_title": "Live Preview",
+    "theme_preview_good": "Finish (-101)",
+    "theme_preview_penalty": "Penalty (+101)"
   },
   "cloud": {
     "title": "Cloud Backup",
@@ -139,7 +147,29 @@
     "points_with_win": "+1 🏆 Win",
     "teammate_badge": "Partner",
     "teammate_no_penalty": "Teammate receives no penalty",
-    "table_banter": "Table Banter"
+    "table_banter": "Table Banter",
+    "enter_round_end": "Enter Round End",
+    "score_label": "Score: {0}",
+    "ciftli_banner": "Going Pairs — Tile points ×2 will apply",
+    "section_finish": "FINISH",
+    "section_penalty": "PENALTY",
+    "section_manual": "MANUAL ENTRY",
+    "opponent_okey_x2": "Opponent Okey Finish (×2)",
+    "opponent_elden_x2": "Opponent Hand Finish (×2)",
+    "manual_remaining_hint": "Calculator or direct entry",
+    "manual_direct_hint": "Enter points manually",
+    "calc_method_title": "Tile Calculation Method",
+    "calc_method_calculator": "Tile Calculator",
+    "calc_method_calculator_desc": "Tap tiles to sum automatically",
+    "calc_method_direct": "Direct Entry",
+    "calc_method_direct_desc": "Type total points directly",
+    "calc_title": "Calculate Remaining Tiles",
+    "calc_empty_hint": "Tap tiles to build the total",
+    "calc_confirm": "Confirm ({0} pts)",
+    "calc_okey_bonus": "Okey (+30)",
+    "calc_joker_bonus": "Joker (+50)",
+    "calc_cant_open": "Couldn't Open ({0})",
+    "enter_points_hint": "Enter points"
   },
   "new_game": {
     "title": "New Game",
@@ -204,7 +234,10 @@
     "hint": "Long press on the action you want to delete",
     "no_scores": "No scores entered yet",
     "round": "Round: {0}",
-    "round_caused_by": "⚔️ Caused by: {0}"
+    "round_caused_by": "⚔️ Caused by: {0}",
+    "badge_ciftli": "×2 PAIRS",
+    "badge_okey": "×2 OKEY",
+    "badge_causer_ciftli": "×2 OPP. PAIRS"
   },
   "stats": {
     "title": "Statistics",
@@ -220,7 +253,9 @@
     "total": "Total",
     "no_scores": "No scores entered yet",
     "error_type": "Error Type",
-    "win_with_emoji": "🏆 Win"
+    "win_with_emoji": "🏆 Win",
+    "score_trend": "Round-by-Round Score Trend",
+    "round_short": "R{0}"
   },
   "score_types": {
     "islek_atti": "Threw Islek",
@@ -364,7 +399,9 @@
     "ground_card_limit": "Each player may take a ground card out of turn at most 3 times per game.",
     "last_round": "Final round! 👑",
     "game_rules": "Americano Rules",
-    "rules_text": "Each round requires opening a specific combination.\n\nGround card: You may take the top discard on your turn. Other players may draw a penalty card to take it (max 3 times).\n\nJoker = 50 pts \u2022 Misplay = 50 pts \u2022 Cheating = 50 pts"
+    "rules_text": "Each round requires opening a specific combination.\n\nGround card: You may take the top discard on your turn. Other players may draw a penalty card to take it (max 3 times).\n\nJoker = 50 pts \u2022 Misplay = 50 pts \u2022 Cheating = 50 pts",
+    "joker_info": "Joker = 50 pts",
+    "points_value": "{0} pts"
   },
   "normal_okey": {
     "title": "Classic Okey",
@@ -390,7 +427,12 @@
     "filter_least_penalty": "Least Penalty",
     "no_data_title": "No Profiles Yet",
     "no_data_desc": "As matches are completed, player statistics and duo synergies will appear here.",
-    "no_duo_yet": "No team match data recorded yet."
+    "no_duo_yet": "No team match data recorded yet.",
+    "matches_summary": "{0} Matches • {1} Wins ({2}%)",
+    "avg_score": "Avg. {0} pts",
+    "stat_islek": "🎯 Misplay",
+    "stat_okey": "🃏 Okey",
+    "best_partner_prefix": "Best partner: "
   },
   "rules": {
     "tab_101": "🀄 101 Okey",

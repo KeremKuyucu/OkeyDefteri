@@ -7,6 +7,7 @@ import '../models/game_models.dart';
 import '../services/auth_service.dart';
 import '../services/cloud_service.dart';
 import '../services/localization_service.dart';
+import '../services/settings_service.dart';
 import '../services/storage_service.dart';
 import '../widgets/active_game_card.dart';
 import '../widgets/cloud_backup_sheet.dart';
@@ -30,11 +31,13 @@ class _HomeScreenState extends State<HomeScreen> {
   Game? _activeGame;
   int _totalGames = 0;
   bool _isSyncing = false;
+  late bool _quickTipsDismissed;
   StreamSubscription<AuthState>? _authSub;
 
   @override
   void initState() {
     super.initState();
+    _quickTipsDismissed = SettingsService.getQuickTipsDismissed();
     _loadData();
     _authSub = AuthService.authStateChanges.listen((data) {
       if (data.event == AuthChangeEvent.signedIn) {
@@ -307,45 +310,51 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               const SizedBox(height: 12),
 
-              // İkincil navigasyon kartları
-              _HomeActionCard(
-                icon: Icons.history_rounded,
-                label: Localization.t('home.past_games'),
-                subtitle: Localization.t(
-                  'home.past_games_info',
-                  args: [_totalGames],
+              // İkincil navigasyon bento satırı (Geçmiş Oyunlar + Oyuncu Karneleri)
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      child: _HomeCompactCard(
+                        icon: Icons.history_rounded,
+                        label: Localization.t('home.past_games'),
+                        subtitle: Localization.t(
+                          'home.past_games_info',
+                          args: [_totalGames],
+                        ),
+                        iconContainerColor: colorScheme.secondaryContainer,
+                        iconColor: colorScheme.onSecondaryContainer,
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => const PastGamesScreen(),
+                            ),
+                          ).then((_) => _loadData());
+                        },
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _HomeCompactCard(
+                        icon: Icons.emoji_events_rounded,
+                        label: Localization.t('home.career'),
+                        subtitle: Localization.t('home.career_subtitle'),
+                        iconContainerColor: colorScheme.tertiaryContainer,
+                        iconColor: colorScheme.onTertiaryContainer,
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => const CareerScreen(),
+                            ),
+                          ).then((_) => _loadData());
+                        },
+                      ),
+                    ),
+                  ],
                 ),
-                containerColor: colorScheme.surfaceContainerLow,
-                contentColor: colorScheme.onSurface,
-                iconContainerColor: colorScheme.secondaryContainer,
-                iconColor: colorScheme.onSecondaryContainer,
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => const PastGamesScreen(),
-                    ),
-                  ).then((_) => _loadData());
-                },
-              ),
-              const SizedBox(height: 12),
-
-              _HomeActionCard(
-                icon: Icons.emoji_events_rounded,
-                label: Localization.t('home.career'),
-                subtitle: Localization.t('home.career_subtitle'),
-                containerColor: colorScheme.surfaceContainerLow,
-                contentColor: colorScheme.onSurface,
-                iconContainerColor: colorScheme.tertiaryContainer,
-                iconColor: colorScheme.onTertiaryContainer,
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => const CareerScreen(),
-                    ),
-                  ).then((_) => _loadData());
-                },
               ),
               const SizedBox(height: 12),
 
@@ -366,9 +375,17 @@ class _HomeScreenState extends State<HomeScreen> {
                   );
                 },
               ),
-              const SizedBox(height: 24),
-
-              const HomeQuickTipsWidget(),
+              if (!_quickTipsDismissed) ...[
+                const SizedBox(height: 20),
+                HomeQuickTipsWidget(
+                  onDismiss: () async {
+                    await SettingsService.setQuickTipsDismissed(true);
+                    if (mounted) {
+                      setState(() => _quickTipsDismissed = true);
+                    }
+                  },
+                ),
+              ],
             ],
           ),
         ),
@@ -484,6 +501,77 @@ class _HomeActionCard extends StatelessWidget {
               Icon(
                 Icons.chevron_right_rounded,
                 color: contentColor.withValues(alpha: 0.6),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _HomeCompactCard extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final String subtitle;
+  final Color iconContainerColor;
+  final Color iconColor;
+  final VoidCallback onTap;
+
+  const _HomeCompactCard({
+    required this.icon,
+    required this.label,
+    required this.subtitle,
+    required this.iconContainerColor,
+    required this.iconColor,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
+    return Card.filled(
+      color: colorScheme.surfaceContainerLow,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(22),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: iconContainerColor,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(icon, color: iconColor, size: 24),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.titleSmall?.copyWith(
+                  color: colorScheme.onSurface,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                subtitle,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                ),
               ),
             ],
           ),

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../models/game_models.dart';
@@ -562,18 +564,27 @@ class _AmericanoGameScreenState extends State<AmericanoGameScreen> {
   Widget _buildGameTable(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final isTeamMode = !_game.isAmericanoSolo;
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final effectiveWidth = constraints.maxWidth.clamp(0.0, 520.0);
-        final tableSize = effectiveWidth * 0.42;
-        const double gap = 12.0;
+        final availableWidth =
+            (constraints.maxWidth.clamp(0.0, 520.0) - 24).clamp(240.0, 496.0);
+        final availableHeight = constraints.maxHeight;
+        final tableSize = math
+            .min(availableWidth * 0.36, availableHeight * 0.34)
+            .clamp(96.0, 172.0);
+        const double gap = 10.0;
+        final sideCardMaxWidth =
+            ((availableWidth - tableSize - gap * 2) / 2).clamp(84.0, 118.0);
 
-        return Center(
+        return SingleChildScrollView(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 520),
-            child: FittedBox(
-              fit: BoxFit.contain,
+            constraints: BoxConstraints(
+              minHeight: availableHeight,
+              maxWidth: 520,
+            ),
+            child: Center(
               child: Padding(
                 padding: const EdgeInsets.all(12.0),
                 child: Column(
@@ -596,6 +607,8 @@ class _AmericanoGameScreenState extends State<AmericanoGameScreen> {
                           player: _game.team2.player2,
                           team: _game.team2,
                           position: 3,
+                          isTeamTwo: isTeamMode,
+                          maxWidth: sideCardMaxWidth,
                           isLeading: _isPlayerLeading(_game.team2.player2),
                           hideCiftliToggle: true,
                           onTap: () => _openPenaltyDialog(_game.team2.player2),
@@ -617,24 +630,22 @@ class _AmericanoGameScreenState extends State<AmericanoGameScreen> {
                               width: tableSize,
                               height: tableSize,
                               child: Center(
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(
-                                      Icons.scoreboard_outlined,
-                                      size: 32,
-                                      color: _game.isFinished
-                                          ? colorScheme.onSurfaceVariant
-                                          : colorScheme.onPrimaryContainer,
-                                    ),
-                                    const SizedBox(height: 8),
-                                    Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 8,
+                                child: Padding(
+                                  padding: const EdgeInsets.all(8),
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        Icons.scoreboard_outlined,
+                                        size: tableSize < 120 ? 24 : 32,
+                                        color: _game.isFinished
+                                            ? colorScheme.onSurfaceVariant
+                                            : colorScheme.onPrimaryContainer,
                                       ),
-                                      child: Text(
+                                      const SizedBox(height: 6),
+                                      Text(
                                         Localization.t('americano.round_end'),
-                                        style: theme.textTheme.labelLarge
+                                        style: theme.textTheme.labelMedium
                                             ?.copyWith(
                                           color: _game.isFinished
                                               ? colorScheme.onSurfaceVariant
@@ -643,8 +654,8 @@ class _AmericanoGameScreenState extends State<AmericanoGameScreen> {
                                         ),
                                         textAlign: TextAlign.center,
                                       ),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
                               ),
                             ),
@@ -656,6 +667,8 @@ class _AmericanoGameScreenState extends State<AmericanoGameScreen> {
                           player: _game.team2.player1,
                           team: _game.team2,
                           position: 1,
+                          isTeamTwo: isTeamMode,
+                          maxWidth: sideCardMaxWidth,
                           isLeading: _isPlayerLeading(_game.team2.player1),
                           hideCiftliToggle: true,
                           onTap: () => _openPenaltyDialog(_game.team2.player1),

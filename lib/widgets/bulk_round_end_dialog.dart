@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../models/game_models.dart';
 import '../services/localization_service.dart';
 import '../theme/app_theme.dart';
+import 'score_input_dialog.dart';
 
 /// Toplu tur sonu puan giriş bottom sheet'i
 class BulkRoundEndDialog extends StatefulWidget {
@@ -455,6 +456,29 @@ class _BulkRoundEndDialogState extends State<BulkRoundEndDialog> {
                                 ),
                                 onChanged: (_) => setState(() {}),
                               ),
+                            ),
+                            const SizedBox(width: 6),
+                            IconButton.filledTonal(
+                              tooltip:
+                                  Localization.t('game.calc_method_calculator'),
+                              visualDensity: VisualDensity.compact,
+                              icon: const Icon(
+                                Icons.calculate_outlined,
+                                size: 20,
+                              ),
+                              onPressed: () async {
+                                final total = await CalculatorDialog.show(
+                                  context,
+                                  title:
+                                      '${p.name} — ${Localization.t('game.calc_title')}',
+                                  cantOpenPoints: cantOpenPoints,
+                                );
+                                if (total != null && mounted) {
+                                  setState(() {
+                                    _controllers[p.id]?.text = '$total';
+                                  });
+                                }
+                              },
                             ),
                           ],
                         ],

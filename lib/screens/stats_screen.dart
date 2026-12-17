@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/game_models.dart';
 import '../services/localization_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/score_trend_chart.dart';
 
 class StatsScreen extends StatelessWidget {
   final Game game;
@@ -17,43 +18,60 @@ class StatsScreen extends StatelessWidget {
           ? b.totalScore.compareTo(a.totalScore)
           : a.totalScore.compareTo(b.totalScore));
 
+    final hasAnyScore = players.any((p) => p.scores.isNotEmpty);
+
     return Scaffold(
-      appBar: AppBar(
-        title: Text(Localization.t('stats.title')),
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (!game.isAmericanoSolo) ...[
-              _buildSectionTitle(
-                context,
-                Localization.t('stats.team_comparison'),
-              ),
-              const SizedBox(height: 10),
-              _buildTeamComparison(context),
-              const SizedBox(height: 24),
-            ],
-            _buildSectionTitle(context, Localization.t('stats.per_player')),
-            const SizedBox(height: 10),
-            ...sortedPlayers
-                .asMap()
-                .entries
-                .map((e) => _buildPlayerRankCard(context, e.key, e.value)),
-            const SizedBox(height: 24),
-            _buildSectionTitle(
-              context,
-              Localization.t('stats.detailed_score_breakdown'),
+      body: CustomScrollView(
+        slivers: [
+          SliverAppBar.medium(
+            title: Text(Localization.t('stats.title')),
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+            sliver: SliverList(
+              delegate: SliverChildListDelegate([
+                if (!game.isAmericanoSolo) ...[
+                  _buildSectionTitle(
+                    context,
+                    Localization.t('stats.team_comparison'),
+                  ),
+                  const SizedBox(height: 10),
+                  _buildTeamComparison(context),
+                  const SizedBox(height: 24),
+                ],
+                if (hasAnyScore) ...[
+                  _buildSectionTitle(
+                    context,
+                    Localization.t('stats.score_trend'),
+                  ),
+                  const SizedBox(height: 10),
+                  ScoreTrendChart(game: game),
+                  const SizedBox(height: 24),
+                ],
+                _buildSectionTitle(context, Localization.t('stats.per_player')),
+                const SizedBox(height: 10),
+                ...sortedPlayers
+                    .asMap()
+                    .entries
+                    .map((e) => _buildPlayerRankCard(context, e.key, e.value)),
+                const SizedBox(height: 24),
+                _buildSectionTitle(
+                  context,
+                  Localization.t('stats.detailed_score_breakdown'),
+                ),
+                const SizedBox(height: 10),
+                ...players.map((p) => _buildPlayerBreakdown(context, p)),
+                const SizedBox(height: 24),
+                _buildSectionTitle(
+                  context,
+                  Localization.t('stats.error_analysis'),
+                ),
+                const SizedBox(height: 10),
+                _buildErrorAnalysis(context),
+              ]),
             ),
-            const SizedBox(height: 10),
-            ...players.map((p) => _buildPlayerBreakdown(context, p)),
-            const SizedBox(height: 24),
-            _buildSectionTitle(context, Localization.t('stats.error_analysis')),
-            const SizedBox(height: 10),
-            _buildErrorAnalysis(context),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

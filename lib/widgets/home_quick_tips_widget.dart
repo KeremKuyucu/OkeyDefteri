@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import '../services/localization_service.dart';
 
 class HomeQuickTipsWidget extends StatelessWidget {
-  const HomeQuickTipsWidget({super.key});
+  final VoidCallback? onDismiss;
+
+  const HomeQuickTipsWidget({super.key, this.onDismiss});
 
   @override
   Widget build(BuildContext context) {
@@ -16,7 +18,7 @@ class HomeQuickTipsWidget extends StatelessWidget {
         borderRadius: BorderRadius.circular(24),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.fromLTRB(20, 16, 14, 20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -28,16 +30,29 @@ class HomeQuickTipsWidget extends StatelessWidget {
                   size: 20,
                 ),
                 const SizedBox(width: 8),
-                Text(
-                  Localization.t('home.quick_tips'),
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    color: colorScheme.primary,
-                    fontWeight: FontWeight.w700,
+                Expanded(
+                  child: Text(
+                    Localization.t('home.quick_tips'),
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      color: colorScheme.primary,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
+                if (onDismiss != null)
+                  IconButton(
+                    tooltip: Localization.t('common.dismiss'),
+                    visualDensity: VisualDensity.compact,
+                    icon: Icon(
+                      Icons.close_rounded,
+                      size: 18,
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                    onPressed: onDismiss,
+                  ),
               ],
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 12),
             _TipRow(
               icon: Icons.touch_app_rounded,
               text: Localization.t('home.quick_tips_1'),

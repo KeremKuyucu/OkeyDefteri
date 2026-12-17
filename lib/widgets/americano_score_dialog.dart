@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../models/game_models.dart';
 import '../services/localization_service.dart';
 import '../theme/app_theme.dart';
+import 'score_input_dialog.dart';
 
 enum AmericanoFinishOption { normal, okey, wrong }
 
@@ -377,7 +378,7 @@ class _AmericanoRoundScoreDialogState extends State<AmericanoRoundScoreDialog> {
             ),
             const SizedBox(height: 2),
             Text(
-              'Joker = 50 puan',
+              Localization.t('americano.joker_info'),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: colorScheme.onSurfaceVariant,
                 fontFeatures: AppTheme.tabularFigures,
@@ -424,15 +425,24 @@ class _AmericanoRoundScoreDialogState extends State<AmericanoRoundScoreDialog> {
 
     Color finishBadgeBg = scoreColors.goodContainer;
     Color finishBadgeFg = scoreColors.onGoodContainer;
-    String finishBadgeText = '-30 puan';
+    String finishBadgeText = Localization.t(
+      'americano.points_value',
+      args: [-30],
+    );
     if (_finishOption == AmericanoFinishOption.wrong) {
       finishBadgeBg = colorScheme.errorContainer;
       finishBadgeFg = colorScheme.onErrorContainer;
-      finishBadgeText = '+100 puan';
+      finishBadgeText = Localization.t(
+        'americano.points_value',
+        args: ['+100'],
+      );
     } else if (_finishOption == AmericanoFinishOption.okey) {
       finishBadgeBg = scoreColors.specialContainer;
       finishBadgeFg = scoreColors.onSpecialContainer;
-      finishBadgeText = '-100 puan';
+      finishBadgeText = Localization.t(
+        'americano.points_value',
+        args: [-100],
+      );
     }
 
     return Padding(
@@ -519,7 +529,10 @@ class _AmericanoRoundScoreDialogState extends State<AmericanoRoundScoreDialog> {
                     ),
                   ),
                   Text(
-                    '${player.totalScore} puan',
+                    Localization.t(
+                      'americano.points_value',
+                      args: [player.totalScore],
+                    ),
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: player.totalScore > 200
                           ? scoreColors.penalty
@@ -554,7 +567,7 @@ class _AmericanoRoundScoreDialogState extends State<AmericanoRoundScoreDialog> {
                         ),
                       ),
                       Text(
-                        '0 puan',
+                        Localization.t('americano.points_value', args: [0]),
                         style: theme.textTheme.labelMedium?.copyWith(
                           color: scoreColors.onGoodContainer,
                           fontWeight: FontWeight.w800,
@@ -579,7 +592,24 @@ class _AmericanoRoundScoreDialogState extends State<AmericanoRoundScoreDialog> {
                     labelText: Localization.t('americano.remaining_cards_hint'),
                     helperText: Localization.t('americano.okey_hand_helper'),
                     helperMaxLines: 2,
-                    suffixText: 'puan',
+                    suffixText: Localization.t('common.points_unit'),
+                    suffixIcon: IconButton(
+                      tooltip: Localization.t('game.calc_method_calculator'),
+                      icon: const Icon(Icons.calculate_outlined),
+                      onPressed: () async {
+                        final total = await CalculatorDialog.show(
+                          context,
+                          title:
+                              '${player.name} — ${Localization.t('game.calc_title')}',
+                          isAmericano: true,
+                        );
+                        if (total != null && mounted) {
+                          setState(() {
+                            _cardControllers[player.id]?.text = '$total';
+                          });
+                        }
+                      },
+                    ),
                     contentPadding: const EdgeInsets.symmetric(
                       horizontal: 12,
                       vertical: 10,

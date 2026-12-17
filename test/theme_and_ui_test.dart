@@ -4,9 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:okey_defteri/models/game_models.dart';
 import 'package:okey_defteri/screens/americano_game_screen.dart';
+import 'package:okey_defteri/screens/career_screen.dart';
 import 'package:okey_defteri/screens/game_rules_screen.dart';
 import 'package:okey_defteri/screens/game_screen.dart';
 import 'package:okey_defteri/screens/new_game_screen.dart';
+import 'package:okey_defteri/screens/past_games_screen.dart';
 import 'package:okey_defteri/screens/score_history_screen.dart';
 import 'package:okey_defteri/screens/stats_screen.dart';
 import 'package:okey_defteri/services/localization_service.dart';
@@ -15,9 +17,11 @@ import 'package:okey_defteri/theme/app_theme.dart';
 import 'package:okey_defteri/widgets/americano_score_dialog.dart';
 import 'package:okey_defteri/widgets/bulk_round_end_dialog.dart';
 import 'package:okey_defteri/widgets/game_share_card.dart';
+import 'package:okey_defteri/widgets/home_quick_tips_widget.dart';
 import 'package:okey_defteri/widgets/normal_okey_round_end_dialog.dart';
 import 'package:okey_defteri/widgets/player_card.dart';
 import 'package:okey_defteri/widgets/score_input_dialog.dart';
+import 'package:okey_defteri/widgets/score_trend_chart.dart';
 import 'package:okey_defteri/widgets/settings_sheet.dart';
 import 'package:okey_defteri/widgets/team_score_bar.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -213,6 +217,11 @@ void main() {
       expect(SettingsService.getThemeMode(), ThemeMode.dark);
       expect(SettingsService.getUseDynamicColor(), isTrue);
       expect(SettingsService.getSeedPalette(), OkeySeedPalette.terracotta);
+
+      await SettingsService.setQuickTipsDismissed(true);
+      expect(SettingsService.getQuickTipsDismissed(), isTrue);
+      await SettingsService.init();
+      expect(SettingsService.getQuickTipsDismissed(), isTrue);
     });
   });
 
@@ -295,6 +304,14 @@ void main() {
 
         expect(find.byType(SegmentedButton<ThemeMode>), findsOneWidget);
         expect(find.byType(SwitchListTile), findsWidgets);
+        expect(
+          find.text(Localization.t('settings.theme_preview_title')),
+          findsOneWidget,
+        );
+        expect(
+          find.text(Localization.t('settings.import_export')),
+          findsNothing,
+        );
 
         // Select Dark theme
         await tester.tap(find.text(Localization.t('settings.theme_dark')));
@@ -321,7 +338,8 @@ void main() {
       },
     );
 
-    testWidgets('CalculatorDialog sums tile values accurately', (tester) async {
+    testWidgets('CalculatorDialog sums 1-13 tile values and Americano bonuses',
+        (tester) async {
       final scheme = AppTheme.buildColorScheme(
         brightness: Brightness.light,
         useDynamicColor: false,
@@ -340,6 +358,7 @@ void main() {
                     calcResult = await CalculatorDialog.show(
                       context,
                       title: 'Hesaplayıcı',
+                      isAmericano: true,
                     );
                   },
                   child: const Text('Calc'),
@@ -353,20 +372,159 @@ void main() {
       await tester.tap(find.text('Calc'));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('1'));
-      await tester.tap(find.text('3'));
-      await tester.tap(find.byIcon(Icons.add_circle_outline_rounded));
+      await tester.tap(find.text('13'));
       await tester.tap(find.text('7'));
+      await tester.tap(find.text(Localization.t('game.calc_okey_bonus')));
       await tester.pumpAndSettle();
 
       await tester.tap(find.byIcon(Icons.check_circle_outline_rounded));
       await tester.pumpAndSettle();
 
-      expect(calcResult, equals(20));
+      expect(calcResult, equals(50));
+    });
+
+    testWidgets('HomeQuickTipsWidget invokes onDismiss callback',
+        (tester) async {
+      final scheme = AppTheme.buildColorScheme(
+        brightness: Brightness.light,
+        useDynamicColor: false,
+        seedPalette: OkeySeedPalette.feltGreen,
+      );
+      var dismissed = false;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.buildTheme(scheme),
+          home: Scaffold(
+            body: HomeQuickTipsWidget(
+              onDismiss: () => dismissed = true,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byIcon(Icons.close_rounded));
+      await tester.pumpAndSettle();
+      expect(dismissed, isTrue);
     });
 
     testWidgets(
-      'BulkRoundEndDialog, StatsScreen, ScoreHistoryScreen and GameRulesScreen render cleanly',
+      'ScoreInputDialog uses English localization without hardcoded Turkish text',
+      (tester) async {
+        await tester.runAsync(() => Localization.changeLanguage('eng'));
+        final scheme = AppTheme.buildColorScheme(
+          brightness: Brightness.dark,
+          useDynamicColor: false,
+          seedPalette: OkeySeedPalette.lavender,
+        );
+        final game = _sampleGame();
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.buildTheme(scheme),
+            home: Scaffold(
+              body: Builder(
+                builder: (context) => Center(
+                  child: FilledButton(
+                    onPressed: () => ScoreInputDialog.show(
+                      context,
+                      player: game.team1.player1,
+                      currentRound: 1,
+                      allPlayers: game.allPlayers,
+                    ),
+                    child: const Text('OpenScore'),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.tap(find.text('OpenScore'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('FINISH'), findsOneWidget);
+        expect(find.text('PENALTY'), findsOneWidget);
+        expect(find.text('BİTİRME'), findsNothing);
+        expect(find.text('CEZA'), findsNothing);
+
+        await tester.tap(find.byIcon(Icons.close_rounded));
+        await tester.pumpAndSettle();
+        await tester.runAsync(() => Localization.changeLanguage('tur'));
+      },
+    );
+
+    testWidgets('BulkRoundEndDialog renders cleanly', (tester) async {
+      final scheme = AppTheme.buildColorScheme(
+        brightness: Brightness.dark,
+        useDynamicColor: false,
+        seedPalette: OkeySeedPalette.terracotta,
+      );
+      final game = _sampleGame();
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.buildTheme(scheme),
+          home: Scaffold(body: BulkRoundEndDialog(game: game)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(SegmentedButton<bool>), findsOneWidget);
+      expect(find.byType(FilterChip), findsNWidgets(4));
+    });
+
+    testWidgets('StatsScreen renders SliverAppBar and ScoreTrendChart',
+        (tester) async {
+      final scheme = AppTheme.buildColorScheme(
+        brightness: Brightness.dark,
+        useDynamicColor: false,
+        seedPalette: OkeySeedPalette.terracotta,
+      );
+      final game = _sampleGame();
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.buildTheme(scheme),
+          home: StatsScreen(game: game),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(StatsScreen), findsOneWidget);
+      expect(find.byType(SliverAppBar), findsOneWidget);
+      expect(find.byType(ScoreTrendChart), findsOneWidget);
+    });
+
+    testWidgets('ScoreHistoryScreen and GameRulesScreen render cleanly',
+        (tester) async {
+      final scheme = AppTheme.buildColorScheme(
+        brightness: Brightness.dark,
+        useDynamicColor: false,
+        seedPalette: OkeySeedPalette.terracotta,
+      );
+      final game = _sampleGame();
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.buildTheme(scheme),
+          home: ScoreHistoryScreen(game: game),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(ScoreHistoryScreen), findsOneWidget);
+      expect(find.byType(SliverAppBar), findsOneWidget);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.buildTheme(scheme),
+          home: const GameRulesScreen(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(TabBar), findsOneWidget);
+    });
+
+    testWidgets(
+      'PastGamesScreen, CareerScreen, NewGameScreen and dialogs render cleanly',
       (tester) async {
         final scheme = AppTheme.buildColorScheme(
           brightness: Brightness.dark,
@@ -378,39 +536,22 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             theme: AppTheme.buildTheme(scheme),
-            home: Scaffold(body: BulkRoundEndDialog(game: game)),
+            home: const PastGamesScreen(),
           ),
         );
-        await tester.pumpAndSettle();
-        expect(find.byType(SegmentedButton<bool>), findsOneWidget);
-        expect(find.byType(FilterChip), findsNWidgets(4));
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(find.byType(PastGamesScreen), findsOneWidget);
+        expect(find.byType(SliverAppBar), findsOneWidget);
 
         await tester.pumpWidget(
           MaterialApp(
             theme: AppTheme.buildTheme(scheme),
-            home: StatsScreen(game: game),
+            home: const CareerScreen(),
           ),
         );
-        await tester.pumpAndSettle();
-        expect(find.byType(StatsScreen), findsOneWidget);
-
-        await tester.pumpWidget(
-          MaterialApp(
-            theme: AppTheme.buildTheme(scheme),
-            home: ScoreHistoryScreen(game: game),
-          ),
-        );
-        await tester.pumpAndSettle();
-        expect(find.byType(ScoreHistoryScreen), findsOneWidget);
-
-        await tester.pumpWidget(
-          MaterialApp(
-            theme: AppTheme.buildTheme(scheme),
-            home: const GameRulesScreen(),
-          ),
-        );
-        await tester.pumpAndSettle();
-        expect(find.byType(TabBar), findsOneWidget);
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(find.byType(CareerScreen), findsOneWidget);
+        expect(find.byType(SliverAppBar), findsOneWidget);
 
         await tester.pumpWidget(
           MaterialApp(
@@ -418,23 +559,8 @@ void main() {
             home: const NewGameScreen(),
           ),
         );
-        await tester.pumpAndSettle();
+        await tester.pump(const Duration(milliseconds: 100));
         expect(find.byType(FilledButton), findsOneWidget);
-
-        await tester.pumpWidget(
-          MaterialApp(
-            theme: AppTheme.buildTheme(scheme),
-            home: Scaffold(
-              body: ScoreInputDialog(
-                player: game.team1.player1,
-                currentRound: 1,
-                allPlayers: game.allPlayers,
-              ),
-            ),
-          ),
-        );
-        await tester.pumpAndSettle();
-        expect(find.byType(FilterChip), findsNWidgets(2));
 
         await tester.pumpWidget(
           MaterialApp(

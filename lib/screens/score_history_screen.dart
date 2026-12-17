@@ -79,121 +79,128 @@ class _ScoreHistoryScreenState extends State<ScoreHistoryScreen> {
       ..sort((a, b) => b.compareTo(a));
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(Localization.t('history.title')),
-      ),
-      body: allScores.isEmpty
-          ? Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 72,
-                    height: 72,
-                    decoration: BoxDecoration(
-                      color: colorScheme.surfaceContainerHigh,
-                      shape: BoxShape.circle,
+      body: CustomScrollView(
+        slivers: [
+          SliverAppBar.medium(
+            title: Text(Localization.t('history.title')),
+          ),
+          if (allScores.isEmpty)
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 72,
+                      height: 72,
+                      decoration: BoxDecoration(
+                        color: colorScheme.surfaceContainerHigh,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.history_rounded,
+                        size: 36,
+                        color: colorScheme.onSurfaceVariant,
+                      ),
                     ),
-                    child: Icon(
-                      Icons.history_rounded,
-                      size: 36,
-                      color: colorScheme.onSurfaceVariant,
+                    const SizedBox(height: 16),
+                    Text(
+                      Localization.t('history.no_scores'),
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    Localization.t('history.no_scores'),
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             )
-          : Column(
-              children: [
-                if (!widget.game.isFinished)
-                  Container(
-                    width: double.infinity,
-                    margin: const EdgeInsets.fromLTRB(16, 4, 16, 4),
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 8,
-                      horizontal: 14,
-                    ),
-                    decoration: BoxDecoration(
-                      color: colorScheme.secondaryContainer,
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.info_outline_rounded,
-                          size: 16,
-                          color: colorScheme.onSecondaryContainer,
-                        ),
-                        const SizedBox(width: 8),
-                        Flexible(
-                          child: Text(
-                            Localization.t('history.hint'),
-                            style: theme.textTheme.labelMedium?.copyWith(
-                              color: colorScheme.onSecondaryContainer,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
+          else ...[
+            if (!widget.game.isFinished)
+              SliverToBoxAdapter(
+                child: Container(
+                  width: double.infinity,
+                  margin: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 8,
+                    horizontal: 14,
                   ),
-                Expanded(
-                  child: ListView.builder(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                    itemCount: sortedRounds.length,
-                    itemBuilder: (context, index) {
-                      final round = sortedRounds[index];
-                      final entries = roundGroups[round]!;
-
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Container(
-                            margin: const EdgeInsets.only(bottom: 10, top: 8),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 14,
-                              vertical: 6,
-                            ),
-                            decoration: BoxDecoration(
-                              color: colorScheme.primaryContainer,
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                            child: Text(
-                              Localization.t(
-                                'history.round',
-                                args: [round.toString()],
-                              ),
-                              style: theme.textTheme.labelLarge?.copyWith(
-                                color: colorScheme.onPrimaryContainer,
-                                fontWeight: FontWeight.w700,
-                                fontFeatures: AppTheme.tabularFigures,
-                              ),
-                            ),
+                  decoration: BoxDecoration(
+                    color: colorScheme.secondaryContainer,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.info_outline_rounded,
+                        size: 16,
+                        color: colorScheme.onSecondaryContainer,
+                      ),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                          Localization.t('history.hint'),
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: colorScheme.onSecondaryContainer,
+                            fontWeight: FontWeight.w600,
                           ),
-                          ...entries.map(
-                            (entry) => _buildScoreItem(
-                              context,
-                              entry.key,
-                              entry.value,
-                            ),
-                          ),
-                          if (index < sortedRounds.length - 1)
-                            const Divider(height: 24),
-                        ],
-                      );
-                    },
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ],
+              ),
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+              sliver: SliverList.builder(
+                itemCount: sortedRounds.length,
+                itemBuilder: (context, index) {
+                  final round = sortedRounds[index];
+                  final entries = roundGroups[round]!;
+
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        margin: const EdgeInsets.only(bottom: 10, top: 8),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: colorScheme.primaryContainer,
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: Text(
+                          Localization.t(
+                            'history.round',
+                            args: [round.toString()],
+                          ),
+                          style: theme.textTheme.labelLarge?.copyWith(
+                            color: colorScheme.onPrimaryContainer,
+                            fontWeight: FontWeight.w700,
+                            fontFeatures: AppTheme.tabularFigures,
+                          ),
+                        ),
+                      ),
+                      ...entries.map(
+                        (entry) => _buildScoreItem(
+                          context,
+                          entry.key,
+                          entry.value,
+                        ),
+                      ),
+                      if (index < sortedRounds.length - 1)
+                        const Divider(height: 24),
+                    ],
+                  );
+                },
+              ),
             ),
+          ],
+        ],
+      ),
     );
   }
 
@@ -256,21 +263,21 @@ class _ScoreHistoryScreenState extends State<ScoreHistoryScreen> {
                           if (score.isCiftli)
                             _tag(
                               context,
-                              '×2 ÇİFTLİ',
+                              Localization.t('history.badge_ciftli'),
                               scoreColors.warningContainer,
                               scoreColors.onWarningContainer,
                             ),
                           if (score.isOkeyFinish)
                             _tag(
                               context,
-                              '×2 OKEY',
+                              Localization.t('history.badge_okey'),
                               scoreColors.specialContainer,
                               scoreColors.onSpecialContainer,
                             ),
                           if (score.isCauserCiftli)
                             _tag(
                               context,
-                              '×2 RAKİP ÇİFTLİ',
+                              Localization.t('history.badge_causer_ciftli'),
                               scoreColors.warningContainer,
                               scoreColors.onWarningContainer,
                             ),

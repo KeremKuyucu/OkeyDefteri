@@ -12,9 +12,11 @@ class PlayerCard extends StatelessWidget {
   final VoidCallback? onToggleCiftli;
   final bool isHighlighted;
   final bool isLeading;
+  final bool isTeamTwo;
   final String? nickname;
   final bool isHigherScoreBetter;
   final bool hideCiftliToggle;
+  final double? maxWidth;
 
   const PlayerCard({
     super.key,
@@ -26,9 +28,11 @@ class PlayerCard extends StatelessWidget {
     this.onToggleCiftli,
     this.isHighlighted = false,
     this.isLeading = false,
+    this.isTeamTwo = false,
     this.nickname,
     this.isHigherScoreBetter = false,
     this.hideCiftliToggle = false,
+    this.maxWidth,
   });
 
   @override
@@ -54,10 +58,13 @@ class PlayerCard extends StatelessWidget {
       subtitleColor = colorScheme.onSurfaceVariant;
     }
 
+    final minW = isVertical ? 84.0 : 122.0;
+    final maxW = maxWidth ?? (isVertical ? 112.0 : 168.0);
+
     return ConstrainedBox(
       constraints: BoxConstraints(
-        minWidth: isVertical ? 88 : 122,
-        maxWidth: isVertical ? 104 : 154,
+        minWidth: minW,
+        maxWidth: maxW < minW ? minW : maxW,
       ),
       child: Card.filled(
         color: cardColor,
@@ -242,13 +249,27 @@ class PlayerCard extends StatelessWidget {
         color: bgColor,
         borderRadius: BorderRadius.circular(10),
       ),
-      child: Text(
-        '${player.totalScore}',
-        style: TextStyle(
-          color: fgColor,
-          fontSize: fontSize,
-          fontWeight: FontWeight.w800,
-          fontFeatures: AppTheme.tabularFigures,
+      child: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 200),
+        transitionBuilder: (child, animation) => FadeTransition(
+          opacity: animation,
+          child: SlideTransition(
+            position: Tween<Offset>(
+              begin: const Offset(0, 0.25),
+              end: Offset.zero,
+            ).animate(animation),
+            child: child,
+          ),
+        ),
+        child: Text(
+          '${player.totalScore}',
+          key: ValueKey<int>(player.totalScore),
+          style: TextStyle(
+            color: fgColor,
+            fontSize: fontSize,
+            fontWeight: FontWeight.w800,
+            fontFeatures: AppTheme.tabularFigures,
+          ),
         ),
       ),
     );
@@ -257,10 +278,19 @@ class PlayerCard extends StatelessWidget {
   Widget _buildAvatar(BuildContext context, {required double size}) {
     final colorScheme = Theme.of(context).colorScheme;
     final isAccented = isHighlighted || isLeading;
-    final bgColor =
-        isAccented ? colorScheme.primary : colorScheme.primaryContainer;
-    final fgColor =
-        isAccented ? colorScheme.onPrimary : colorScheme.onPrimaryContainer;
+    final Color bgColor;
+    final Color fgColor;
+
+    if (isTeamTwo) {
+      bgColor =
+          isAccented ? colorScheme.tertiary : colorScheme.tertiaryContainer;
+      fgColor =
+          isAccented ? colorScheme.onTertiary : colorScheme.onTertiaryContainer;
+    } else {
+      bgColor = isAccented ? colorScheme.primary : colorScheme.primaryContainer;
+      fgColor =
+          isAccented ? colorScheme.onPrimary : colorScheme.onPrimaryContainer;
+    }
 
     return Container(
       width: size,
@@ -310,24 +340,31 @@ class PlayerCard extends StatelessWidget {
       color: isActive
           ? scoreColors.warningContainer
           : colorScheme.surfaceContainerHighest,
-      borderRadius: BorderRadius.circular(6),
+      borderRadius: BorderRadius.circular(8),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onToggleCiftli,
-        child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: small ? 5 : 6,
-            vertical: small ? 2 : 2.5,
-          ),
-          child: Text(
-            '×2',
-            style: TextStyle(
-              color: isActive
-                  ? scoreColors.onWarningContainer
-                  : colorScheme.onSurfaceVariant,
-              fontSize: small ? 9.5 : 10.5,
-              fontWeight: FontWeight.w800,
-              fontFeatures: AppTheme.tabularFigures,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 32, minHeight: 26),
+          child: Center(
+            widthFactor: 1,
+            heightFactor: 1,
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: small ? 6 : 7,
+                vertical: 3,
+              ),
+              child: Text(
+                '×2',
+                style: TextStyle(
+                  color: isActive
+                      ? scoreColors.onWarningContainer
+                      : colorScheme.onSurfaceVariant,
+                  fontSize: small ? 10 : 10.5,
+                  fontWeight: FontWeight.w800,
+                  fontFeatures: AppTheme.tabularFigures,
+                ),
+              ),
             ),
           ),
         ),

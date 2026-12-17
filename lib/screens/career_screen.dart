@@ -57,50 +57,60 @@ class _CareerScreenState extends State<CareerScreen> {
     final colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(Localization.t('career.title')),
-      ),
-      body: _isLoading
-          ? Center(
-              child: CircularProgressIndicator(color: colorScheme.primary),
-            )
-          : _profiles.isEmpty
-              ? _buildEmptyState(context)
-              : RefreshIndicator(
-                  onRefresh: _loadProfiles,
-                  child: SingleChildScrollView(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _buildSectionTitle(
-                          context,
-                          Localization.t('career.hall_of_fame'),
-                        ),
-                        const SizedBox(height: 10),
-                        _buildHallOfFame(context),
-                        const SizedBox(height: 24),
-                        _buildSectionTitle(
-                          context,
-                          Localization.t('career.best_partners'),
-                        ),
-                        const SizedBox(height: 10),
-                        _buildTopDuos(context),
-                        const SizedBox(height: 24),
-                        _buildSectionTitle(
-                          context,
-                          Localization.t('career.player_list'),
-                        ),
-                        const SizedBox(height: 10),
-                        _buildSearchAndFilters(context),
-                        const SizedBox(height: 12),
-                        ..._filteredProfiles
-                            .map((p) => _buildPlayerCard(context, p)),
-                      ],
-                    ),
-                  ),
+      body: RefreshIndicator(
+        onRefresh: _loadProfiles,
+        child: CustomScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          slivers: [
+            SliverAppBar.medium(
+              title: Text(Localization.t('career.title')),
+            ),
+            if (_isLoading)
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: Center(
+                  child: CircularProgressIndicator(color: colorScheme.primary),
                 ),
+              )
+            else if (_profiles.isEmpty)
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: _buildEmptyState(context),
+              )
+            else
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+                sliver: SliverList(
+                  delegate: SliverChildListDelegate([
+                    _buildSectionTitle(
+                      context,
+                      Localization.t('career.hall_of_fame'),
+                    ),
+                    const SizedBox(height: 10),
+                    _buildHallOfFame(context),
+                    const SizedBox(height: 24),
+                    _buildSectionTitle(
+                      context,
+                      Localization.t('career.best_partners'),
+                    ),
+                    const SizedBox(height: 10),
+                    _buildTopDuos(context),
+                    const SizedBox(height: 24),
+                    _buildSectionTitle(
+                      context,
+                      Localization.t('career.player_list'),
+                    ),
+                    const SizedBox(height: 10),
+                    _buildSearchAndFilters(context),
+                    const SizedBox(height: 12),
+                    ..._filteredProfiles
+                        .map((p) => _buildPlayerCard(context, p)),
+                  ]),
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -506,7 +516,14 @@ class _CareerScreenState extends State<CareerScreen> {
                           ),
                         ),
                         Text(
-                          '${player.gamesPlayed} Maç • ${player.gamesWon} ${Localization.t('stats.wins')} (%${player.winRate.toStringAsFixed(0)})',
+                          Localization.t(
+                            'career.matches_summary',
+                            args: [
+                              player.gamesPlayed,
+                              player.gamesWon,
+                              player.winRate.toStringAsFixed(0),
+                            ],
+                          ),
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: colorScheme.onSurfaceVariant,
                             fontFeatures: AppTheme.tabularFigures,
@@ -525,7 +542,10 @@ class _CareerScreenState extends State<CareerScreen> {
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(
-                      'Ort. ${player.averageScore.toStringAsFixed(0)}p',
+                      Localization.t(
+                        'career.avg_score',
+                        args: [player.averageScore.toStringAsFixed(0)],
+                      ),
                       style: theme.textTheme.labelMedium?.copyWith(
                         color: scoreColors.onGoodContainer,
                         fontWeight: FontWeight.w800,
@@ -543,13 +563,13 @@ class _CareerScreenState extends State<CareerScreen> {
                 children: [
                   _statMiniBadge(
                     context,
-                    '🎯 İşlek',
+                    Localization.t('career.stat_islek'),
                     '${player.totalIslekAtti}',
                     scoreColors.warning,
                   ),
                   _statMiniBadge(
                     context,
-                    '🃏 Okey',
+                    Localization.t('career.stat_okey'),
                     '${player.totalOkeyFinishes}',
                     scoreColors.special,
                   ),
@@ -577,7 +597,7 @@ class _CareerScreenState extends State<CareerScreen> {
                       const Text('🤝', style: TextStyle(fontSize: 13)),
                       const SizedBox(width: 6),
                       Text(
-                        'En uyumlu eş: ',
+                        Localization.t('career.best_partner_prefix'),
                         style: theme.textTheme.labelSmall?.copyWith(
                           color: colorScheme.onSurfaceVariant,
                         ),

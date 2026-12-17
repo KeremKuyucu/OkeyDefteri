@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../models/game_models.dart';
@@ -713,15 +715,23 @@ class _GameScreenState extends State<GameScreen> {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final effectiveWidth = constraints.maxWidth.clamp(0.0, 520.0);
-        final tableSize = effectiveWidth * 0.42;
-        const double gap = 12.0;
+        final availableWidth =
+            (constraints.maxWidth.clamp(0.0, 520.0) - 24).clamp(240.0, 496.0);
+        final availableHeight = constraints.maxHeight;
+        final tableSize = math
+            .min(availableWidth * 0.36, availableHeight * 0.34)
+            .clamp(96.0, 172.0);
+        const double gap = 10.0;
+        final sideCardMaxWidth =
+            ((availableWidth - tableSize - gap * 2) / 2).clamp(84.0, 118.0);
 
-        return Center(
+        return SingleChildScrollView(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 520),
-            child: FittedBox(
-              fit: BoxFit.contain,
+            constraints: BoxConstraints(
+              minHeight: availableHeight,
+              maxWidth: 520,
+            ),
+            child: Center(
               child: Padding(
                 padding: const EdgeInsets.all(12.0),
                 child: Column(
@@ -749,6 +759,8 @@ class _GameScreenState extends State<GameScreen> {
                           player: _game.team2.player2,
                           team: _game.team2,
                           position: 3,
+                          isTeamTwo: true,
+                          maxWidth: sideCardMaxWidth,
                           isLeading: _isPlayerLeading(_game.team2.player2),
                           isHigherScoreBetter: _game.isNormalOkey,
                           hideCiftliToggle: _game.isNormalOkey,
@@ -773,45 +785,69 @@ class _GameScreenState extends State<GameScreen> {
                               width: tableSize,
                               height: tableSize,
                               child: Center(
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(
-                                      Icons.style_rounded,
-                                      size: 34,
-                                      color: _game.isFinished
-                                          ? colorScheme.onSurfaceVariant
-                                          : colorScheme.onPrimaryContainer,
-                                    ),
-                                    const SizedBox(height: 8),
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 12,
-                                        vertical: 4,
+                                child: Padding(
+                                  padding: const EdgeInsets.all(8),
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        Icons.style_rounded,
+                                        size: tableSize < 120 ? 24 : 32,
+                                        color: _game.isFinished
+                                            ? colorScheme.onSurfaceVariant
+                                            : colorScheme.onPrimaryContainer,
                                       ),
-                                      decoration: BoxDecoration(
-                                        color: (_game.isFinished
+                                      const SizedBox(height: 6),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 10,
+                                          vertical: 3,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: (_game.isFinished
+                                                  ? colorScheme.onSurfaceVariant
+                                                  : colorScheme
+                                                      .onPrimaryContainer)
+                                              .withValues(alpha: 0.12),
+                                          borderRadius:
+                                              BorderRadius.circular(12),
+                                        ),
+                                        child: Text(
+                                          Localization.t(
+                                            'game.round',
+                                            args: [_game.currentRound],
+                                          ),
+                                          style: theme.textTheme.labelMedium
+                                              ?.copyWith(
+                                            color: _game.isFinished
                                                 ? colorScheme.onSurfaceVariant
-                                                : colorScheme.onPrimaryContainer)
-                                            .withValues(alpha: 0.12),
-                                        borderRadius: BorderRadius.circular(12),
-                                      ),
-                                      child: Text(
-                                        Localization.t(
-                                          'game.round',
-                                          args: [_game.currentRound],
-                                        ),
-                                        style: theme.textTheme.labelLarge
-                                            ?.copyWith(
-                                          color: _game.isFinished
-                                              ? colorScheme.onSurfaceVariant
-                                              : colorScheme.onPrimaryContainer,
-                                          fontWeight: FontWeight.w700,
-                                          fontFeatures: AppTheme.tabularFigures,
+                                                : colorScheme
+                                                    .onPrimaryContainer,
+                                            fontWeight: FontWeight.w700,
+                                            fontFeatures:
+                                                AppTheme.tabularFigures,
+                                          ),
                                         ),
                                       ),
-                                    ),
-                                  ],
+                                      if (!_game.isFinished) ...[
+                                        const SizedBox(height: 4),
+                                        Text(
+                                          Localization.t('game.enter_round_end'),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          textAlign: TextAlign.center,
+                                          style: theme.textTheme.labelSmall
+                                              ?.copyWith(
+                                            color: colorScheme
+                                                .onPrimaryContainer
+                                                .withValues(alpha: 0.8),
+                                            fontWeight: FontWeight.w600,
+                                            fontSize: 10.5,
+                                          ),
+                                        ),
+                                      ],
+                                    ],
+                                  ),
                                 ),
                               ),
                             ),
@@ -823,6 +859,8 @@ class _GameScreenState extends State<GameScreen> {
                           player: _game.team2.player1,
                           team: _game.team2,
                           position: 1,
+                          isTeamTwo: true,
+                          maxWidth: sideCardMaxWidth,
                           isLeading: _isPlayerLeading(_game.team2.player1),
                           isHigherScoreBetter: _game.isNormalOkey,
                           hideCiftliToggle: _game.isNormalOkey,

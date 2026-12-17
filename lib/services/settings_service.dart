@@ -50,6 +50,7 @@ class SettingsService {
   static const String _themeModeKey = 'theme_mode';
   static const String _useDynamicColorKey = 'use_dynamic_color';
   static const String _seedPaletteKey = 'seed_palette';
+  static const String _quickTipsDismissedKey = 'quick_tips_dismissed';
 
   static SharedPreferences? _prefs;
 
@@ -139,6 +140,14 @@ class SettingsService {
   static Future<void> setSeedPalette(OkeySeedPalette palette) async {
     await _prefs?.setString(_seedPaletteKey, palette.name);
     themeNotifier.value = themeNotifier.value.copyWith(seedPalette: palette);
+  }
+
+  static bool getQuickTipsDismissed() {
+    return _prefs?.getBool(_quickTipsDismissedKey) ?? false;
+  }
+
+  static Future<void> setQuickTipsDismissed(bool value) async {
+    await _prefs?.setBool(_quickTipsDismissedKey, value);
   }
 }
 
