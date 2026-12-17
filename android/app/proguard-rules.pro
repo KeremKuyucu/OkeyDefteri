@@ -1,4 +1,6 @@
-# Flutter ProGuard / R8 Optimizasyon Kuralları
+# Flutter ProGuard / R8 Rules
+
+# Keep Flutter wrapper classes
 -keep class io.flutter.app.** { *; }
 -keep class io.flutter.plugin.** { *; }
 -keep class io.flutter.util.** { *; }
@@ -6,7 +8,7 @@
 -keep class io.flutter.** { *; }
 -keep class io.flutter.plugins.** { *; }
 
-# Google Mobile Ads (AdMob) & UMP Kuralları
+# Google Mobile Ads (AdMob) & UMP Rules (Kişiselleştirilmiş / Hedeflenmiş Reklamlar)
 -keep public class com.google.android.gms.ads.** {
    public *;
 }
@@ -17,25 +19,33 @@
 -keep class com.google.android.ump.** { *; }
 -dontwarn com.google.android.gms.ads.**
 
-# Supabase / OkHttp / Okio Kuralları
+# Keep Supabase / GoTrue / OkHttp related classes
+-keep class io.supabase.** { *; }
 -dontwarn okhttp3.**
 -dontwarn okio.**
 -keep class okhttp3.** { *; }
 -keep interface okhttp3.** { *; }
 
-# Audioplayers
--dontwarn xyz.luan.audioplayers.**
--keep class xyz.luan.audioplayers.** { *; }
+# AndroidX WorkManager, Room & Startup (AdMob & Arka Plan Görevleri için zorunlu)
+-keep class androidx.work.** { *; }
+-keep class * extends androidx.work.Worker { *; }
+-keep class * extends androidx.work.ListenableWorker { *; }
+-keep class * extends androidx.work.InputMerger { *; }
+-keep class * extends androidx.room.RoomDatabase { *; }
+-keep @androidx.room.Entity class *
+-keep class * extends androidx.startup.Initializer { *; }
+-keep class androidx.startup.InitializationProvider { *; }
+-dontwarn androidx.room.paging.**
 
-# Vibration
--keep class com.benjaminabel.vibration.** { *; }
+# Keep annotations
+-keepattributes *Annotation*
 
-# Pluginler (Package Info, SharedPreferences, Url Launcher)
--keep class dev.fluttercommunity.plus.packageinfo.** { *; }
--keep class io.flutter.plugins.sharedpreferences.** { *; }
--keep class io.flutter.plugins.urllauncher.** { *; }
+# Keep native methods
+-keepclasseswithmembernames class * {
+    native <methods>;
+}
 
-# Genel Uyarı Bastırma
+# Suppress warnings for common libraries
 -dontwarn com.google.android.play.core.**
 -dontwarn org.bouncycastle.**
 -dontwarn org.conscrypt.**
