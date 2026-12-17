@@ -9,7 +9,7 @@ plugins {
 }
 
 android {
-    namespace = "com.keremkuyucu.geogame"
+    namespace = "com.keremkuyucu.okey_defteri"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
