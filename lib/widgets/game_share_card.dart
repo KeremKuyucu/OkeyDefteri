@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import '../models/game_models.dart';
-import '../theme/app_theme.dart';
-import '../services/localization_service.dart';
 
-/// Paylaşım için render edilen zengin oyun sonuç kartı.
-/// RepaintBoundary içinde çizilip yüksek çözünürlüklü PNG'ye dönüştürülür.
+import '../models/game_models.dart';
+import '../services/localization_service.dart';
+import '../theme/app_theme.dart';
+
+/// Paylaşım için render edilen Material 3 oyun sonuç kartı.
 class GameShareCard extends StatelessWidget {
   final Game game;
 
@@ -12,6 +12,7 @@ class GameShareCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     final winTeam = game.leadingTeam;
     final winPlayer = game.isAmericanoSolo ? game.leadingPlayer : null;
     final duration = game.endedAt != null
@@ -21,161 +22,120 @@ class GameShareCard extends StatelessWidget {
     return Container(
       width: 400,
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Color(0xFF08170A),
-            Color(0xFF102416),
-            Color(0xFF0A1C0E),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(
-          color: AppTheme.accentGold.withValues(alpha: 0.45),
-          width: 1.5,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.5),
-            blurRadius: 20,
-            offset: const Offset(0, 8),
-          ),
-        ],
+        color: colorScheme.surface,
+        borderRadius: BorderRadius.circular(28),
       ),
+      clipBehavior: Clip.antiAlias,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // ── 1. Başlık Barı ──
-          _buildHeader(game),
-
-          // ── 2. Kazanan Banner ──
+          _buildHeader(context, game),
           if (winTeam != null || winPlayer != null) ...[
-            const SizedBox(height: 10),
+            const SizedBox(height: 12),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 14),
-              child: _buildWinnerBanner(winTeam, winPlayer),
+              child: _buildWinnerBanner(context, winTeam, winPlayer),
             ),
           ],
-
-          const SizedBox(height: 10),
-
-          // ── 3. Skor Alanı ──
+          const SizedBox(height: 12),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14),
             child: game.isAmericanoSolo
-                ? _buildSoloScores(game)
-                : _buildTeamScores(game),
+                ? _buildSoloScores(context, game)
+                : _buildTeamScores(context, game),
           ),
-
           const SizedBox(height: 10),
-
-          // ── 4. Maç Özet Çubuğu ──
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14),
-            child: _buildMatchSummaryBar(game),
+            child: _buildMatchSummaryBar(context, game),
           ),
-
           const SizedBox(height: 12),
-
-          // ── 5. Detaylı Puan Kırılımı Başlığı ──
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14),
             child: _buildSectionTitle(
-              '📊 ${Localization.t('stats.detailed_score_breakdown')}',
+              context,
+              Localization.t('stats.detailed_score_breakdown'),
             ),
           ),
-
           const SizedBox(height: 8),
-
-          // ── 6. Oyuncu / Takım Detaylı Puan Kırılımları ──
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14),
-            child: _buildDetailedBreakdown(game),
+            child: _buildDetailedBreakdown(context, game),
           ),
-
           const SizedBox(height: 12),
-
-          // ── 7. Alt Bilgi Çubuğu ──
-          _buildFooter(game, duration),
+          _buildFooter(context, game, duration),
         ],
       ),
     );
   }
 
-  // ── Başlık ────────────────────────────────────────────────────────────────
-
-  Widget _buildHeader(Game game) {
+  Widget _buildHeader(BuildContext context, Game game) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     final modeLabel = game.isAmericano
         ? '🃏 ${Localization.t('game_modes.americano')}'
         : game.isNormalOkey
-            ? '🀄 ${Localization.t('game_modes.normal_okey')}'
+            ? '🎴 ${Localization.t('game_modes.normal_okey')}'
             : '🀄 ${Localization.t('game_modes.okey_101')}';
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: BoxDecoration(
-        gradient: AppTheme.goldGradient,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      color: colorScheme.primaryContainer,
       child: Row(
         children: [
           Container(
-            padding: const EdgeInsets.all(5),
+            width: 38,
+            height: 38,
             decoration: BoxDecoration(
-              color: Colors.black.withValues(alpha: 0.15),
-              borderRadius: BorderRadius.circular(8),
+              color: colorScheme.primary,
+              borderRadius: BorderRadius.circular(12),
             ),
-            child: const Text('🎴', style: TextStyle(fontSize: 20)),
+            child: Icon(
+              Icons.style_rounded,
+              color: colorScheme.onPrimary,
+              size: 20,
+            ),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 12),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 Localization.t('app.name'),
-                style: const TextStyle(
-                  color: Colors.black,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 0.5,
-                  height: 1.1,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  color: colorScheme.onPrimaryContainer,
+                  fontWeight: FontWeight.w800,
                 ),
               ),
               Text(
                 modeLabel,
-                style: const TextStyle(
-                  color: Colors.black87,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color:
+                      colorScheme.onPrimaryContainer.withValues(alpha: 0.8),
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ],
           ),
           const Spacer(),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
             decoration: BoxDecoration(
-              color: Colors.black.withValues(alpha: 0.15),
-              borderRadius: BorderRadius.circular(8),
+              color: colorScheme.onPrimaryContainer.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(10),
             ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.refresh_rounded, size: 13, color: Colors.black),
-                const SizedBox(width: 4),
-                Text(
-                  Localization.t('past_games.round',
-                      args: [game.currentRound.toString()]),
-                  style: const TextStyle(
-                    color: Colors.black,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ],
+            child: Text(
+              Localization.t(
+                'past_games.round',
+                args: [game.currentRound.toString()],
+              ),
+              style: theme.textTheme.labelMedium?.copyWith(
+                color: colorScheme.onPrimaryContainer,
+                fontWeight: FontWeight.w700,
+                fontFeatures: AppTheme.tabularFigures,
+              ),
             ),
           ),
         ],
@@ -183,50 +143,49 @@ class GameShareCard extends StatelessWidget {
     );
   }
 
-  // ── Kazanan Banner ────────────────────────────────────────────────────────
-
-  Widget _buildWinnerBanner(Team? winTeam, Player? winPlayer) {
+  Widget _buildWinnerBanner(
+    BuildContext context,
+    Team? winTeam,
+    Player? winPlayer,
+  ) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     final name = winTeam?.name ?? winPlayer?.name ?? '';
     final subText = winTeam != null
         ? '${winTeam.player1.name} & ${winTeam.player2.name}'
         : null;
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF283A1E), Color(0xFF1B2D1C)],
-        ),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: AppTheme.accentGold.withValues(alpha: 0.4),
-          width: 1,
-        ),
+        color: colorScheme.secondaryContainer,
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Text('🏆', style: TextStyle(fontSize: 18)),
+          Icon(
+            Icons.emoji_events_rounded,
+            color: colorScheme.onSecondaryContainer,
+            size: 20,
+          ),
           const SizedBox(width: 8),
           Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
                 Localization.t('game_share.winner', args: [name]),
-                style: const TextStyle(
-                  color: AppTheme.accentGold,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 0.4,
+                style: theme.textTheme.titleSmall?.copyWith(
+                  color: colorScheme.onSecondaryContainer,
+                  fontWeight: FontWeight.w800,
                 ),
               ),
               if (subText != null)
                 Text(
                   subText,
-                  style: const TextStyle(
-                    color: AppTheme.textSecondary,
-                    fontSize: 10,
-                    fontWeight: FontWeight.w600,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: colorScheme.onSecondaryContainer
+                        .withValues(alpha: 0.8),
                   ),
                 ),
             ],
@@ -236,9 +195,8 @@ class GameShareCard extends StatelessWidget {
     );
   }
 
-  // ── Takım Skorları (101 / Normal Okey / Americano Takım) ───────────────────
-
-  Widget _buildTeamScores(Game game) {
+  Widget _buildTeamScores(BuildContext context, Game game) {
+    final colorScheme = Theme.of(context).colorScheme;
     final winTeam = game.leadingTeam;
     final isTeam1Win = winTeam?.id == game.team1.id;
     final isTeam2Win = winTeam?.id == game.team2.id;
@@ -246,62 +204,69 @@ class GameShareCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.25),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: AppTheme.lightGreen.withValues(alpha: 0.12),
-        ),
+        color: colorScheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(18),
       ),
       child: Row(
         children: [
-          Expanded(child: _buildTeamCard(game.team1, isTeam1Win)),
+          Expanded(
+            child: _buildTeamCard(
+              context,
+              game.team1,
+              isTeam1Win,
+              isHigherBetter: game.isNormalOkey,
+            ),
+          ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
-                gradient: AppTheme.goldGradient,
-                borderRadius: BorderRadius.circular(6),
+                color: colorScheme.surfaceContainerHighest,
+                borderRadius: BorderRadius.circular(8),
               ),
-              child: const Text(
+              child: Text(
                 'VS',
-                style: TextStyle(
-                  color: Colors.black,
-                  fontSize: 10,
-                  fontWeight: FontWeight.w900,
-                ),
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                      fontWeight: FontWeight.w800,
+                    ),
               ),
             ),
           ),
-          Expanded(child: _buildTeamCard(game.team2, isTeam2Win)),
+          Expanded(
+            child: _buildTeamCard(
+              context,
+              game.team2,
+              isTeam2Win,
+              isHigherBetter: game.isNormalOkey,
+            ),
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildTeamCard(Team team, bool isWinner) {
+  Widget _buildTeamCard(
+    BuildContext context,
+    Team team,
+    bool isWinner, {
+    required bool isHigherBetter,
+  }) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final scoreColors = OkeyScoreColors.of(context);
     final score = team.totalScore;
-    final scoreColor = score < 0
-        ? AppTheme.successGreen
-        : score > 0
-            ? AppTheme.dangerRed
-            : AppTheme.textPrimary;
-
     final winCount = team.player1.winCount + team.player2.winCount;
     final penaltyCount = team.player1.penaltyCount + team.player2.penaltyCount;
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
       decoration: BoxDecoration(
         color: isWinner
-            ? AppTheme.accentGold.withValues(alpha: 0.08)
-            : AppTheme.surfaceCard.withValues(alpha: 0.7),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-          color: isWinner
-              ? AppTheme.accentGold.withValues(alpha: 0.4)
-              : AppTheme.lightGreen.withValues(alpha: 0.1),
-        ),
+            ? colorScheme.secondaryContainer
+            : colorScheme.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(14),
       ),
       child: Column(
         children: [
@@ -309,16 +274,21 @@ class GameShareCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               if (isWinner)
-                const Padding(
-                  padding: EdgeInsets.only(right: 4),
-                  child: Text('👑', style: TextStyle(fontSize: 12)),
+                Padding(
+                  padding: const EdgeInsets.only(right: 4),
+                  child: Icon(
+                    Icons.emoji_events_rounded,
+                    color: colorScheme.primary,
+                    size: 14,
+                  ),
                 ),
               Flexible(
                 child: Text(
                   team.name,
-                  style: TextStyle(
-                    color: isWinner ? AppTheme.accentGold : AppTheme.textPrimary,
-                    fontSize: 13,
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: isWinner
+                        ? colorScheme.onSecondaryContainer
+                        : colorScheme.onSurface,
                     fontWeight: FontWeight.w800,
                   ),
                   maxLines: 1,
@@ -330,8 +300,10 @@ class GameShareCard extends StatelessWidget {
           const SizedBox(height: 2),
           Text(
             '${team.player1.name} & ${team.player2.name}',
-            style: const TextStyle(
-              color: AppTheme.textMuted,
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: isWinner
+                  ? colorScheme.onSecondaryContainer.withValues(alpha: 0.72)
+                  : colorScheme.onSurfaceVariant,
               fontSize: 10,
             ),
             maxLines: 1,
@@ -340,10 +312,14 @@ class GameShareCard extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             '$score',
-            style: TextStyle(
-              color: scoreColor,
-              fontSize: 24,
+            style: theme.textTheme.headlineSmall?.copyWith(
+              color: scoreColors.forScore(
+                score,
+                colorScheme,
+                isHigherBetter: isHigherBetter,
+              ),
               fontWeight: FontWeight.w900,
+              fontFeatures: AppTheme.tabularFigures,
               height: 1.1,
             ),
           ),
@@ -353,19 +329,17 @@ class GameShareCard extends StatelessWidget {
             children: [
               Text(
                 '🏆 $winCount',
-                style: const TextStyle(
-                  color: AppTheme.textSecondary,
-                  fontSize: 10,
-                  fontWeight: FontWeight.w600,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                  fontFeatures: AppTheme.tabularFigures,
                 ),
               ),
               const SizedBox(width: 8),
               Text(
                 '⚠️ $penaltyCount',
-                style: const TextStyle(
-                  color: AppTheme.dangerRed,
-                  fontSize: 10,
-                  fontWeight: FontWeight.w600,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: scoreColors.penalty,
+                  fontFeatures: AppTheme.tabularFigures,
                 ),
               ),
             ],
@@ -375,9 +349,10 @@ class GameShareCard extends StatelessWidget {
     );
   }
 
-  // ── Solo Skorlar ──────────────────────────────────────────────────────────
-
-  Widget _buildSoloScores(Game game) {
+  Widget _buildSoloScores(BuildContext context, Game game) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final scoreColors = OkeyScoreColors.of(context);
     final sorted = List<Player>.from(game.allPlayers)
       ..sort((a, b) => a.totalScore.compareTo(b.totalScore));
     final medals = ['🥇', '🥈', '🥉', '4️⃣'];
@@ -385,11 +360,8 @@ class GameShareCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.25),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: AppTheme.lightGreen.withValues(alpha: 0.12),
-        ),
+        color: colorScheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(18),
       ),
       child: Column(
         children: sorted.asMap().entries.map((e) {
@@ -397,25 +369,15 @@ class GameShareCard extends StatelessWidget {
           final player = e.value;
           final isFirst = rank == 0;
           final score = player.totalScore;
-          final scoreColor = score < 0
-              ? AppTheme.successGreen
-              : score > 0
-                  ? AppTheme.dangerRed
-                  : AppTheme.textPrimary;
 
           return Container(
             margin: EdgeInsets.only(bottom: rank < 3 ? 6 : 0),
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
             decoration: BoxDecoration(
               color: isFirst
-                  ? AppTheme.accentGold.withValues(alpha: 0.08)
-                  : AppTheme.surfaceCard,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(
-                color: isFirst
-                    ? AppTheme.accentGold.withValues(alpha: 0.35)
-                    : AppTheme.lightGreen.withValues(alpha: 0.08),
-              ),
+                  ? colorScheme.secondaryContainer
+                  : colorScheme.surfaceContainerHigh,
+              borderRadius: BorderRadius.circular(12),
             ),
             child: Row(
               children: [
@@ -424,27 +386,28 @@ class GameShareCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     player.name,
-                    style: TextStyle(
-                      color: isFirst ? AppTheme.accentGold : AppTheme.textPrimary,
-                      fontSize: 13,
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      color: isFirst
+                          ? colorScheme.onSecondaryContainer
+                          : colorScheme.onSurface,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
                 Text(
                   '${player.winCount}${Localization.t('game_share.win_abbr')} • ${player.penaltyCount}${Localization.t('game_share.penalty_abbr')}',
-                  style: const TextStyle(
-                    color: AppTheme.textMuted,
-                    fontSize: 10,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                    fontFeatures: AppTheme.tabularFigures,
                   ),
                 ),
                 const SizedBox(width: 12),
                 Text(
                   '$score',
-                  style: TextStyle(
-                    color: scoreColor,
-                    fontSize: 16,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: scoreColors.forScore(score, colorScheme),
                     fontWeight: FontWeight.w900,
+                    fontFeatures: AppTheme.tabularFigures,
                   ),
                 ),
               ],
@@ -455,145 +418,137 @@ class GameShareCard extends StatelessWidget {
     );
   }
 
-  // ── Maç Özet Çubuğu ───────────────────────────────────────────────────────
-
-  Widget _buildMatchSummaryBar(Game game) {
+  Widget _buildMatchSummaryBar(BuildContext context, Game game) {
+    final colorScheme = Theme.of(context).colorScheme;
     final totalWins = game.allPlayers.fold(0, (sum, p) => sum + p.winCount);
     final totalPenalties =
         game.allPlayers.fold(0, (sum, p) => sum + p.penaltyCount);
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
-        color: AppTheme.surfaceCard.withValues(alpha: 0.6),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-          color: AppTheme.lightGreen.withValues(alpha: 0.1),
-        ),
+        color: colorScheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(14),
       ),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
-          _buildMiniStat('🏆 ${Localization.t('game_share.total_finishes')}', '$totalWins'),
-          Container(
-            width: 1,
-            height: 14,
-            color: AppTheme.lightGreen.withValues(alpha: 0.2),
+          Expanded(
+            child: _buildMiniStat(
+              context,
+              '🏆 ${Localization.t('game_share.total_finishes')}',
+              '$totalWins',
+            ),
           ),
-          _buildMiniStat('⚠️ ${Localization.t('game_share.total_penalties')}', '$totalPenalties'),
-          Container(
-            width: 1,
-            height: 14,
-            color: AppTheme.lightGreen.withValues(alpha: 0.2),
+          Container(width: 1, height: 24, color: colorScheme.outlineVariant),
+          Expanded(
+            child: _buildMiniStat(
+              context,
+              '⚠️ ${Localization.t('game_share.total_penalties')}',
+              '$totalPenalties',
+            ),
           ),
-          _buildMiniStat('🎯 ${Localization.t('game_share.round_count')}', '${game.currentRound}'),
+          Container(width: 1, height: 24, color: colorScheme.outlineVariant),
+          Expanded(
+            child: _buildMiniStat(
+              context,
+              '🎯 ${Localization.t('game_share.round_count')}',
+              '${game.currentRound}',
+            ),
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildMiniStat(String label, String value) {
-    return Row(
+  Widget _buildMiniStat(BuildContext context, String label, String value) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          label,
-          style: const TextStyle(
-            color: AppTheme.textMuted,
-            fontSize: 10,
-            fontWeight: FontWeight.w600,
+          value,
+          style: theme.textTheme.titleSmall?.copyWith(
+            color: colorScheme.onSurface,
+            fontWeight: FontWeight.w800,
+            fontFeatures: AppTheme.tabularFigures,
           ),
         ),
-        const SizedBox(width: 4),
+        const SizedBox(height: 1),
         Text(
-          value,
-          style: const TextStyle(
-            color: AppTheme.textPrimary,
-            fontSize: 11,
-            fontWeight: FontWeight.w800,
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.center,
+          style: theme.textTheme.labelSmall?.copyWith(
+            color: colorScheme.onSurfaceVariant,
+            fontSize: 10,
           ),
         ),
       ],
     );
   }
 
-  // ── Başlık Barı ───────────────────────────────────────────────────────────
-
-  Widget _buildSectionTitle(String title) {
+  Widget _buildSectionTitle(BuildContext context, String title) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     return Row(
       children: [
         Container(
           width: 3,
           height: 14,
           decoration: BoxDecoration(
-            gradient: AppTheme.goldGradient,
+            color: colorScheme.primary,
             borderRadius: BorderRadius.circular(2),
           ),
         ),
         const SizedBox(width: 8),
         Text(
           title,
-          style: const TextStyle(
-            color: AppTheme.textPrimary,
-            fontSize: 13,
+          style: theme.textTheme.labelLarge?.copyWith(
+            color: colorScheme.onSurface,
             fontWeight: FontWeight.w800,
-            letterSpacing: 0.4,
           ),
         ),
       ],
     );
   }
 
-  // ── Detaylı Puan Kırılımı ──────────────────────────────────────────────────
-
-  Widget _buildDetailedBreakdown(Game game) {
+  Widget _buildDetailedBreakdown(BuildContext context, Game game) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final scoreColors = OkeyScoreColors.of(context);
     final players = game.allPlayers;
 
     return Column(
       children: players.map((player) {
         final breakdown = player.scoreBreakdown;
         final score = player.totalScore;
-        final scoreColor = score < 0
-            ? AppTheme.successGreen
-            : score > 0
-                ? AppTheme.dangerRed
-                : AppTheme.textPrimary;
-
         final team = game.getTeamForPlayer(player);
 
         return Container(
           margin: const EdgeInsets.only(bottom: 6),
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
           decoration: BoxDecoration(
-            color: AppTheme.surfaceCard.withValues(alpha: 0.8),
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(
-              color: AppTheme.lightGreen.withValues(alpha: 0.12),
-            ),
+            color: colorScheme.surfaceContainerLow,
+            borderRadius: BorderRadius.circular(14),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Oyuncu Başlık Satırı
               Row(
                 children: [
-                  Container(
-                    width: 22,
-                    height: 22,
-                    decoration: BoxDecoration(
-                      gradient: AppTheme.goldGradient,
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: Center(
-                      child: Text(
-                        player.name.isNotEmpty
-                            ? player.name[0].toUpperCase()
-                            : '?',
-                        style: const TextStyle(
-                          color: Colors.black,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w900,
-                        ),
+                  CircleAvatar(
+                    radius: 12,
+                    backgroundColor: colorScheme.primaryContainer,
+                    foregroundColor: colorScheme.onPrimaryContainer,
+                    child: Text(
+                      player.name.isNotEmpty
+                          ? player.name[0].toUpperCase()
+                          : '?',
+                      style: const TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w800,
                       ),
                     ),
                   ),
@@ -604,9 +559,7 @@ class GameShareCard extends StatelessWidget {
                       children: [
                         Text(
                           player.name,
-                          style: const TextStyle(
-                            color: AppTheme.textPrimary,
-                            fontSize: 13,
+                          style: theme.textTheme.labelLarge?.copyWith(
                             fontWeight: FontWeight.w800,
                           ),
                           maxLines: 1,
@@ -615,59 +568,61 @@ class GameShareCard extends StatelessWidget {
                         if (!game.isAmericanoSolo)
                           Text(
                             team.name,
-                            style: const TextStyle(
-                              color: AppTheme.textMuted,
-                              fontSize: 9,
-                              fontWeight: FontWeight.w600,
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: colorScheme.onSurfaceVariant,
+                              fontSize: 9.5,
                             ),
                           ),
                       ],
                     ),
                   ),
                   Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
                     decoration: BoxDecoration(
-                      color: score < 0
-                          ? AppTheme.successGreen.withValues(alpha: 0.15)
-                          : AppTheme.dangerRed.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(6),
-                      border: Border.all(
-                        color: score < 0
-                            ? AppTheme.successGreen.withValues(alpha: 0.3)
-                            : AppTheme.dangerRed.withValues(alpha: 0.3),
+                      color: scoreColors.containerForScore(
+                        score,
+                        colorScheme,
+                        isHigherBetter: game.isNormalOkey,
                       ),
+                      borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
                       '${score > 0 ? "+" : ""}$score',
-                      style: TextStyle(
-                        color: scoreColor,
-                        fontSize: 13,
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        color: scoreColors.onContainerForScore(
+                          score,
+                          colorScheme,
+                          isHigherBetter: game.isNormalOkey,
+                        ),
                         fontWeight: FontWeight.w900,
+                        fontFeatures: AppTheme.tabularFigures,
                       ),
                     ),
                   ),
                 ],
               ),
-
-              // Puan Kırılım Satırları
               if (breakdown.isEmpty) ...[
                 const SizedBox(height: 4),
                 Text(
                   Localization.t('stats.no_scores'),
-                  style: const TextStyle(
-                    color: AppTheme.textMuted,
-                    fontSize: 11,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
                     fontStyle: FontStyle.italic,
                   ),
                 ),
               ] else ...[
                 const SizedBox(height: 6),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 5,
+                  ),
                   decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.2),
-                    borderRadius: BorderRadius.circular(6),
+                    color: colorScheme.surfaceContainerHigh,
+                    borderRadius: BorderRadius.circular(10),
                   ),
                   child: Column(
                     children: breakdown.entries.map((e) {
@@ -678,11 +633,13 @@ class GameShareCard extends StatelessWidget {
 
                       final causerCounts = <String, int>{};
                       if (type.hasCausedBy) {
-                        for (final s in player.scores.where((s) => s.type == type)) {
+                        for (final s
+                            in player.scores.where((s) => s.type == type)) {
                           if (s.causedByPlayerId != null) {
                             try {
-                              final causer = game.allPlayers
-                                  .firstWhere((p) => p.id == s.causedByPlayerId);
+                              final causer = game.allPlayers.firstWhere(
+                                (p) => p.id == s.causedByPlayerId,
+                              );
                               if (causer.id != player.id) {
                                 causerCounts[causer.name] =
                                     (causerCounts[causer.name] ?? 0) + 1;
@@ -707,9 +664,9 @@ class GameShareCard extends StatelessWidget {
                                   Flexible(
                                     child: Text(
                                       '${type.label}${count > 1 ? " (×$count)" : ""}',
-                                      style: const TextStyle(
-                                        color: AppTheme.textSecondary,
-                                        fontSize: 11,
+                                      style: theme.textTheme.labelSmall
+                                          ?.copyWith(
+                                        color: colorScheme.onSurface,
                                         fontWeight: FontWeight.w600,
                                       ),
                                       maxLines: 1,
@@ -721,9 +678,10 @@ class GameShareCard extends StatelessWidget {
                                       padding: const EdgeInsets.only(left: 4),
                                       child: Text(
                                         '(${causerCounts.entries.map((c) => '${c.key}: ${c.value}x').join(', ')})',
-                                        style: const TextStyle(
-                                          color: AppTheme.textMuted,
-                                          fontSize: 9,
+                                        style: theme.textTheme.labelSmall
+                                            ?.copyWith(
+                                          color: colorScheme.onSurfaceVariant,
+                                          fontSize: 9.5,
                                           fontStyle: FontStyle.italic,
                                         ),
                                       ),
@@ -733,12 +691,14 @@ class GameShareCard extends StatelessWidget {
                             ),
                             Text(
                               '${total > 0 ? "+" : ""}$total',
-                              style: TextStyle(
-                                color: total > 0
-                                    ? AppTheme.dangerRed
-                                    : AppTheme.successGreen,
-                                fontSize: 11,
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: scoreColors.forScore(
+                                  total,
+                                  colorScheme,
+                                  isHigherBetter: game.isNormalOkey,
+                                ),
                                 fontWeight: FontWeight.w800,
+                                fontFeatures: AppTheme.tabularFigures,
                               ),
                             ),
                           ],
@@ -755,14 +715,16 @@ class GameShareCard extends StatelessWidget {
     );
   }
 
-  // ── Alt Bilgi Çubuğu ──────────────────────────────────────────────────────
-
-  Widget _buildFooter(Game game, Duration duration) {
+  Widget _buildFooter(BuildContext context, Game game, Duration duration) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     final hours = duration.inHours;
     final minutes = duration.inMinutes % 60;
     final durationStr = hours > 0
-        ? Localization.t('past_games.hour_minute',
-            args: [hours.toString(), minutes.toString()])
+        ? Localization.t(
+            'past_games.hour_minute',
+            args: [hours.toString(), minutes.toString()],
+          )
         : Localization.t('past_games.minute', args: [minutes.toString()]);
 
     final dateStr = game.endedAt != null
@@ -771,56 +733,54 @@ class GameShareCard extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.35),
-        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(20)),
-        border: Border(
-          top: BorderSide(
-            color: AppTheme.accentGold.withValues(alpha: 0.15),
-          ),
-        ),
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      color: colorScheme.surfaceContainerHigh,
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Row(
-            children: [
-              const Icon(Icons.calendar_today_rounded,
-                  color: AppTheme.textMuted, size: 12),
-              const SizedBox(width: 4),
-              Text(
-                dateStr,
-                style: const TextStyle(
-                  color: AppTheme.textMuted,
-                  fontSize: 10,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
+          Icon(
+            Icons.calendar_today_rounded,
+            color: colorScheme.onSurfaceVariant,
+            size: 12,
           ),
-          Row(
-            children: [
-              const Icon(Icons.timer_outlined,
-                  color: AppTheme.textMuted, size: 12),
-              const SizedBox(width: 4),
-              Text(
-                durationStr,
-                style: const TextStyle(
-                  color: AppTheme.textMuted,
-                  fontSize: 10,
-                  fontWeight: FontWeight.w600,
-                ),
+          const SizedBox(width: 4),
+          Flexible(
+            child: Text(
+              dateStr,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: colorScheme.onSurfaceVariant,
+                fontSize: 10,
+                fontFeatures: AppTheme.tabularFigures,
               ),
-            ],
+            ),
           ),
+          const SizedBox(width: 10),
+          Icon(
+            Icons.timer_outlined,
+            color: colorScheme.onSurfaceVariant,
+            size: 12,
+          ),
+          const SizedBox(width: 4),
+          Flexible(
+            child: Text(
+              durationStr,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: colorScheme.onSurfaceVariant,
+                fontSize: 10,
+                fontFeatures: AppTheme.tabularFigures,
+              ),
+            ),
+          ),
+          const SizedBox(width: 10),
           Text(
             Localization.t('app.name'),
-            style: const TextStyle(
-              color: AppTheme.accentGold,
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: colorScheme.primary,
               fontSize: 10,
               fontWeight: FontWeight.w800,
-              letterSpacing: 0.5,
             ),
           ),
         ],
@@ -831,4 +791,3 @@ class GameShareCard extends StatelessWidget {
   String _formatDate(DateTime date) =>
       '${date.day.toString().padLeft(2, '0')}.${date.month.toString().padLeft(2, '0')}.${date.year} ${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}';
 }
-

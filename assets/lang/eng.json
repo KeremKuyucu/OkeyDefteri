@@ -43,7 +43,20 @@
     "telemetry_dialog_title": "Disable Usage Data",
     "disable_anyway": "Disable",
     "keep_enabled": "Cancel",
-    "telemetry_message": "When this setting is disabled, diagnostic reports and usage statistics will not be sent to the developer. Are you sure you want to disable it?"
+    "telemetry_message": "When this setting is disabled, diagnostic reports and usage statistics will not be sent to the developer. Are you sure you want to disable it?",
+    "appearance": "Appearance",
+    "general": "General",
+    "theme_mode": "Theme Mode",
+    "theme_system": "System",
+    "theme_light": "Light",
+    "theme_dark": "Dark",
+    "dynamic_color": "Use system color (Material You)",
+    "dynamic_color_subtitle": "Generate colors automatically from your Android 12+ wallpaper",
+    "color_palette": "Color Palette",
+    "palette_felt_green": "Felt Green",
+    "palette_lavender": "Lavender",
+    "palette_ocean_blue": "Ocean Blue",
+    "palette_terracotta": "Terracotta"
   },
   "cloud": {
     "title": "Cloud Backup",

@@ -1,13 +1,15 @@
+import 'package:dynamic_color/dynamic_color.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'services/ad_service.dart';
-import 'theme/app_theme.dart';
+
 import 'screens/home_screen.dart';
-import 'services/telemetry_service.dart';
+import 'services/ad_service.dart';
 import 'services/localization_service.dart';
 import 'services/settings_service.dart';
+import 'services/telemetry_service.dart';
+import 'theme/app_theme.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -32,7 +34,7 @@ void main() async {
       message: error.toString(),
       stackTrace: stack,
     );
-    return true; 
+    return true;
   };
 
   await SettingsService.init();
@@ -44,14 +46,7 @@ void main() async {
   await TelemetryService.init();
   await Localization.init();
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
-  SystemChrome.setSystemUIOverlayStyle(
-    const SystemUiOverlayStyle(
-      statusBarColor: Colors.transparent,
-      statusBarIconBrightness: Brightness.light,
-      systemNavigationBarColor: AppTheme.backgroundDark,
-      systemNavigationBarIconBrightness: Brightness.light,
-    ),
-  );
+  await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   runApp(const OkeyDefteriApp());
 }
 
@@ -79,11 +74,52 @@ class _OkeyDefteriAppState extends State<OkeyDefteriApp> {
   Widget build(BuildContext context) {
     return KeyedSubtree(
       key: key,
-      child: MaterialApp(
-        title: Localization.t('app.name'),
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.darkTheme,
-        home: const HomeScreen(),
+      child: ValueListenableBuilder<AppThemePreferences>(
+        valueListenable: SettingsService.themeNotifier,
+        builder: (context, themePrefs, _) {
+          return DynamicColorBuilder(
+            builder: (ColorScheme? lightDynamic, ColorScheme? darkDynamic) {
+              final lightScheme = AppTheme.buildColorScheme(
+                brightness: Brightness.light,
+                useDynamicColor: themePrefs.useDynamicColor,
+                seedPalette: themePrefs.seedPalette,
+                dynamicScheme: lightDynamic,
+              );
+              final darkScheme = AppTheme.buildColorScheme(
+                brightness: Brightness.dark,
+                useDynamicColor: themePrefs.useDynamicColor,
+                seedPalette: themePrefs.seedPalette,
+                dynamicScheme: darkDynamic,
+              );
+
+              return MaterialApp(
+                title: Localization.t('app.name'),
+                debugShowCheckedModeBanner: false,
+                themeMode: themePrefs.themeMode,
+                theme: AppTheme.buildTheme(lightScheme),
+                darkTheme: AppTheme.buildTheme(darkScheme),
+                builder: (context, child) {
+                  final theme = Theme.of(context);
+                  final isDark = theme.brightness == Brightness.dark;
+                  return AnnotatedRegion<SystemUiOverlayStyle>(
+                    value: SystemUiOverlayStyle(
+                      statusBarColor: Colors.transparent,
+                      statusBarIconBrightness:
+                          isDark ? Brightness.light : Brightness.dark,
+                      statusBarBrightness:
+                          isDark ? Brightness.dark : Brightness.light,
+                      systemNavigationBarColor: Colors.transparent,
+                      systemNavigationBarIconBrightness:
+                          isDark ? Brightness.light : Brightness.dark,
+                    ),
+                    child: child ?? const SizedBox.shrink(),
+                  );
+                },
+                home: const HomeScreen(),
+              );
+            },
+          );
+        },
       ),
     );
   }

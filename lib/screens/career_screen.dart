@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../models/player_profile_models.dart';
 import '../services/career_service.dart';
 import '../services/localization_service.dart';
@@ -35,81 +36,67 @@ class _CareerScreenState extends State<CareerScreen> {
   }
 
   List<PlayerProfile> get _filteredProfiles {
-    var list = _profiles.where((p) {
+    final list = _profiles.where((p) {
       if (_searchQuery.trim().isEmpty) return true;
       return p.name.toLowerCase().contains(_searchQuery.toLowerCase().trim());
     }).toList();
 
     switch (_selectedFilterIndex) {
-      case 0: // En çok kazanan
+      case 0:
         list.sort((a, b) => b.gamesWon.compareTo(a.gamesWon));
-        break;
-      case 1: // Kazanma oranı
+      case 1:
         list.sort((a, b) => b.winRate.compareTo(a.winRate));
-        break;
-      case 2: // En az ceza (ortalama)
+      case 2:
         list.sort((a, b) => a.averageScore.compareTo(b.averageScore));
-        break;
     }
     return list;
   }
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Scaffold(
-      backgroundColor: AppTheme.backgroundDark,
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        title: Text(
-          Localization.t('career.title'),
-          style: const TextStyle(
-            color: AppTheme.textPrimary,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: AppTheme.textPrimary),
-          onPressed: () => Navigator.pop(context),
-        ),
+        title: Text(Localization.t('career.title')),
       ),
       body: _isLoading
-          ? const Center(
-              child: CircularProgressIndicator(color: AppTheme.accentGold),
+          ? Center(
+              child: CircularProgressIndicator(color: colorScheme.primary),
             )
           : _profiles.isEmpty
-              ? _buildEmptyState()
+              ? _buildEmptyState(context)
               : RefreshIndicator(
-                  color: AppTheme.accentGold,
-                  backgroundColor: AppTheme.surfaceDark,
                   onRefresh: _loadProfiles,
                   child: SingleChildScrollView(
                     physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // Rekorlar & Masa Liderleri (Hall of Fame)
-                        _buildSectionTitle(Localization.t('career.hall_of_fame')),
-                        const SizedBox(height: 12),
-                        _buildHallOfFame(),
+                        _buildSectionTitle(
+                          context,
+                          Localization.t('career.hall_of_fame'),
+                        ),
+                        const SizedBox(height: 10),
+                        _buildHallOfFame(context),
                         const SizedBox(height: 24),
-
-                        // En Uyumlu Eşler (Duo Synergy)
-                        _buildSectionTitle(Localization.t('career.best_partners')),
-                        const SizedBox(height: 12),
-                        _buildTopDuos(),
+                        _buildSectionTitle(
+                          context,
+                          Localization.t('career.best_partners'),
+                        ),
+                        const SizedBox(height: 10),
+                        _buildTopDuos(context),
                         const SizedBox(height: 24),
-
-                        // Arama & Filtreleme
-                        _buildSectionTitle(Localization.t('career.player_list')),
+                        _buildSectionTitle(
+                          context,
+                          Localization.t('career.player_list'),
+                        ),
+                        const SizedBox(height: 10),
+                        _buildSearchAndFilters(context),
                         const SizedBox(height: 12),
-                        _buildSearchAndFilters(),
-                        const SizedBox(height: 12),
-
-                        // Oyuncu Kartları
-                        ..._filteredProfiles.map((p) => _buildPlayerCard(p)),
-                        const SizedBox(height: 24),
+                        ..._filteredProfiles
+                            .map((p) => _buildPlayerCard(context, p)),
                       ],
                     ),
                   ),
@@ -117,23 +104,24 @@ class _CareerScreenState extends State<CareerScreen> {
     );
   }
 
-  Widget _buildSectionTitle(String title) {
+  Widget _buildSectionTitle(BuildContext context, String title) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     return Row(
       children: [
         Container(
           width: 4,
           height: 18,
           decoration: BoxDecoration(
-            gradient: AppTheme.goldGradient,
+            color: colorScheme.primary,
             borderRadius: BorderRadius.circular(2),
           ),
         ),
         const SizedBox(width: 10),
         Text(
           title,
-          style: const TextStyle(
-            color: AppTheme.textPrimary,
-            fontSize: 17,
+          style: theme.textTheme.titleMedium?.copyWith(
+            color: colorScheme.onSurface,
             fontWeight: FontWeight.w800,
           ),
         ),
@@ -141,7 +129,9 @@ class _CareerScreenState extends State<CareerScreen> {
     );
   }
 
-  Widget _buildEmptyState() {
+  Widget _buildEmptyState(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -151,31 +141,28 @@ class _CareerScreenState extends State<CareerScreen> {
             Container(
               padding: const EdgeInsets.all(24),
               decoration: BoxDecoration(
-                color: AppTheme.accentGold.withValues(alpha: 0.1),
+                color: colorScheme.primaryContainer,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.emoji_events_outlined,
-                size: 64,
-                color: AppTheme.accentGold,
+                size: 56,
+                color: colorScheme.onPrimaryContainer,
               ),
             ),
             const SizedBox(height: 20),
             Text(
               Localization.t('career.no_data_title'),
-              style: const TextStyle(
-                color: AppTheme.textPrimary,
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.w700,
               ),
             ),
             const SizedBox(height: 8),
             Text(
               Localization.t('career.no_data_desc'),
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: AppTheme.textMuted,
-                fontSize: 13,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: colorScheme.onSurfaceVariant,
                 height: 1.5,
               ),
             ),
@@ -185,36 +172,41 @@ class _CareerScreenState extends State<CareerScreen> {
     );
   }
 
-  Widget _buildHallOfFame() {
-    // MVP
+  Widget _buildHallOfFame(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final scoreColors = OkeyScoreColors.of(context);
+
     final mvp = List<PlayerProfile>.from(_profiles)
       ..sort((a, b) => b.gamesWon.compareTo(a.gamesWon));
-    final topWinner = mvp.isNotEmpty && mvp.first.gamesWon > 0 ? mvp.first : null;
+    final topWinner =
+        mvp.isNotEmpty && mvp.first.gamesWon > 0 ? mvp.first : null;
 
-    // Okey Üstadı
     final okeyMasters = List<PlayerProfile>.from(_profiles)
       ..sort((a, b) => b.totalOkeyFinishes.compareTo(a.totalOkeyFinishes));
-    final topOkey = okeyMasters.isNotEmpty && okeyMasters.first.totalOkeyFinishes > 0
-        ? okeyMasters.first
-        : null;
+    final topOkey =
+        okeyMasters.isNotEmpty && okeyMasters.first.totalOkeyFinishes > 0
+            ? okeyMasters.first
+            : null;
 
-    // Ceza Rekortmeni
     final penaltyKings = List<PlayerProfile>.from(_profiles)
       ..sort((a, b) => b.totalPenalties.compareTo(a.totalPenalties));
-    final topPenalty = penaltyKings.isNotEmpty && penaltyKings.first.totalPenalties > 0
-        ? penaltyKings.first
-        : null;
+    final topPenalty =
+        penaltyKings.isNotEmpty && penaltyKings.first.totalPenalties > 0
+            ? penaltyKings.first
+            : null;
 
     return Row(
       children: [
         if (topWinner != null)
           Expanded(
             child: _buildFameCard(
+              context,
               emoji: '👑',
               badge: Localization.t('career.mvp'),
               name: topWinner.name,
               value: '${topWinner.gamesWon} ${Localization.t('stats.wins')}',
-              color: AppTheme.accentGold,
+              containerColor: colorScheme.primaryContainer,
+              onContainerColor: colorScheme.onPrimaryContainer,
             ),
           ),
         if (topWinner != null && (topOkey != null || topPenalty != null))
@@ -222,90 +214,93 @@ class _CareerScreenState extends State<CareerScreen> {
         if (topOkey != null)
           Expanded(
             child: _buildFameCard(
+              context,
               emoji: '🃏',
               badge: Localization.t('career.okey_master'),
               name: topOkey.name,
               value: '${topOkey.totalOkeyFinishes} Okey',
-              color: const Color(0xFFBA68C8),
+              containerColor: scoreColors.specialContainer,
+              onContainerColor: scoreColors.onSpecialContainer,
             ),
           ),
         if (topOkey != null && topPenalty != null) const SizedBox(width: 8),
         if (topPenalty != null)
           Expanded(
             child: _buildFameCard(
+              context,
               emoji: '💣',
               badge: Localization.t('career.punished_king'),
               name: topPenalty.name,
-              value: '${topPenalty.totalPenalties} Ceza',
-              color: AppTheme.dangerRed,
+              value:
+                  '${topPenalty.totalPenalties} ${Localization.t('stats.penalties')}',
+              containerColor: colorScheme.errorContainer,
+              onContainerColor: colorScheme.onErrorContainer,
             ),
           ),
       ],
     );
   }
 
-  Widget _buildFameCard({
+  Widget _buildFameCard(
+    BuildContext context, {
     required String emoji,
     required String badge,
     required String name,
     required String value,
-    required Color color,
+    required Color containerColor,
+    required Color onContainerColor,
   }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
-      decoration: BoxDecoration(
-        color: AppTheme.surfaceCard,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: color.withValues(alpha: 0.3)),
-        boxShadow: [
-          BoxShadow(
-            color: color.withValues(alpha: 0.08),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
+    final theme = Theme.of(context);
+    return Card.filled(
+      color: containerColor,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
       ),
-      child: Column(
-        children: [
-          Text(emoji, style: const TextStyle(fontSize: 22)),
-          const SizedBox(height: 4),
-          Text(
-            badge,
-            style: TextStyle(
-              color: color,
-              fontSize: 10,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.5,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
+        child: Column(
+          children: [
+            Text(emoji, style: const TextStyle(fontSize: 22)),
+            const SizedBox(height: 4),
+            Text(
+              badge,
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: onContainerColor.withValues(alpha: 0.8),
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.3,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          const SizedBox(height: 4),
-          Text(
-            name,
-            style: const TextStyle(
-              color: AppTheme.textPrimary,
-              fontSize: 14,
-              fontWeight: FontWeight.w800,
+            const SizedBox(height: 4),
+            Text(
+              name,
+              style: theme.textTheme.titleSmall?.copyWith(
+                color: onContainerColor,
+                fontWeight: FontWeight.w800,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          Text(
-            value,
-            style: TextStyle(
-              color: AppTheme.textMuted.withValues(alpha: 0.8),
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
+            Text(
+              value,
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: onContainerColor.withValues(alpha: 0.85),
+                fontWeight: FontWeight.w600,
+                fontFeatures: AppTheme.tabularFigures,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildTopDuos() {
-    // Tüm ikili kombinasyonlarını topla
+  Widget _buildTopDuos(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     final duos = <String, _DuoRecord>{};
 
     for (final p in _profiles) {
@@ -333,86 +328,90 @@ class _CareerScreenState extends State<CareerScreen> {
       });
 
     if (duoList.isEmpty) {
-      return Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: AppTheme.surfaceCard,
-          borderRadius: BorderRadius.circular(14),
+      return Card.filled(
+        color: colorScheme.surfaceContainerLow,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
         ),
-        child: Text(
-          Localization.t('career.no_duo_yet'),
-          style: const TextStyle(color: AppTheme.textMuted, fontSize: 13),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Text(
+            Localization.t('career.no_duo_yet'),
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: colorScheme.onSurfaceVariant,
+            ),
+          ),
         ),
       );
     }
 
     return SizedBox(
-      height: 95,
+      height: 98,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: duoList.take(6).length,
         separatorBuilder: (_, _) => const SizedBox(width: 10),
         itemBuilder: (context, index) {
           final duo = duoList[index];
-          return Container(
-            width: 180,
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Color(0xFF1E3A24), Color(0xFF16281B)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
+          return SizedBox(
+            width: 196,
+            child: Card.filled(
+              color: colorScheme.secondaryContainer,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
               ),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: AppTheme.lightGreen.withValues(alpha: 0.35),
-              ),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Row(
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(Icons.handshake_rounded,
-                        color: AppTheme.lightGreen, size: 16),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: Text(
-                        '${duo.player1} & ${duo.player2}',
-                        style: const TextStyle(
-                          color: AppTheme.textPrimary,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.handshake_rounded,
+                          color: colorScheme.onSecondaryContainer,
+                          size: 16,
                         ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            '${duo.player1} & ${duo.player2}',
+                            style: theme.textTheme.labelLarge?.copyWith(
+                              color: colorScheme.onSecondaryContainer,
+                              fontWeight: FontWeight.w700,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          '%${duo.winRate.toStringAsFixed(0)}',
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            color: colorScheme.onSecondaryContainer,
+                            fontWeight: FontWeight.w800,
+                            fontFeatures: AppTheme.tabularFigures,
+                          ),
+                        ),
+                        Text(
+                          '${duo.winsTogether}/${duo.gamesTogether} ${Localization.t('stats.wins')}',
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: colorScheme.onSecondaryContainer
+                                .withValues(alpha: 0.8),
+                            fontFeatures: AppTheme.tabularFigures,
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
-                const SizedBox(height: 6),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      '%${duo.winRate.toStringAsFixed(0)} Uyum',
-                      style: const TextStyle(
-                        color: AppTheme.accentGold,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    Text(
-                      '${duo.winsTogether}/${duo.gamesTogether} Galibiyet',
-                      style: const TextStyle(
-                        color: AppTheme.textMuted,
-                        fontSize: 11,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
+              ),
             ),
           );
         },
@@ -420,21 +419,17 @@ class _CareerScreenState extends State<CareerScreen> {
     );
   }
 
-  Widget _buildSearchAndFilters() {
+  Widget _buildSearchAndFilters(BuildContext context) {
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         TextField(
-          style: const TextStyle(color: AppTheme.textPrimary, fontSize: 14),
           decoration: InputDecoration(
             hintText: Localization.t('career.search_hint'),
-            hintStyle: const TextStyle(color: AppTheme.textMuted),
-            prefixIcon: const Icon(Icons.search, color: AppTheme.textMuted, size: 20),
-            filled: true,
-            fillColor: AppTheme.surfaceCard,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide.none,
+            prefixIcon: const Icon(Icons.search_rounded),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 12,
             ),
           ),
           onChanged: (val) => setState(() => _searchQuery = val),
@@ -444,11 +439,23 @@ class _CareerScreenState extends State<CareerScreen> {
           scrollDirection: Axis.horizontal,
           child: Row(
             children: [
-              _buildFilterChip(0, Localization.t('career.filter_wins')),
+              FilterChip(
+                selected: _selectedFilterIndex == 0,
+                label: Text(Localization.t('career.filter_wins')),
+                onSelected: (_) => setState(() => _selectedFilterIndex = 0),
+              ),
               const SizedBox(width: 8),
-              _buildFilterChip(1, Localization.t('career.filter_rate')),
+              FilterChip(
+                selected: _selectedFilterIndex == 1,
+                label: Text(Localization.t('career.filter_rate')),
+                onSelected: (_) => setState(() => _selectedFilterIndex = 1),
+              ),
               const SizedBox(width: 8),
-              _buildFilterChip(2, Localization.t('career.filter_least_penalty')),
+              FilterChip(
+                selected: _selectedFilterIndex == 2,
+                label: Text(Localization.t('career.filter_least_penalty')),
+                onSelected: (_) => setState(() => _selectedFilterIndex = 2),
+              ),
             ],
           ),
         ),
@@ -456,152 +463,171 @@ class _CareerScreenState extends State<CareerScreen> {
     );
   }
 
-  Widget _buildFilterChip(int index, String label) {
-    final selected = _selectedFilterIndex == index;
-    return ChoiceChip(
-      selected: selected,
-      label: Text(label),
-      labelStyle: TextStyle(
-        color: selected ? Colors.black : AppTheme.textSecondary,
-        fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-        fontSize: 12,
-      ),
-      selectedColor: AppTheme.accentGold,
-      backgroundColor: AppTheme.surfaceCard,
-      onSelected: (_) => setState(() => _selectedFilterIndex = index),
-    );
-  }
-
-  Widget _buildPlayerCard(PlayerProfile player) {
+  Widget _buildPlayerCard(BuildContext context, PlayerProfile player) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final scoreColors = OkeyScoreColors.of(context);
     final topPartner = player.topPartner;
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppTheme.surfaceCard,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppTheme.lightGreen.withValues(alpha: 0.15)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Card.filled(
+        color: colorScheme.surfaceContainerLow,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              CircleAvatar(
-                radius: 20,
-                backgroundColor: AppTheme.accentGold.withValues(alpha: 0.15),
-                child: Text(
-                  player.name.isNotEmpty ? player.name[0].toUpperCase() : '?',
-                  style: const TextStyle(
-                    color: AppTheme.accentGold,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      player.name,
-                      style: const TextStyle(
-                        color: AppTheme.textPrimary,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    Text(
-                      '${player.gamesPlayed} Maç • ${player.gamesWon} Galibiyet (%${player.winRate.toStringAsFixed(0)})',
-                      style: const TextStyle(
-                        color: AppTheme.textMuted,
-                        fontSize: 12,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                decoration: BoxDecoration(
-                  color: AppTheme.lightGreen.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: AppTheme.lightGreen.withValues(alpha: 0.3)),
-                ),
-                child: Text(
-                  'Ort. ${player.averageScore.toStringAsFixed(0)}p',
-                  style: const TextStyle(
-                    color: AppTheme.lightGreen,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          const Divider(color: AppTheme.surfaceCardLight, height: 1),
-          const SizedBox(height: 10),
-
-          // İstatistik ikonları
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              _statMiniBadge('🎯 İşlek', '${player.totalIslekAtti}', AppTheme.accentAmber),
-              _statMiniBadge('🃏 Okey', '${player.totalOkeyFinishes}', const Color(0xFFBA68C8)),
-              _statMiniBadge('💣 Ceza', '${player.totalPenalties}', AppTheme.dangerRed),
-            ],
-          ),
-
-          if (topPartner != null && topPartner.gamesTogether > 0) ...[
-            const SizedBox(height: 10),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-              decoration: BoxDecoration(
-                color: AppTheme.surfaceCardLight,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Row(
+              Row(
                 children: [
-                  const Text('🤝', style: TextStyle(fontSize: 13)),
-                  const SizedBox(width: 6),
-                  Text(
-                    'En uyumlu eş: ',
-                    style: const TextStyle(color: AppTheme.textMuted, fontSize: 11),
+                  CircleAvatar(
+                    radius: 20,
+                    backgroundColor: colorScheme.primaryContainer,
+                    foregroundColor: colorScheme.onPrimaryContainer,
+                    child: Text(
+                      player.name.isNotEmpty
+                          ? player.name[0].toUpperCase()
+                          : '?',
+                      style: const TextStyle(fontWeight: FontWeight.w800),
+                    ),
                   ),
-                  Text(
-                    '${topPartner.partnerName} (%${topPartner.winRate.toStringAsFixed(0)} galibiyet)',
-                    style: const TextStyle(
-                      color: AppTheme.accentGold,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          player.name,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        Text(
+                          '${player.gamesPlayed} Maç • ${player.gamesWon} ${Localization.t('stats.wins')} (%${player.winRate.toStringAsFixed(0)})',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colorScheme.onSurfaceVariant,
+                            fontFeatures: AppTheme.tabularFigures,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: scoreColors.goodContainer,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Text(
+                      'Ort. ${player.averageScore.toStringAsFixed(0)}p',
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: scoreColors.onGoodContainer,
+                        fontWeight: FontWeight.w800,
+                        fontFeatures: AppTheme.tabularFigures,
+                      ),
                     ),
                   ),
                 ],
               ),
-            ),
-          ],
-        ],
+              const SizedBox(height: 12),
+              const Divider(height: 1),
+              const SizedBox(height: 10),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: [
+                  _statMiniBadge(
+                    context,
+                    '🎯 İşlek',
+                    '${player.totalIslekAtti}',
+                    scoreColors.warning,
+                  ),
+                  _statMiniBadge(
+                    context,
+                    '🃏 Okey',
+                    '${player.totalOkeyFinishes}',
+                    scoreColors.special,
+                  ),
+                  _statMiniBadge(
+                    context,
+                    '💣 ${Localization.t('stats.penalties')}',
+                    '${player.totalPenalties}',
+                    scoreColors.penalty,
+                  ),
+                ],
+              ),
+              if (topPartner != null && topPartner.gamesTogether > 0) ...[
+                const SizedBox(height: 10),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: colorScheme.surfaceContainerHigh,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Row(
+                    children: [
+                      const Text('🤝', style: TextStyle(fontSize: 13)),
+                      const SizedBox(width: 6),
+                      Text(
+                        'En uyumlu eş: ',
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                      Expanded(
+                        child: Text(
+                          '${topPartner.partnerName} (%${topPartner.winRate.toStringAsFixed(0)})',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: colorScheme.primary,
+                            fontWeight: FontWeight.w700,
+                            fontFeatures: AppTheme.tabularFigures,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
       ),
     );
   }
 
-  Widget _statMiniBadge(String label, String value, Color color) {
+  Widget _statMiniBadge(
+    BuildContext context,
+    String label,
+    String value,
+    Color accent,
+  ) {
+    final theme = Theme.of(context);
     return Row(
       children: [
         Text(
           label,
-          style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w600),
+          style: theme.textTheme.labelSmall?.copyWith(
+            color: accent,
+            fontWeight: FontWeight.w700,
+          ),
         ),
         const SizedBox(width: 4),
         Text(
           value,
-          style: const TextStyle(
-            color: AppTheme.textPrimary,
-            fontSize: 12,
+          style: theme.textTheme.labelMedium?.copyWith(
+            color: theme.colorScheme.onSurface,
             fontWeight: FontWeight.w800,
+            fontFeatures: AppTheme.tabularFigures,
           ),
         ),
       ],

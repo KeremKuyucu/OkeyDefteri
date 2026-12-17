@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
+
 import '../models/game_models.dart';
-import '../theme/app_theme.dart';
-import 'game_screen.dart';
-import 'americano_game_screen.dart';
-import '../services/localization_service.dart';
 import '../services/career_service.dart';
+import '../services/localization_service.dart';
 import '../widgets/game_mode_selector.dart';
 import '../widgets/quick_player_chips.dart';
 import '../widgets/table_preview_widget.dart';
 import '../widgets/team_form_card.dart';
+import 'americano_game_screen.dart';
+import 'game_screen.dart';
 
 class NewGameScreen extends StatefulWidget {
   const NewGameScreen({super.key});
@@ -17,8 +17,7 @@ class NewGameScreen extends StatefulWidget {
   State<NewGameScreen> createState() => _NewGameScreenState();
 }
 
-class _NewGameScreenState extends State<NewGameScreen>
-    with SingleTickerProviderStateMixin {
+class _NewGameScreenState extends State<NewGameScreen> {
   final _team1NameController = TextEditingController(
     text: Localization.t('new_game.team_1'),
   );
@@ -32,18 +31,9 @@ class _NewGameScreenState extends State<NewGameScreen>
   GameMode _selectedMode = GameMode.okey101;
   List<String> _knownPlayers = [];
 
-  late AnimationController _animController;
-  late Animation<double> _fadeAnim;
-
   @override
   void initState() {
     super.initState();
-    _animController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 800),
-    );
-    _fadeAnim = CurvedAnimation(parent: _animController, curve: Curves.easeOut);
-    _animController.forward();
     CareerService.getKnownPlayerNames().then((names) {
       if (mounted) setState(() => _knownPlayers = names);
     });
@@ -51,7 +41,6 @@ class _NewGameScreenState extends State<NewGameScreen>
 
   @override
   void dispose() {
-    _animController.dispose();
     _team1NameController.dispose();
     _team2NameController.dispose();
     _player1Controller.dispose();
@@ -62,7 +51,6 @@ class _NewGameScreenState extends State<NewGameScreen>
   }
 
   void _startGame() {
-    // Boş isim kontrolü
     final p1 = _player1Controller.text.trim();
     final p2 = _player2Controller.text.trim();
     final p3 = _player3Controller.text.trim();
@@ -71,55 +59,52 @@ class _NewGameScreenState extends State<NewGameScreen>
     final t2 = _team2NameController.text.trim();
 
     if (p1.isEmpty || p2.isEmpty || p3.isEmpty || p4.isEmpty) {
+      final colorScheme = Theme.of(context).colorScheme;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
             Localization.t('new_game.player_name_required'),
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: colorScheme.onErrorContainer,
               fontWeight: FontWeight.w600,
             ),
           ),
-          backgroundColor: AppTheme.dangerRed,
+          backgroundColor: colorScheme.errorContainer,
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
         ),
       );
       return;
     }
 
-    // Takım 1: Üst (seat 0) ve Alt (seat 2) - karşılıklı
-    // Takım 2: Sağ (seat 1) ve Sol (seat 3) - karşılıklı
+    final nowMs = DateTime.now().millisecondsSinceEpoch;
     final game = Game(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
+      id: nowMs.toString(),
       createdAt: DateTime.now(),
       gameMode: _selectedMode,
       team1: Team(
-        id: 'team1_${DateTime.now().millisecondsSinceEpoch}',
-        name: t1.isNotEmpty ? t1 : 'Takım 1',
+        id: 'team1_$nowMs',
+        name: t1.isNotEmpty ? t1 : Localization.t('new_game.team_1'),
         player1: Player(
-          id: 'p1_${DateTime.now().millisecondsSinceEpoch}',
+          id: 'p1_$nowMs',
           name: p1,
           seatIndex: 0,
         ),
         player2: Player(
-          id: 'p3_${DateTime.now().millisecondsSinceEpoch}',
+          id: 'p3_$nowMs',
           name: p3,
           seatIndex: 2,
         ),
       ),
       team2: Team(
-        id: 'team2_${DateTime.now().millisecondsSinceEpoch}',
+        id: 'team2_$nowMs',
         name: t2.isNotEmpty ? t2 : Localization.t('new_game.team_2'),
         player1: Player(
-          id: 'p2_${DateTime.now().millisecondsSinceEpoch}',
+          id: 'p2_$nowMs',
           name: p2,
           seatIndex: 1,
         ),
         player2: Player(
-          id: 'p4_${DateTime.now().millisecondsSinceEpoch}',
+          id: 'p4_$nowMs',
           name: p4,
           seatIndex: 3,
         ),
@@ -131,7 +116,8 @@ class _NewGameScreenState extends State<NewGameScreen>
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
-            builder: (context) => AmericanoGameScreen(game: game)),
+          builder: (context) => AmericanoGameScreen(game: game),
+        ),
       );
     } else {
       Navigator.pushReplacement(
@@ -143,73 +129,57 @@ class _NewGameScreenState extends State<NewGameScreen>
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return Scaffold(
-      backgroundColor: AppTheme.backgroundDark,
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        title: Text(
-          Localization.t('new_game.title'),
-          style: TextStyle(
-            color: AppTheme.textPrimary,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back_ios_new,
-            color: AppTheme.textPrimary,
-          ),
-          onPressed: () => Navigator.pop(context),
-        ),
+        title: Text(Localization.t('new_game.title')),
       ),
-      body: FadeTransition(
-        opacity: _fadeAnim,
+      body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               // Masa düzeni açıklaması
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: AppTheme.surfaceCard,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: AppTheme.accentGold.withValues(alpha: 0.2),
-                  ),
+              Card.filled(
+                color: colorScheme.surfaceContainerLow,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20),
                 ),
-                child: Column(
-                  children: [
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.info_outline,
-                          color: AppTheme.accentGold,
-                          size: 20,
-                        ),
-                        SizedBox(width: 8),
-                        Text(
-                          Localization.t('new_game.table_layout'),
-                          style: TextStyle(
-                            color: AppTheme.accentGold,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.info_outline_rounded,
+                            color: colorScheme.primary,
+                            size: 20,
                           ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      Localization.t('new_game.table_layout_info'),
-                      style: TextStyle(
-                        color: AppTheme.textSecondary.withValues(alpha: 0.8),
-                        fontSize: 12,
-                        height: 1.5,
+                          const SizedBox(width: 8),
+                          Text(
+                            Localization.t('new_game.table_layout'),
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              color: colorScheme.primary,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: 8),
+                      Text(
+                        Localization.t('new_game.table_layout_info'),
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                          height: 1.5,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
               const SizedBox(height: 20),
@@ -240,9 +210,11 @@ class _NewGameScreenState extends State<NewGameScreen>
                 player2Label: Localization.t('new_game.player_3_bottom'),
                 player1Controller: _player1Controller,
                 player2Controller: _player3Controller,
-                color: AppTheme.lightGreen,
+                accentColor: colorScheme.primary,
+                accentContainer: colorScheme.primaryContainer,
+                onAccentContainer: colorScheme.onPrimaryContainer,
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 16),
 
               // Takım 2
               TeamFormCard(
@@ -251,9 +223,11 @@ class _NewGameScreenState extends State<NewGameScreen>
                 player2Label: Localization.t('new_game.player_4_left'),
                 player1Controller: _player2Controller,
                 player2Controller: _player4Controller,
-                color: AppTheme.accentAmber,
+                accentColor: colorScheme.tertiary,
+                accentContainer: colorScheme.tertiaryContainer,
+                onAccentContainer: colorScheme.onTertiaryContainer,
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 20),
 
               // Mini önizleme
               ListenableBuilder(
@@ -270,61 +244,24 @@ class _NewGameScreenState extends State<NewGameScreen>
                   player4Name: _player4Controller.text,
                 ),
               ),
-              const SizedBox(height: 32),
+              const SizedBox(height: 28),
 
               // Başla butonu
               SizedBox(
-                width: double.infinity,
                 height: 56,
-                child: ElevatedButton(
+                child: FilledButton.icon(
                   onPressed: _startGame,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.transparent,
-                    shadowColor: Colors.transparent,
-                    padding: EdgeInsets.zero,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                  ),
-                  child: Ink(
-                    decoration: BoxDecoration(
-                      gradient: AppTheme.goldGradient,
-                      borderRadius: BorderRadius.circular(16),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppTheme.accentGold.withValues(alpha: 0.3),
-                          blurRadius: 12,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
-                    ),
-                    child: Container(
-                      alignment: Alignment.center,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            Icons.play_arrow_rounded,
-                            color: Colors.black,
-                            size: 28,
-                          ),
-                          SizedBox(width: 8),
-                          Text(
-                            Localization.t('new_game.start_game'),
-                            style: TextStyle(
-                              color: Colors.black,
-                              fontSize: 18,
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: 1.5,
-                            ),
-                          ),
-                        ],
-                      ),
+                  icon: const Icon(Icons.play_arrow_rounded, size: 26),
+                  label: Text(
+                    Localization.t('new_game.start_game'),
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: colorScheme.onPrimary,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.8,
                     ),
                   ),
                 ),
               ),
-              const SizedBox(height: 20),
             ],
           ),
         ),

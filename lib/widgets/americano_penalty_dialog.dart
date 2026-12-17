@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+
 import '../models/game_models.dart';
 import '../services/localization_service.dart';
-import '../theme/app_theme.dart';
 
 class AmericanoPenaltyDialog extends StatefulWidget {
   final Player player;
@@ -15,8 +15,11 @@ class AmericanoPenaltyDialog extends StatefulWidget {
     BuildContext context, {
     required Player player,
   }) {
-    return showDialog<Map<String, bool>>(
+    return showModalBottomSheet<Map<String, bool>>(
       context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      useSafeArea: true,
       builder: (ctx) => AmericanoPenaltyDialog(player: player),
     );
   }
@@ -31,69 +34,114 @@ class _AmericanoPenaltyDialogState extends State<AmericanoPenaltyDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      backgroundColor: AppTheme.surfaceDark,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      title: Row(
-        children: [
-          const Text('🎯', style: TextStyle(fontSize: 20)),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              widget.player.name,
-              style: const TextStyle(
-                color: AppTheme.textPrimary,
-                fontSize: 16,
-              ),
-            ),
-          ),
-        ],
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        20,
+        4,
+        20,
+        MediaQuery.paddingOf(context).bottom + 24,
       ),
-      content: Column(
+      child: Column(
         mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          CheckboxListTile(
-            value: islek,
-            onChanged: (v) => setState(() => islek = v ?? false),
-            title: Text(
-              Localization.t('americano.islek'),
-              style: const TextStyle(color: AppTheme.textPrimary),
-            ),
-            activeColor: AppTheme.dangerRed,
-            checkColor: Colors.white,
-            controlAffinity: ListTileControlAffinity.leading,
-            contentPadding: EdgeInsets.zero,
+          Row(
+            children: [
+              CircleAvatar(
+                radius: 20,
+                backgroundColor: colorScheme.errorContainer,
+                foregroundColor: colorScheme.onErrorContainer,
+                child: const Icon(Icons.warning_amber_rounded, size: 20),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      widget.player.name,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    Text(
+                      Localization.t('americano.add_penalty'),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
-          CheckboxListTile(
-            value: hile,
-            onChanged: (v) => setState(() => hile = v ?? false),
-            title: Text(
-              Localization.t('americano.hile'),
-              style: const TextStyle(color: AppTheme.textPrimary),
-            ),
-            activeColor: AppTheme.dangerRed,
-            checkColor: Colors.white,
-            controlAffinity: ListTileControlAffinity.leading,
-            contentPadding: EdgeInsets.zero,
+          const SizedBox(height: 16),
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              FilterChip(
+                selected: islek,
+                selectedColor: colorScheme.errorContainer,
+                checkmarkColor: colorScheme.onErrorContainer,
+                label: Text(
+                  '🎯 ${Localization.t('americano.islek')}',
+                  style: TextStyle(
+                    color: islek
+                        ? colorScheme.onErrorContainer
+                        : colorScheme.onSurfaceVariant,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                onSelected: (v) => setState(() => islek = v),
+              ),
+              FilterChip(
+                selected: hile,
+                selectedColor: colorScheme.errorContainer,
+                checkmarkColor: colorScheme.onErrorContainer,
+                label: Text(
+                  '🚫 ${Localization.t('americano.hile')}',
+                  style: TextStyle(
+                    color: hile
+                        ? colorScheme.onErrorContainer
+                        : colorScheme.onSurfaceVariant,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                onSelected: (v) => setState(() => hile = v),
+              ),
+            ],
+          ),
+          const SizedBox(height: 20),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: Text(Localization.t('common.cancel')),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: colorScheme.errorContainer,
+                    foregroundColor: colorScheme.onErrorContainer,
+                  ),
+                  onPressed: (islek || hile)
+                      ? () =>
+                          Navigator.pop(context, {'islek': islek, 'hile': hile})
+                      : null,
+                  child: Text(Localization.t('common.save')),
+                ),
+              ),
+            ],
           ),
         ],
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(
-            Localization.t('common.cancel'),
-            style: const TextStyle(color: AppTheme.textSecondary),
-          ),
-        ),
-        ElevatedButton(
-          onPressed: () => Navigator.pop(context, {'islek': islek, 'hile': hile}),
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppTheme.dangerRed,
-          ),
-          child: Text(Localization.t('common.save')),
-        ),
-      ],
     );
   }
 }

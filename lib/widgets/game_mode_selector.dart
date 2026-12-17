@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+
 import '../models/game_models.dart';
 import '../services/localization_service.dart';
-import '../theme/app_theme.dart';
 
 class GameModeSelector extends StatelessWidget {
   final GameMode selectedMode;
@@ -15,78 +15,86 @@ class GameModeSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     final isAmericanoSelected = selectedMode == GameMode.americano ||
         selectedMode == GameMode.americanoSolo;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          Localization.t('americano.select_mode'),
-          style: const TextStyle(
-            color: AppTheme.textSecondary,
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
-            letterSpacing: 0.3,
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Text(
+            Localization.t('americano.select_mode'),
+            style: theme.textTheme.titleSmall?.copyWith(
+              color: colorScheme.onSurfaceVariant,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ),
         const SizedBox(height: 10),
         Row(
           children: [
-            Expanded(child: _modeChip(GameMode.okey101)),
-            const SizedBox(width: 8),
-            Expanded(child: _modeChip(GameMode.normalOkey)),
+            Expanded(child: _modeCard(context, GameMode.okey101)),
+            const SizedBox(width: 10),
+            Expanded(child: _modeCard(context, GameMode.normalOkey)),
           ],
         ),
-        const SizedBox(height: 8),
-        _modeChip(GameMode.americano),
-        // Americano alt seçeneği: Takımlı vs Tekli
+        const SizedBox(height: 10),
+        _modeCard(context, GameMode.americano),
         if (isAmericanoSelected) ...[
-          const SizedBox(height: 10),
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: AppTheme.surfaceCard,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: AppTheme.accentGold.withValues(alpha: 0.25),
-              ),
+          const SizedBox(height: 12),
+          Card.filled(
+            color: colorScheme.surfaceContainerLow,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  Localization.t('new_game.americano_mode'),
-                  style: const TextStyle(
-                    color: AppTheme.accentGold,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.5,
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    Localization.t('new_game.americano_mode'),
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      color: colorScheme.primary,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _americanoSubChip(
-                        mode: GameMode.americano,
-                        label: Localization.t('new_game.mode_team'),
-                        emoji: '🤝',
-                        desc: Localization.t('new_game.mode_team_desc'),
-                      ),
+                  const SizedBox(height: 10),
+                  SizedBox(
+                    width: double.infinity,
+                    child: SegmentedButton<GameMode>(
+                      segments: [
+                        ButtonSegment<GameMode>(
+                          value: GameMode.americano,
+                          icon: const Icon(Icons.groups_rounded, size: 18),
+                          label: Text(Localization.t('new_game.mode_team')),
+                        ),
+                        ButtonSegment<GameMode>(
+                          value: GameMode.americanoSolo,
+                          icon: const Icon(Icons.person_rounded, size: 18),
+                          label: Text(Localization.t('new_game.mode_solo')),
+                        ),
+                      ],
+                      selected: {selectedMode},
+                      onSelectionChanged: (selection) {
+                        onModeChanged(selection.first);
+                      },
                     ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: _americanoSubChip(
-                        mode: GameMode.americanoSolo,
-                        label: Localization.t('new_game.mode_solo'),
-                        emoji: '👤',
-                        desc: Localization.t('new_game.mode_solo_desc'),
-                      ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    selectedMode == GameMode.americano
+                        ? Localization.t('new_game.mode_team_desc')
+                        : Localization.t('new_game.mode_solo_desc'),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
                     ),
-                  ],
-                ),
-              ],
+                  ),
+                ],
+              ),
             ),
           ),
         ],
@@ -94,78 +102,15 @@ class GameModeSelector extends StatelessWidget {
     );
   }
 
-  Widget _americanoSubChip({
-    required GameMode mode,
-    required String label,
-    required String emoji,
-    required String desc,
-  }) {
-    final isSelected = selectedMode == mode;
-    return GestureDetector(
-      onTap: () => onModeChanged(mode),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? AppTheme.accentGold.withValues(alpha: 0.15)
-              : AppTheme.surfaceCardLight,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(
-            color: isSelected
-                ? AppTheme.accentGold
-                : AppTheme.surfaceCardLight,
-            width: isSelected ? 1.5 : 1,
-          ),
-        ),
-        child: Row(
-          children: [
-            Text(emoji, style: const TextStyle(fontSize: 18)),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    label,
-                    style: TextStyle(
-                      color: isSelected
-                          ? AppTheme.accentGold
-                          : AppTheme.textPrimary,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 12,
-                    ),
-                  ),
-                  Text(
-                    desc,
-                    style: const TextStyle(
-                      color: AppTheme.textMuted,
-                      fontSize: 10,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            if (isSelected)
-              const Icon(
-                Icons.check_circle_rounded,
-                size: 14,
-                color: AppTheme.accentGold,
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _modeChip(GameMode mode) {
-    // Americano chip: hem americano hem americanoSolo seçildiğinde "aktif" görünsün
-    final isSelected = selectedMode == mode ||
-        (mode == GameMode.americano &&
-            (selectedMode == GameMode.americano ||
-                selectedMode == GameMode.americanoSolo));
+  Widget _modeCard(BuildContext context, GameMode mode) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     final isAmericano = mode == GameMode.americano;
     final isNormalOkey = mode == GameMode.normalOkey;
+    final isSelected = selectedMode == mode ||
+        (isAmericano &&
+            (selectedMode == GameMode.americano ||
+                selectedMode == GameMode.americanoSolo));
 
     final String label;
     final String emoji;
@@ -185,100 +130,69 @@ class GameModeSelector extends StatelessWidget {
       desc = Localization.t('new_game.desc_101');
     }
 
-    return GestureDetector(
-      onTap: () {
-        if (isAmericano) {
-          // Americano seçilince varsayılan takımlı mod
-          onModeChanged(GameMode.americano);
-        } else {
-          onModeChanged(mode);
-        }
-      },
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 250),
-        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 14),
-        decoration: BoxDecoration(
-          gradient: isSelected
-              ? (isAmericano ? AppTheme.goldGradient : null)
-              : null,
-          color: isSelected && !isAmericano
-              ? (isNormalOkey
-                  ? AppTheme.accentGold.withValues(alpha: 0.15)
-                  : AppTheme.lightGreen.withValues(alpha: 0.15))
-              : isSelected
-              ? null
-              : AppTheme.surfaceCard,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: isSelected
-                ? (isAmericano
-                    ? AppTheme.accentGold
-                    : isNormalOkey
-                        ? AppTheme.accentGold
-                        : AppTheme.lightGreen)
-                : AppTheme.surfaceCardLight,
-            width: isSelected ? 2 : 1,
+    final bgColor = isSelected
+        ? colorScheme.primaryContainer
+        : colorScheme.surfaceContainerLow;
+    final fgColor = isSelected
+        ? colorScheme.onPrimaryContainer
+        : colorScheme.onSurface;
+    final subColor = isSelected
+        ? colorScheme.onPrimaryContainer.withValues(alpha: 0.78)
+        : colorScheme.onSurfaceVariant;
+
+    return Card.filled(
+      color: bgColor,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () {
+          if (isAmericano) {
+            onModeChanged(GameMode.americano);
+          } else {
+            onModeChanged(mode);
+          }
+        },
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 14),
+          child: Row(
+            children: [
+              Text(emoji, style: const TextStyle(fontSize: 22)),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        color: fgColor,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      desc,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: subColor,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (isSelected)
+                Icon(
+                  Icons.check_circle_rounded,
+                  size: 20,
+                  color: colorScheme.onPrimaryContainer,
+                ),
+            ],
           ),
-          boxShadow: isSelected
-              ? [
-                  BoxShadow(
-                    color: (isAmericano || isNormalOkey
-                            ? AppTheme.accentGold
-                            : AppTheme.lightGreen)
-                        .withValues(alpha: 0.25),
-                    blurRadius: 10,
-                    spreadRadius: 1,
-                  ),
-                ]
-              : null,
-        ),
-        child: Row(
-          children: [
-            Text(emoji, style: const TextStyle(fontSize: 22)),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    label,
-                    style: TextStyle(
-                      color: isSelected
-                          ? (isAmericano
-                              ? Colors.black
-                              : isNormalOkey
-                                  ? AppTheme.accentGold
-                                  : AppTheme.lightGreen)
-                          : AppTheme.textPrimary,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 13,
-                    ),
-                  ),
-                  Text(
-                    desc,
-                    style: TextStyle(
-                      color: isSelected
-                          ? (isAmericano
-                              ? Colors.black54
-                              : AppTheme.textMuted)
-                          : AppTheme.textMuted,
-                      fontSize: 10,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            if (isSelected)
-              Icon(
-                Icons.check_circle_rounded,
-                size: 18,
-                color: isAmericano
-                    ? Colors.black54
-                    : isNormalOkey
-                        ? AppTheme.accentGold
-                        : AppTheme.lightGreen,
-              ),
-          ],
         ),
       ),
     );

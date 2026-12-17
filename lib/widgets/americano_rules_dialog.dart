@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../models/game_models.dart';
 import '../services/localization_service.dart';
 import '../theme/app_theme.dart';
@@ -12,7 +13,7 @@ class AmericanoRulesDialog extends StatelessWidget {
   });
 
   static void show(BuildContext context, {int? currentRound}) {
-    showDialog(
+    showDialog<void>(
       context: context,
       builder: (ctx) => AmericanoRulesDialog(currentRound: currentRound),
     );
@@ -20,19 +21,12 @@ class AmericanoRulesDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return AlertDialog(
-      backgroundColor: AppTheme.surfaceDark,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      title: Row(
-        children: [
-          const Text('🃏', style: TextStyle(fontSize: 20)),
-          const SizedBox(width: 8),
-          Text(
-            Localization.t('americano.game_rules'),
-            style: const TextStyle(color: AppTheme.accentGold),
-          ),
-        ],
-      ),
+      icon: Icon(Icons.menu_book_rounded, color: colorScheme.primary),
+      title: Text(Localization.t('americano.game_rules')),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -40,66 +34,64 @@ class AmericanoRulesDialog extends StatelessWidget {
           children: [
             Text(
               Localization.t('americano.rules_text'),
-              style: const TextStyle(
-                color: AppTheme.textSecondary,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: colorScheme.onSurfaceVariant,
                 height: 1.5,
               ),
             ),
-            const SizedBox(height: 16),
-            const Divider(color: AppTheme.surfaceCardLight),
-            const SizedBox(height: 12),
-            ...AmericanoRound.rounds.map((r) => Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 3),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 26,
-                        height: 26,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: currentRound == r.roundNumber
-                              ? AppTheme.accentGold
-                              : AppTheme.surfaceCardLight,
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        child: Text(
-                          '${r.roundNumber}',
-                          style: TextStyle(
-                            color: currentRound == r.roundNumber
-                                ? Colors.black
-                                : AppTheme.textMuted,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                          ),
+            const SizedBox(height: 14),
+            const Divider(),
+            const SizedBox(height: 10),
+            ...AmericanoRound.rounds.map((r) {
+              final isCurrent = currentRound == r.roundNumber;
+              return Padding(
+                padding: const EdgeInsets.symmetric(vertical: 3),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 28,
+                      height: 28,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: isCurrent
+                            ? colorScheme.primaryContainer
+                            : colorScheme.surfaceContainerHighest,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        '${r.roundNumber}',
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: isCurrent
+                              ? colorScheme.onPrimaryContainer
+                              : colorScheme.onSurfaceVariant,
+                          fontWeight: FontWeight.w700,
+                          fontFeatures: AppTheme.tabularFigures,
                         ),
                       ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          r.title,
-                          style: TextStyle(
-                            color: currentRound == r.roundNumber
-                                ? AppTheme.textPrimary
-                                : AppTheme.textMuted,
-                            fontSize: 13,
-                            fontWeight: currentRound == r.roundNumber
-                                ? FontWeight.w700
-                                : FontWeight.w400,
-                          ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        r.title,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: isCurrent
+                              ? colorScheme.onSurface
+                              : colorScheme.onSurfaceVariant,
+                          fontWeight:
+                              isCurrent ? FontWeight.w700 : FontWeight.w400,
                         ),
                       ),
-                    ],
-                  ),
-                )),
+                    ),
+                  ],
+                ),
+              );
+            }),
           ],
         ),
       ),
       actions: [
-        ElevatedButton(
+        FilledButton.tonal(
           onPressed: () => Navigator.pop(context),
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppTheme.lightGreen,
-          ),
           child: Text(Localization.t('common.close')),
         ),
       ],

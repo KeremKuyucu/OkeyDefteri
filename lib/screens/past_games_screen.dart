@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
+
 import '../models/game_models.dart';
-import '../theme/app_theme.dart';
-import '../services/storage_service.dart';
 import '../services/auth_service.dart';
-import '../widgets/game_share_card.dart';
-import '../services/share_service.dart';
-import 'game_screen.dart';
-import 'americano_game_screen.dart';
 import '../services/localization_service.dart';
+import '../services/share_service.dart';
+import '../services/storage_service.dart';
+import '../theme/app_theme.dart';
+import '../widgets/game_share_card.dart';
+import 'americano_game_screen.dart';
+import 'game_screen.dart';
 
 class PastGamesScreen extends StatefulWidget {
   const PastGamesScreen({super.key});
@@ -19,7 +20,6 @@ class PastGamesScreen extends StatefulWidget {
 class _PastGamesScreenState extends State<PastGamesScreen> {
   List<Game> _games = [];
   bool _loading = true;
-  // Her oyun kartı için ayrı bir key tutulur
   final Map<String, GlobalKey> _shareKeys = {};
   final Set<String> _expandedGameIds = {};
 
@@ -31,6 +31,7 @@ class _PastGamesScreenState extends State<PastGamesScreen> {
 
   Future<void> _loadGames() async {
     final games = await StorageService.getSavedGames();
+    if (!mounted) return;
     setState(() {
       _games = games..sort((a, b) => b.createdAt.compareTo(a.createdAt));
       _loading = false;
@@ -65,32 +66,26 @@ class _PastGamesScreenState extends State<PastGamesScreen> {
 
   Future<void> _deleteGame(Game game) async {
     final isSignedIn = AuthService.isSignedIn;
+    final colorScheme = Theme.of(context).colorScheme;
 
     if (!isSignedIn) {
       final confirm = await showDialog<bool>(
         context: context,
-        builder: (context) => AlertDialog(
-          backgroundColor: AppTheme.surfaceDark,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-          title: Text(
-            Localization.t('past_games.delete_game'),
-            style: const TextStyle(color: AppTheme.textPrimary),
-          ),
-          content: Text(
-            Localization.t('past_games.delete_game_confirm'),
-            style: const TextStyle(color: AppTheme.textSecondary),
-          ),
+        builder: (ctx) => AlertDialog(
+          icon: Icon(Icons.delete_outline_rounded, color: colorScheme.error),
+          title: Text(Localization.t('past_games.delete_game')),
+          content: Text(Localization.t('past_games.delete_game_confirm')),
           actions: [
             TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: Text(Localization.t('common.cancel'),
-                  style: const TextStyle(color: AppTheme.textSecondary)),
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(Localization.t('common.cancel')),
             ),
-            ElevatedButton(
-              onPressed: () => Navigator.pop(context, true),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppTheme.dangerRed,
+            FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: colorScheme.errorContainer,
+                foregroundColor: colorScheme.onErrorContainer,
               ),
+              onPressed: () => Navigator.pop(ctx, true),
               child: Text(Localization.t('common.delete')),
             ),
           ],
@@ -104,39 +99,27 @@ class _PastGamesScreenState extends State<PastGamesScreen> {
       return;
     }
 
-    // Oturum açıksa kullanıcıya bulut ve yerel seçeneklerini sor
     final choice = await showDialog<String>(
       context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: AppTheme.surfaceDark,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text(
-          Localization.t('past_games.delete_game'),
-          style: const TextStyle(color: AppTheme.textPrimary),
-        ),
-        content: Text(
-          Localization.t('past_games.delete_cloud_confirm'),
-          style: const TextStyle(color: AppTheme.textSecondary),
-        ),
+      builder: (ctx) => AlertDialog(
+        icon: Icon(Icons.delete_outline_rounded, color: colorScheme.error),
+        title: Text(Localization.t('past_games.delete_game')),
+        content: Text(Localization.t('past_games.delete_cloud_confirm')),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context, null),
-            child: Text(Localization.t('common.cancel'),
-                style: const TextStyle(color: AppTheme.textSecondary)),
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(Localization.t('common.cancel')),
           ),
-          OutlinedButton(
-            onPressed: () => Navigator.pop(context, 'device_only'),
-            style: OutlinedButton.styleFrom(
-              side: const BorderSide(color: AppTheme.textMuted),
-            ),
-            child: Text(Localization.t('past_games.delete_from_device_only'),
-                style: const TextStyle(color: AppTheme.textPrimary)),
+          FilledButton.tonal(
+            onPressed: () => Navigator.pop(ctx, 'device_only'),
+            child: Text(Localization.t('past_games.delete_from_device_only')),
           ),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(context, 'everywhere'),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppTheme.dangerRed,
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: colorScheme.errorContainer,
+              foregroundColor: colorScheme.onErrorContainer,
             ),
+            onPressed: () => Navigator.pop(ctx, 'everywhere'),
             child: Text(Localization.t('past_games.delete_everywhere')),
           ),
         ],
@@ -154,364 +137,349 @@ class _PastGamesScreenState extends State<PastGamesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return Scaffold(
-      backgroundColor: AppTheme.backgroundDark,
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        title: Text(
-          Localization.t('past_games.title'),
-          style: const TextStyle(
-            color: AppTheme.textPrimary,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new,
-              color: AppTheme.textPrimary),
-          onPressed: () => Navigator.pop(context),
-        ),
+        title: Text(Localization.t('past_games.title')),
       ),
       body: _loading
-          ? const Center(
-              child: CircularProgressIndicator(color: AppTheme.lightGreen))
+          ? Center(
+              child: CircularProgressIndicator(color: colorScheme.primary),
+            )
           : _games.isEmpty
               ? Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.sports_esports_outlined,
-                          size: 64,
-                          color: AppTheme.textMuted.withValues(alpha: 0.3)),
-                      const SizedBox(height: 16),
-                      Text(
-                        Localization.t('past_games.no_games'),
-                        style: TextStyle(
-                          color: AppTheme.textMuted,
-                          fontSize: 16,
+                  child: Padding(
+                    padding: const EdgeInsets.all(32),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          width: 72,
+                          height: 72,
+                          decoration: BoxDecoration(
+                            color: colorScheme.surfaceContainerHigh,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            Icons.sports_esports_outlined,
+                            size: 36,
+                            color: colorScheme.onSurfaceVariant,
+                          ),
                         ),
-                      ),
-                    ],
+                        const SizedBox(height: 16),
+                        Text(
+                          Localization.t('past_games.no_games'),
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            color: colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 )
-              : ListView.builder(
-                  padding: const EdgeInsets.all(16),
+              : ListView.separated(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                   itemCount: _games.length,
+                  separatorBuilder: (_, _) => const SizedBox(height: 12),
                   itemBuilder: (context, index) =>
-                      _buildGameCard(_games[index]),
+                      _buildGameCard(context, _games[index]),
                 ),
     );
   }
 
-  Widget _buildGameCard(Game game) {
+  Widget _buildGameCard(BuildContext context, Game game) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     final winningTeam = game.leadingTeam;
     final isExpanded = _expandedGameIds.contains(game.id);
     final duration = game.endedAt != null
         ? game.endedAt!.difference(game.createdAt)
         : DateTime.now().difference(game.createdAt);
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      decoration: BoxDecoration(
-        color: AppTheme.surfaceCard,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: game.isFinished
-              ? AppTheme.lightGreen.withValues(alpha: 0.15)
-              : AppTheme.accentGold.withValues(alpha: 0.3),
-        ),
+    final modeBadgeLabel = game.isAmericano
+        ? '🃏 AMR'
+        : game.isNormalOkey
+            ? '🎴 ${Localization.t('game_modes.normal_okey')}'
+            : '🀄 101';
+
+    return Card.filled(
+      color: colorScheme.surfaceContainerLow,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(22),
       ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(16),
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => game.isAmericano
-                    ? AmericanoGameScreen(game: game)
-                    : GameScreen(game: game),
-              ),
-            ).then((_) => _loadGames());
-          },
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // ── Üst Satır: Durum / Mod / Tur + Aksiyon Butonları ──
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 7, vertical: 3),
-                      decoration: BoxDecoration(
-                        color: game.isFinished
-                            ? AppTheme.textMuted.withValues(alpha: 0.15)
-                            : AppTheme.accentGold.withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: Text(
-                        game.isFinished
-                            ? Localization.t('common.finished')
-                            : Localization.t('common.ongoing'),
-                        style: TextStyle(
-                          color: game.isFinished
-                              ? AppTheme.textMuted
-                              : AppTheme.accentGold,
-                          fontSize: 10,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 0.3,
-                        ),
-                      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (ctx) => game.isAmericano
+                  ? AmericanoGameScreen(game: game)
+                  : GameScreen(game: game),
+            ),
+          ).then((_) => _loadGames());
+        },
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Üst satır: Durum / Mod / Tur + Aksiyonlar
+              Row(
+                children: [
+                  _badge(
+                    context,
+                    label: game.isFinished
+                        ? Localization.t('common.finished')
+                        : Localization.t('common.ongoing'),
+                    bgColor: game.isFinished
+                        ? colorScheme.surfaceContainerHighest
+                        : colorScheme.tertiaryContainer,
+                    fgColor: game.isFinished
+                        ? colorScheme.onSurfaceVariant
+                        : colorScheme.onTertiaryContainer,
+                  ),
+                  const SizedBox(width: 6),
+                  _badge(
+                    context,
+                    label: modeBadgeLabel,
+                    bgColor: game.isAmericano
+                        ? colorScheme.secondaryContainer
+                        : colorScheme.primaryContainer,
+                    fgColor: game.isAmericano
+                        ? colorScheme.onSecondaryContainer
+                        : colorScheme.onPrimaryContainer,
+                  ),
+                  const SizedBox(width: 6),
+                  _badge(
+                    context,
+                    label: Localization.t(
+                      'past_games.round',
+                      args: [game.currentRound.toString()],
                     ),
-                    const SizedBox(width: 6),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 7, vertical: 3),
-                      decoration: BoxDecoration(
-                        color: game.isAmericano
-                            ? AppTheme.accentGold.withValues(alpha: 0.12)
-                            : AppTheme.lightGreen.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(6),
-                        border: Border.all(
-                          color: game.isAmericano
-                              ? AppTheme.accentGold.withValues(alpha: 0.35)
-                              : AppTheme.lightGreen.withValues(alpha: 0.2),
-                        ),
-                      ),
-                      child: Text(
-                        game.isAmericano ? '🃏 AMR' : '🀄 101',
-                        style: TextStyle(
-                          color: game.isAmericano
-                              ? AppTheme.accentGold
-                              : AppTheme.lightGreen,
-                          fontSize: 9,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
+                    bgColor: colorScheme.surfaceContainerHigh,
+                    fgColor: colorScheme.onSurfaceVariant,
+                  ),
+                  const Spacer(),
+                  IconButton(
+                    tooltip: Localization.t('common.share'),
+                    visualDensity: VisualDensity.compact,
+                    icon: Icon(
+                      Icons.share_rounded,
+                      size: 18,
+                      color: colorScheme.primary,
                     ),
-                    const SizedBox(width: 6),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 6, vertical: 3),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.05),
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: Text(
-                        Localization.t('past_games.round',
-                            args: [game.currentRound.toString()]),
-                        style: const TextStyle(
-                          color: AppTheme.textSecondary,
-                          fontSize: 10,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
+                    onPressed: () => _shareGame(game),
+                  ),
+                  IconButton(
+                    tooltip: Localization.t('past_games.delete_game'),
+                    visualDensity: VisualDensity.compact,
+                    icon: Icon(
+                      Icons.delete_outline_rounded,
+                      size: 18,
+                      color: colorScheme.error,
                     ),
-                    const Spacer(),
-                    // Paylaşım butonu
-                    Material(
-                      color: Colors.white.withValues(alpha: 0.06),
-                      borderRadius: BorderRadius.circular(8),
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(8),
-                        onTap: () => _shareGame(game),
-                        child: const Padding(
-                          padding: EdgeInsets.all(6),
-                          child: Icon(
-                            Icons.share_rounded,
-                            color: AppTheme.accentGold,
-                            size: 16,
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    // Sil butonu
-                    Material(
-                      color: Colors.white.withValues(alpha: 0.06),
-                      borderRadius: BorderRadius.circular(8),
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(8),
-                        onTap: () => _deleteGame(game),
-                        child: const Padding(
-                          padding: EdgeInsets.all(6),
-                          child: Icon(
-                            Icons.delete_outline_rounded,
-                            color: AppTheme.textMuted,
-                            size: 16,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-
-                // ── Skor Tablosu (Boşluksuz, kompakt ve çerçeveli) ──
-                if (game.isAmericanoSolo)
-                  _buildSoloScoreboard(game)
-                else
-                  _buildTeamScoreboard(game, winningTeam),
-
-                const SizedBox(height: 10),
-
-                // ── Alt Satır: Tarih, Süre ve Puan Kırılımı Aç/Kapa ──
-                Row(
-                  children: [
-                    const Icon(Icons.calendar_today_rounded,
-                        color: AppTheme.textMuted, size: 11),
-                    const SizedBox(width: 4),
-                    Text(
-                      _formatDate(game.createdAt),
-                      style: const TextStyle(
-                        color: AppTheme.textMuted,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    const Icon(Icons.timer_outlined,
-                        color: AppTheme.textMuted, size: 11),
-                    const SizedBox(width: 4),
-                    Text(
-                      _formatDuration(duration),
-                      style: const TextStyle(
-                        color: AppTheme.textMuted,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    const Spacer(),
-                    // Detaylı Puan Kırılımı Toggle
-                    InkWell(
-                      borderRadius: BorderRadius.circular(6),
-                      onTap: () {
-                        setState(() {
-                          if (isExpanded) {
-                            _expandedGameIds.remove(game.id);
-                          } else {
-                            _expandedGameIds.add(game.id);
-                          }
-                        });
-                      },
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 6, vertical: 2),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              isExpanded
-                                  ? Localization.t('past_games.hide_breakdown')
-                                  : Localization.t('past_games.show_breakdown'),
-                              style: const TextStyle(
-                                color: AppTheme.accentGold,
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            const SizedBox(width: 2),
-                            Icon(
-                              isExpanded
-                                  ? Icons.keyboard_arrow_up_rounded
-                                  : Icons.keyboard_arrow_down_rounded,
-                              color: AppTheme.accentGold,
-                              size: 16,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-
-                // ── Genişletilmiş Puan Kırılımı Paneli ──
-                if (isExpanded) ...[
-                  const SizedBox(height: 10),
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.3),
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(
-                        color: AppTheme.lightGreen.withValues(alpha: 0.12),
-                      ),
-                    ),
-                    child: _buildInlineBreakdown(game),
+                    onPressed: () => _deleteGame(game),
                   ),
                 ],
+              ),
+              const SizedBox(height: 10),
+
+              // Skor Tablosu
+              if (game.isAmericanoSolo)
+                _buildSoloScoreboard(context, game)
+              else
+                _buildTeamScoreboard(context, game, winningTeam),
+
+              const SizedBox(height: 10),
+
+              // Alt satır: Tarih, Süre, Kırılım Toggle
+              Row(
+                children: [
+                  Icon(
+                    Icons.calendar_today_rounded,
+                    color: colorScheme.onSurfaceVariant,
+                    size: 12,
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    _formatDate(game.createdAt),
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                      fontFeatures: AppTheme.tabularFigures,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Icon(
+                    Icons.timer_outlined,
+                    color: colorScheme.onSurfaceVariant,
+                    size: 12,
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    _formatDuration(duration),
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                      fontFeatures: AppTheme.tabularFigures,
+                    ),
+                  ),
+                  const Spacer(),
+                  TextButton.icon(
+                    style: TextButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      minimumSize: Size.zero,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    onPressed: () {
+                      setState(() {
+                        if (isExpanded) {
+                          _expandedGameIds.remove(game.id);
+                        } else {
+                          _expandedGameIds.add(game.id);
+                        }
+                      });
+                    },
+                    icon: Icon(
+                      isExpanded
+                          ? Icons.keyboard_arrow_up_rounded
+                          : Icons.keyboard_arrow_down_rounded,
+                      size: 18,
+                    ),
+                    label: Text(
+                      isExpanded
+                          ? Localization.t('past_games.hide_breakdown')
+                          : Localization.t('past_games.show_breakdown'),
+                      style: const TextStyle(fontSize: 12),
+                    ),
+                  ),
+                ],
+              ),
+
+              if (isExpanded) ...[
+                const SizedBox(height: 10),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: colorScheme.surfaceContainerHigh,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: _buildInlineBreakdown(context, game),
+                ),
               ],
-            ),
+            ],
           ),
         ),
       ),
     );
   }
 
-  Widget _buildTeamScoreboard(Game game, Team? winningTeam) {
+  Widget _badge(
+    BuildContext context, {
+    required String label,
+    required Color bgColor,
+    required Color fgColor,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: bgColor,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Text(
+        label,
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+              color: fgColor,
+              fontWeight: FontWeight.w700,
+              fontFeatures: AppTheme.tabularFigures,
+            ),
+      ),
+    );
+  }
+
+  Widget _buildTeamScoreboard(
+    BuildContext context,
+    Game game,
+    Team? winningTeam,
+  ) {
+    final colorScheme = Theme.of(context).colorScheme;
     final isTeam1Win = winningTeam?.id == game.team1.id;
     final isTeam2Win = winningTeam?.id == game.team2.id;
 
     return Container(
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.25),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: AppTheme.lightGreen.withValues(alpha: 0.08),
-        ),
+        color: colorScheme.surfaceContainer,
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
         children: [
-          Expanded(child: _buildTeamCard(game.team1, isTeam1Win)),
+          Expanded(
+            child: _buildTeamCard(
+              context,
+              game.team1,
+              isTeam1Win,
+              isHigherBetter: game.isNormalOkey,
+            ),
+          ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8),
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
-                gradient: AppTheme.goldGradient,
-                borderRadius: BorderRadius.circular(6),
+                color: colorScheme.surfaceContainerHighest,
+                borderRadius: BorderRadius.circular(8),
               ),
-              child: const Text(
+              child: Text(
                 'VS',
-                style: TextStyle(
-                  color: Colors.black,
-                  fontSize: 10,
-                  fontWeight: FontWeight.w900,
-                ),
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                      fontWeight: FontWeight.w800,
+                    ),
               ),
             ),
           ),
-          Expanded(child: _buildTeamCard(game.team2, isTeam2Win)),
+          Expanded(
+            child: _buildTeamCard(
+              context,
+              game.team2,
+              isTeam2Win,
+              isHigherBetter: game.isNormalOkey,
+            ),
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildTeamCard(Team team, bool isWinner) {
+  Widget _buildTeamCard(
+    BuildContext context,
+    Team team,
+    bool isWinner, {
+    required bool isHigherBetter,
+  }) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final scoreColors = OkeyScoreColors.of(context);
     final score = team.totalScore;
-    final scoreColor = score < 0
-        ? AppTheme.successGreen
-        : score > 0
-            ? AppTheme.dangerRed
-            : AppTheme.textPrimary;
+    final scoreColor = scoreColors.forScore(
+      score,
+      colorScheme,
+      isHigherBetter: isHigherBetter,
+    );
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
       decoration: BoxDecoration(
         color: isWinner
-            ? AppTheme.accentGold.withValues(alpha: 0.08)
-            : AppTheme.surfaceCard.withValues(alpha: 0.6),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-          color: isWinner
-              ? AppTheme.accentGold.withValues(alpha: 0.35)
-              : AppTheme.lightGreen.withValues(alpha: 0.08),
-        ),
+            ? colorScheme.secondaryContainer
+            : colorScheme.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
         children: [
@@ -519,18 +487,21 @@ class _PastGamesScreenState extends State<PastGamesScreen> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               if (isWinner)
-                const Padding(
-                  padding: EdgeInsets.only(right: 4),
-                  child: Icon(Icons.emoji_events,
-                      color: AppTheme.accentGold, size: 14),
+                Padding(
+                  padding: const EdgeInsets.only(right: 4),
+                  child: Icon(
+                    Icons.emoji_events_rounded,
+                    color: colorScheme.primary,
+                    size: 14,
+                  ),
                 ),
               Flexible(
                 child: Text(
                   team.name,
-                  style: TextStyle(
-                    color:
-                        isWinner ? AppTheme.accentGold : AppTheme.textPrimary,
-                    fontSize: 13,
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: isWinner
+                        ? colorScheme.onSecondaryContainer
+                        : colorScheme.onSurface,
                     fontWeight: FontWeight.w700,
                   ),
                   maxLines: 1,
@@ -542,8 +513,10 @@ class _PastGamesScreenState extends State<PastGamesScreen> {
           const SizedBox(height: 2),
           Text(
             '${team.player1.name} & ${team.player2.name}',
-            style: const TextStyle(
-              color: AppTheme.textMuted,
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: isWinner
+                  ? colorScheme.onSecondaryContainer.withValues(alpha: 0.72)
+                  : colorScheme.onSurfaceVariant,
               fontSize: 10,
             ),
             maxLines: 1,
@@ -552,10 +525,10 @@ class _PastGamesScreenState extends State<PastGamesScreen> {
           const SizedBox(height: 4),
           Text(
             '$score',
-            style: TextStyle(
+            style: theme.textTheme.headlineSmall?.copyWith(
               color: scoreColor,
-              fontSize: 22,
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.w800,
+              fontFeatures: AppTheme.tabularFigures,
             ),
           ),
         ],
@@ -563,7 +536,10 @@ class _PastGamesScreenState extends State<PastGamesScreen> {
     );
   }
 
-  Widget _buildSoloScoreboard(Game game) {
+  Widget _buildSoloScoreboard(BuildContext context, Game game) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final scoreColors = OkeyScoreColors.of(context);
     final sorted = List<Player>.from(game.allPlayers)
       ..sort((a, b) => a.totalScore.compareTo(b.totalScore));
     final medals = ['🥇', '🥈', '🥉', '4️⃣'];
@@ -571,48 +547,36 @@ class _PastGamesScreenState extends State<PastGamesScreen> {
     return Container(
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.25),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: AppTheme.lightGreen.withValues(alpha: 0.08),
-        ),
+        color: colorScheme.surfaceContainer,
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
         children: sorted.asMap().entries.map((e) {
           final rank = e.key;
           final player = e.value;
           final score = player.totalScore;
-          final scoreColor = score < 0
-              ? AppTheme.successGreen
-              : score > 0
-                  ? AppTheme.dangerRed
-                  : AppTheme.textPrimary;
+          final isFirst = rank == 0;
 
           return Expanded(
             child: Container(
               margin: EdgeInsets.only(right: rank < 3 ? 6 : 0),
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
               decoration: BoxDecoration(
-                color: rank == 0
-                    ? AppTheme.accentGold.withValues(alpha: 0.08)
-                    : AppTheme.surfaceCard.withValues(alpha: 0.6),
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(
-                  color: rank == 0
-                      ? AppTheme.accentGold.withValues(alpha: 0.3)
-                      : AppTheme.lightGreen.withValues(alpha: 0.06),
-                ),
+                color: isFirst
+                    ? colorScheme.secondaryContainer
+                    : colorScheme.surfaceContainerHigh,
+                borderRadius: BorderRadius.circular(10),
               ),
               child: Column(
                 children: [
-                  Text(medals[rank], style: const TextStyle(fontSize: 12)),
+                  Text(medals[rank], style: const TextStyle(fontSize: 13)),
                   const SizedBox(height: 2),
                   Text(
                     player.name,
-                    style: TextStyle(
-                      color:
-                          rank == 0 ? AppTheme.accentGold : AppTheme.textPrimary,
-                      fontSize: 11,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: isFirst
+                          ? colorScheme.onSecondaryContainer
+                          : colorScheme.onSurface,
                       fontWeight: FontWeight.w700,
                     ),
                     maxLines: 1,
@@ -621,10 +585,10 @@ class _PastGamesScreenState extends State<PastGamesScreen> {
                   const SizedBox(height: 2),
                   Text(
                     '$score',
-                    style: TextStyle(
-                      color: scoreColor,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w900,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      color: scoreColors.forScore(score, colorScheme),
+                      fontWeight: FontWeight.w800,
+                      fontFeatures: AppTheme.tabularFigures,
                     ),
                   ),
                 ],
@@ -636,47 +600,32 @@ class _PastGamesScreenState extends State<PastGamesScreen> {
     );
   }
 
-  Widget _buildInlineBreakdown(Game game) {
+  Widget _buildInlineBreakdown(BuildContext context, Game game) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final scoreColors = OkeyScoreColors.of(context);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            Container(
-              width: 3,
-              height: 12,
-              decoration: BoxDecoration(
-                gradient: AppTheme.goldGradient,
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-            const SizedBox(width: 6),
-            Text(
-              Localization.t('stats.detailed_score_breakdown'),
-              style: const TextStyle(
-                color: AppTheme.textPrimary,
-                fontSize: 12,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ],
+        Text(
+          Localization.t('stats.detailed_score_breakdown'),
+          style: theme.textTheme.labelLarge?.copyWith(
+            color: colorScheme.primary,
+            fontWeight: FontWeight.w700,
+          ),
         ),
         const SizedBox(height: 8),
         ...game.allPlayers.map((player) {
           final breakdown = player.scoreBreakdown;
           final score = player.totalScore;
-          final scoreColor = score < 0
-              ? AppTheme.successGreen
-              : score > 0
-                  ? AppTheme.dangerRed
-                  : AppTheme.textPrimary;
 
           return Container(
             margin: const EdgeInsets.only(bottom: 6),
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
             decoration: BoxDecoration(
-              color: AppTheme.surfaceCardLight.withValues(alpha: 0.5),
-              borderRadius: BorderRadius.circular(8),
+              color: colorScheme.surfaceContainerLow,
+              borderRadius: BorderRadius.circular(12),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -686,49 +635,58 @@ class _PastGamesScreenState extends State<PastGamesScreen> {
                   children: [
                     Text(
                       player.name,
-                      style: const TextStyle(
-                        color: AppTheme.textPrimary,
-                        fontSize: 12,
+                      style: theme.textTheme.labelLarge?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
                     ),
                     Text(
                       '${score > 0 ? "+" : ""}$score',
-                      style: TextStyle(
-                        color: scoreColor,
-                        fontSize: 12,
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        color: scoreColors.forScore(
+                          score,
+                          colorScheme,
+                          isHigherBetter: game.isNormalOkey,
+                        ),
                         fontWeight: FontWeight.w800,
+                        fontFeatures: AppTheme.tabularFigures,
                       ),
                     ),
                   ],
                 ),
                 if (breakdown.isNotEmpty) ...[
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 6),
                   Wrap(
                     spacing: 6,
                     runSpacing: 4,
                     children: breakdown.entries.map((e) {
                       final type = e.key;
                       final total = e.value;
-                      final count = player.scores
-                          .where((s) => s.type == type)
-                          .length;
+                      final count =
+                          player.scores.where((s) => s.type == type).length;
 
                       return Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 6, vertical: 2),
+                          horizontal: 7,
+                          vertical: 3,
+                        ),
                         decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.25),
-                          borderRadius: BorderRadius.circular(4),
+                          color: scoreColors.containerForScore(
+                            total,
+                            colorScheme,
+                            isHigherBetter: game.isNormalOkey,
+                          ),
+                          borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
                           '${type.emoji} ${type.label}${count > 1 ? " ×$count" : ""}: ${total > 0 ? "+" : ""}$total',
-                          style: TextStyle(
-                            color: total > 0
-                                ? AppTheme.dangerRed
-                                : AppTheme.successGreen,
-                            fontSize: 10,
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: scoreColors.onContainerForScore(
+                              total,
+                              colorScheme,
+                              isHigherBetter: game.isNormalOkey,
+                            ),
                             fontWeight: FontWeight.w600,
+                            fontFeatures: AppTheme.tabularFigures,
                           ),
                         ),
                       );
@@ -738,9 +696,8 @@ class _PastGamesScreenState extends State<PastGamesScreen> {
                   const SizedBox(height: 2),
                   Text(
                     Localization.t('stats.no_scores'),
-                    style: const TextStyle(
-                      color: AppTheme.textMuted,
-                      fontSize: 10,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
                       fontStyle: FontStyle.italic,
                     ),
                   ),
@@ -761,8 +718,11 @@ class _PastGamesScreenState extends State<PastGamesScreen> {
     final hours = duration.inHours;
     final minutes = duration.inMinutes % 60;
     if (hours > 0) {
-      return Localization.t('past_games.hour_minute',args:[hours.toString(),minutes.toString()]);
+      return Localization.t(
+        'past_games.hour_minute',
+        args: [hours.toString(), minutes.toString()],
+      );
     }
-    return Localization.t('past_games.minute',args: [minutes.toString()]);
+    return Localization.t('past_games.minute', args: [minutes.toString()]);
   }
 }

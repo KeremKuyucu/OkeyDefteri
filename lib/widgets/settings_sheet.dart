@@ -1,22 +1,21 @@
 import 'package:flutter/material.dart';
-import '../services/settings_service.dart';
-import '../services/localization_service.dart';
-import '../theme/app_theme.dart';
-import '../services/ad_service.dart';
+
 import '../main.dart';
+import '../services/ad_service.dart';
+import '../services/localization_service.dart';
+import '../services/settings_service.dart';
+import '../theme/app_theme.dart';
 import 'developer_info.dart';
 
 class SettingsSheet extends StatefulWidget {
   const SettingsSheet({super.key});
 
   static void show(BuildContext context) {
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
+      showDragHandle: true,
       isScrollControlled: true,
-      backgroundColor: AppTheme.surfaceDark,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
+      useSafeArea: true,
       builder: (context) => const SettingsSheet(),
     );
   }
@@ -40,305 +39,465 @@ class _SettingsSheetState extends State<SettingsSheet> {
     _isToxicNicknamesEnabled = SettingsService.getToxicNicknamesEnabled();
   }
 
+  Future<void> _handleTelemetryChange(bool value) async {
+    if (!value) {
+      final colorScheme = Theme.of(context).colorScheme;
+      final shouldDisable = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          icon: Icon(
+            Icons.security_rounded,
+            color: colorScheme.error,
+          ),
+          title: Text(Localization.t('settings.telemetry_dialog_title')),
+          content: Text(Localization.t('settings.telemetry_message')),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(Localization.t('settings.keep_enabled')),
+            ),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: colorScheme.errorContainer,
+                foregroundColor: colorScheme.onErrorContainer,
+              ),
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(Localization.t('settings.disable_anyway')),
+            ),
+          ],
+        ),
+      );
+      if (shouldDisable != true) return;
+    }
+
+    await SettingsService.setTelemetryEnabled(value);
+    if (mounted) {
+      setState(() => _isTelemetryEnabled = value);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      child: Padding(
-        padding: EdgeInsets.only(
-          left: 24,
-          right: 24,
-          top: 24,
-          bottom: MediaQuery.of(context).padding.bottom + 24,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              Localization.t('settings.title'),
-              style: const TextStyle(
-                color: AppTheme.textPrimary,
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
+    return ValueListenableBuilder<AppThemePreferences>(
+      valueListenable: SettingsService.themeNotifier,
+      builder: (context, themePrefs, _) {
+        return DraggableScrollableSheet(
+          initialChildSize: 0.78,
+          minChildSize: 0.5,
+          maxChildSize: 0.94,
+          expand: false,
+          builder: (context, scrollController) {
+            return ListView(
+              controller: scrollController,
+              padding: EdgeInsets.only(
+                left: 20,
+                right: 20,
+                top: 4,
+                bottom: MediaQuery.paddingOf(context).bottom + 24,
               ),
-            ),
-            const SizedBox(height: 24),
-            ListTile(
-              leading: const Icon(
-                Icons.language,
-                color: AppTheme.accentGold,
-              ),
-              title: Text(
-                Localization.t('settings.language'),
-                style: const TextStyle(color: AppTheme.textPrimary),
-              ),
-              trailing: DropdownButton<String>(
-                value: Localization.currentLanguage,
-                dropdownColor: AppTheme.surfaceDark,
-                style: const TextStyle(color: AppTheme.textPrimary),
-                underline: const SizedBox(),
-                icon: const Icon(
-                  Icons.arrow_drop_down,
-                  color: AppTheme.accentGold,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: Text(
+                    Localization.t('settings.title'),
+                    style: theme.textTheme.headlineSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: colorScheme.onSurface,
+                    ),
+                  ),
                 ),
-                items: Localization.supportedLanguages.map((String lang) {
-                  return DropdownMenuItem<String>(
-                    value: lang,
-                    child: Text(Localization.getDisplayName(lang)),
-                  );
-                }).toList(),
-                onChanged: (String? newValue) async {
-                  if (newValue != null &&
-                      newValue != Localization.currentLanguage) {
-                    await SettingsService.setLanguage(newValue);
-                    await Localization.changeLanguage(newValue);
-                    if (context.mounted) {
-                      Navigator.pop(context);
-                      OkeyDefteriApp.restartApp(context);
-                    }
-                  }
-                },
-              ),
-            ),
-            ListTile(
-              leading: const Icon(
-                Icons.vibration,
-                color: AppTheme.accentGold,
-              ),
-              title: Text(
-                Localization.t('settings.vibration'),
-                style: const TextStyle(color: AppTheme.textPrimary),
-              ),
-              trailing: Switch(
-                value: _isVibrationEnabled,
-                onChanged: (v) async {
-                  await SettingsService.setVibrationEnabled(v);
-                  setState(() {
-                    _isVibrationEnabled = v;
-                  });
-                  if (v) {
-                    AudioVibrationService.vibrate();
-                  }
-                },
-                activeThumbColor: AppTheme.accentGold,
-              ),
-            ),
-            ListTile(
-              leading: const Icon(
-                Icons.volume_up,
-                color: AppTheme.accentGold,
-              ),
-              title: Text(
-                Localization.t('settings.sound_effects'),
-                style: const TextStyle(color: AppTheme.textPrimary),
-              ),
-              trailing: Switch(
-                value: _isSoundEnabled,
-                onChanged: (v) async {
-                  await SettingsService.setSoundEnabled(v);
-                  setState(() {
-                    _isSoundEnabled = v;
-                  });
-                  if (v) {
-                    AudioVibrationService.playClickSound();
-                  }
-                },
-                activeThumbColor: AppTheme.accentGold,
-              ),
-            ),
-            ListTile(
-              leading: const Icon(
-                Icons.security,
-                color: AppTheme.accentGold,
-              ),
-              title: Text(
-                Localization.t('settings.telemetry'),
-                style: const TextStyle(color: AppTheme.textPrimary),
-              ),
-              onTap: () async {
-                if (_isTelemetryEnabled) {
-                  final shouldDisable = await showDialog<bool>(
-                    context: context,
-                    builder: (ctx) => AlertDialog(
-                      backgroundColor: AppTheme.surfaceDark,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      title: Text(
-                        Localization.t('settings.telemetry_dialog_title'),
-                        style: const TextStyle(
-                          color: AppTheme.textPrimary,
-                          fontWeight: FontWeight.bold,
+                const SizedBox(height: 16),
+
+                // ── Görünüm / Tema Bölümü ──
+                _SectionLabel(label: Localization.t('settings.appearance')),
+                const SizedBox(height: 8),
+                Card.filled(
+                  color: colorScheme.surfaceContainerHigh,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(22),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          Localization.t('settings.theme_mode'),
+                          style: theme.textTheme.labelLarge?.copyWith(
+                            color: colorScheme.onSurfaceVariant,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
-                      ),
-                      content: Text(
-                        Localization.t('settings.telemetry_message'),
-                        style: const TextStyle(
-                          color: AppTheme.textSecondary,
-                          fontSize: 14,
-                          height: 1.4,
+                        const SizedBox(height: 10),
+                        SizedBox(
+                          width: double.infinity,
+                          child: SegmentedButton<ThemeMode>(
+                            showSelectedIcon: false,
+                            segments: [
+                              ButtonSegment<ThemeMode>(
+                                value: ThemeMode.system,
+                                icon: const Icon(
+                                  Icons.brightness_auto_rounded,
+                                  size: 18,
+                                ),
+                                label: Text(
+                                  Localization.t('settings.theme_system'),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              ButtonSegment<ThemeMode>(
+                                value: ThemeMode.light,
+                                icon: const Icon(
+                                  Icons.light_mode_rounded,
+                                  size: 18,
+                                ),
+                                label: Text(
+                                  Localization.t('settings.theme_light'),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              ButtonSegment<ThemeMode>(
+                                value: ThemeMode.dark,
+                                icon: const Icon(
+                                  Icons.dark_mode_rounded,
+                                  size: 18,
+                                ),
+                                label: Text(
+                                  Localization.t('settings.theme_dark'),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ],
+                            selected: {themePrefs.themeMode},
+                            onSelectionChanged: (selection) {
+                              SettingsService.setThemeMode(selection.first);
+                            },
+                          ),
                         ),
-                      ),
-                      actions: [
-                        TextButton(
-                          onPressed: () => Navigator.pop(ctx, false),
-                          child: Text(
-                            Localization.t('settings.keep_enabled'),
-                            style: const TextStyle(
-                              color: AppTheme.textSecondary,
+                        const SizedBox(height: 12),
+                        SwitchListTile(
+                          contentPadding: EdgeInsets.zero,
+                          secondary: Icon(
+                            Icons.palette_outlined,
+                            color: colorScheme.primary,
+                          ),
+                          title: Text(
+                            Localization.t('settings.dynamic_color'),
+                            style: theme.textTheme.bodyLarge?.copyWith(
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
-                        ),
-                        ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppTheme.warningOrange,
-                            foregroundColor: Colors.white,
+                          subtitle: Text(
+                            Localization.t('settings.dynamic_color_subtitle'),
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: colorScheme.onSurfaceVariant,
+                            ),
                           ),
-                          onPressed: () => Navigator.pop(ctx, true),
-                          child: Text(
-                            Localization.t('settings.disable_anyway'),
+                          value: themePrefs.useDynamicColor,
+                          onChanged: (value) {
+                            SettingsService.setUseDynamicColor(value);
+                          },
+                        ),
+                        const SizedBox(height: 8),
+                        AnimatedOpacity(
+                          duration: const Duration(milliseconds: 200),
+                          opacity: themePrefs.useDynamicColor ? 0.45 : 1.0,
+                          child: IgnorePointer(
+                            ignoring: themePrefs.useDynamicColor,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  Localization.t('settings.color_palette'),
+                                  style: theme.textTheme.labelLarge?.copyWith(
+                                    color: colorScheme.onSurfaceVariant,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                const SizedBox(height: 10),
+                                _SeedPalettePicker(
+                                  selectedPalette: themePrefs.seedPalette,
+                                  brightness: theme.brightness,
+                                  onSelected: SettingsService.setSeedPalette,
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ],
                     ),
-                  );
+                  ),
+                ),
 
-                  if (shouldDisable != true) return;
-                  await SettingsService.setTelemetryEnabled(false);
-                  setState(() {
-                    _isTelemetryEnabled = false;
-                  });
-                } else {
-                  await SettingsService.setTelemetryEnabled(true);
-                  setState(() {
-                    _isTelemetryEnabled = true;
-                  });
-                }
-              },
-              trailing: Switch(
-                value: _isTelemetryEnabled,
-                onChanged: (v) async {
-                  if (!v) {
-                    final shouldDisable = await showDialog<bool>(
-                      context: context,
-                      builder: (ctx) => AlertDialog(
-                        backgroundColor: AppTheme.surfaceDark,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
+                const SizedBox(height: 20),
+
+                // ── Genel Ayarlar ──
+                _SectionLabel(label: Localization.t('settings.general')),
+                const SizedBox(height: 8),
+                Card.filled(
+                  color: colorScheme.surfaceContainerHigh,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(22),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: Column(
+                    children: [
+                      ListTile(
+                        leading: Icon(
+                          Icons.language_rounded,
+                          color: colorScheme.primary,
                         ),
-                        title: Text(
-                          Localization.t('settings.telemetry_dialog_title'),
-                          style: const TextStyle(
-                            color: AppTheme.textPrimary,
-                            fontWeight: FontWeight.bold,
+                        title: Text(Localization.t('settings.language')),
+                        trailing: DropdownButton<String>(
+                          value: Localization.currentLanguage,
+                          dropdownColor: colorScheme.surfaceContainerHighest,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: colorScheme.onSurface,
+                            fontWeight: FontWeight.w600,
                           ),
-                        ),
-                        content: Text(
-                          Localization.t('settings.telemetry_message'),
-                          style: const TextStyle(
-                            color: AppTheme.textSecondary,
-                            fontSize: 14,
-                            height: 1.4,
+                          underline: const SizedBox.shrink(),
+                          borderRadius: BorderRadius.circular(14),
+                          icon: Icon(
+                            Icons.arrow_drop_down_rounded,
+                            color: colorScheme.primary,
                           ),
+                          items: Localization.supportedLanguages.map((lang) {
+                            return DropdownMenuItem<String>(
+                              value: lang,
+                              child: Text(Localization.getDisplayName(lang)),
+                            );
+                          }).toList(),
+                          onChanged: (newValue) async {
+                            if (newValue != null &&
+                                newValue != Localization.currentLanguage) {
+                              await SettingsService.setLanguage(newValue);
+                              await Localization.changeLanguage(newValue);
+                              if (context.mounted) {
+                                Navigator.pop(context);
+                                OkeyDefteriApp.restartApp(context);
+                              }
+                            }
+                          },
                         ),
-                        actions: [
-                          TextButton(
-                            onPressed: () => Navigator.pop(ctx, false),
-                            child: Text(
-                              Localization.t('settings.keep_enabled'),
-                              style: const TextStyle(
-                                color: AppTheme.textSecondary,
+                      ),
+                      const Divider(height: 1, indent: 16, endIndent: 16),
+                      SwitchListTile(
+                        secondary: Icon(
+                          Icons.vibration_rounded,
+                          color: colorScheme.primary,
+                        ),
+                        title: Text(Localization.t('settings.vibration')),
+                        value: _isVibrationEnabled,
+                        onChanged: (v) async {
+                          await SettingsService.setVibrationEnabled(v);
+                          setState(() => _isVibrationEnabled = v);
+                          if (v) {
+                            AudioVibrationService.vibrate();
+                          }
+                        },
+                      ),
+                      const Divider(height: 1, indent: 16, endIndent: 16),
+                      SwitchListTile(
+                        secondary: Icon(
+                          Icons.volume_up_rounded,
+                          color: colorScheme.primary,
+                        ),
+                        title: Text(Localization.t('settings.sound_effects')),
+                        value: _isSoundEnabled,
+                        onChanged: (v) async {
+                          await SettingsService.setSoundEnabled(v);
+                          setState(() => _isSoundEnabled = v);
+                          if (v) {
+                            AudioVibrationService.playClickSound();
+                          }
+                        },
+                      ),
+                      const Divider(height: 1, indent: 16, endIndent: 16),
+                      SwitchListTile(
+                        secondary: Icon(
+                          Icons.security_rounded,
+                          color: colorScheme.primary,
+                        ),
+                        title: Text(Localization.t('settings.telemetry')),
+                        value: _isTelemetryEnabled,
+                        onChanged: _handleTelemetryChange,
+                      ),
+                      const Divider(height: 1, indent: 16, endIndent: 16),
+                      SwitchListTile(
+                        secondary: Icon(
+                          Icons.face_retouching_off_rounded,
+                          color: colorScheme.primary,
+                        ),
+                        title: Text(Localization.t('settings.toxic_nicknames')),
+                        value: _isToxicNicknamesEnabled,
+                        onChanged: (v) async {
+                          await SettingsService.setToxicNicknamesEnabled(v);
+                          setState(() => _isToxicNicknamesEnabled = v);
+                        },
+                      ),
+                      if (AdService.isSupported) ...[
+                        const Divider(height: 1, indent: 16, endIndent: 16),
+                        ListTile(
+                          leading: Icon(
+                            Icons.ads_click_rounded,
+                            color: colorScheme.primary,
+                          ),
+                          title: Text(Localization.t('settings.ad_preferences')),
+                          subtitle: Text(
+                            Localization.t('settings.ad_preferences_desc'),
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                          trailing: Icon(
+                            Icons.chevron_right_rounded,
+                            color: colorScheme.onSurfaceVariant,
+                          ),
+                          onTap: () {
+                            AdService.showPrivacyOptionsForm(context);
+                          },
+                        ),
+                      ],
+                      const Divider(height: 1, indent: 16, endIndent: 16),
+                      ListTile(
+                        leading: Icon(
+                          Icons.info_outline_rounded,
+                          color: colorScheme.primary,
+                        ),
+                        title: Text(Localization.t('settings.about')),
+                        trailing: Icon(
+                          Icons.chevron_right_rounded,
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                        onTap: () {
+                          Navigator.pop(context);
+                          DeveloperInfo.show(context);
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
+}
+
+class _SectionLabel extends StatelessWidget {
+  final String label;
+
+  const _SectionLabel({required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      child: Text(
+        label,
+        style: theme.textTheme.titleSmall?.copyWith(
+          color: theme.colorScheme.primary,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 0.3,
+        ),
+      ),
+    );
+  }
+}
+
+class _SeedPalettePicker extends StatelessWidget {
+  final OkeySeedPalette selectedPalette;
+  final Brightness brightness;
+  final ValueChanged<OkeySeedPalette> onSelected;
+
+  const _SeedPalettePicker({
+    required this.selectedPalette,
+    required this.brightness,
+    required this.onSelected,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
+    return GridView.count(
+      crossAxisCount: 2,
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      mainAxisSpacing: 8,
+      crossAxisSpacing: 8,
+      childAspectRatio: 2.75,
+      children: OkeySeedPalette.values.map((palette) {
+        final isSelected = palette == selectedPalette;
+        final previewScheme = ColorScheme.fromSeed(
+          seedColor: palette.seedColor,
+          brightness: brightness,
+        );
+
+        return Material(
+          color: isSelected
+              ? previewScheme.primaryContainer
+              : colorScheme.surfaceContainer,
+          borderRadius: BorderRadius.circular(16),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () => onSelected(palette),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              child: Row(
+                children: [
+                  Container(
+                    width: 28,
+                    height: 28,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: previewScheme.primary,
+                    ),
+                    child: isSelected
+                        ? Icon(
+                            Icons.check_rounded,
+                            size: 16,
+                            color: previewScheme.onPrimary,
+                          )
+                        : Center(
+                            child: Container(
+                              width: 10,
+                              height: 10,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: previewScheme.tertiaryContainer,
                               ),
                             ),
                           ),
-                          ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppTheme.warningOrange,
-                              foregroundColor: Colors.white,
-                            ),
-                            onPressed: () => Navigator.pop(ctx, true),
-                            child: Text(
-                              Localization.t('settings.disable_anyway'),
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-
-                    if (shouldDisable != true) return;
-                  }
-
-                  await SettingsService.setTelemetryEnabled(v);
-                  setState(() {
-                    _isTelemetryEnabled = v;
-                  });
-                },
-                activeThumbColor: AppTheme.accentGold,
-              ),
-            ),
-            ListTile(
-              leading: const Icon(
-                Icons.face_retouching_off,
-                color: AppTheme.accentGold,
-              ),
-              title: Text(
-                Localization.t('settings.toxic_nicknames'),
-                style: const TextStyle(color: AppTheme.textPrimary),
-              ),
-              trailing: Switch(
-                value: _isToxicNicknamesEnabled,
-                onChanged: (v) async {
-                  await SettingsService.setToxicNicknamesEnabled(v);
-                  setState(() {
-                    _isToxicNicknamesEnabled = v;
-                  });
-                },
-                activeThumbColor: AppTheme.accentGold,
-              ),
-            ),
-            if (AdService.isSupported)
-              ListTile(
-                leading: const Icon(
-                  Icons.ads_click,
-                  color: AppTheme.accentGold,
-                ),
-                title: Text(
-                  Localization.t('settings.ad_preferences'),
-                  style: const TextStyle(color: AppTheme.textPrimary),
-                ),
-                subtitle: Text(
-                  Localization.t('settings.ad_preferences_desc'),
-                  style: const TextStyle(
-                    color: AppTheme.textSecondary,
-                    fontSize: 12,
                   ),
-                ),
-                trailing: const Icon(
-                  Icons.arrow_forward_ios,
-                  size: 16,
-                  color: AppTheme.textSecondary,
-                ),
-                onTap: () {
-                  AdService.showPrivacyOptionsForm(context);
-                },
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      Localization.t(palette.labelKey),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        color: isSelected
+                            ? previewScheme.onPrimaryContainer
+                            : colorScheme.onSurface,
+                        fontWeight:
+                            isSelected ? FontWeight.w700 : FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ListTile(
-              leading: const Icon(
-                Icons.info_outline,
-                color: AppTheme.accentGold,
-              ),
-              title: Text(
-                Localization.t('settings.about'),
-                style: const TextStyle(color: AppTheme.textPrimary),
-              ),
-              onTap: () {
-                Navigator.pop(context);
-                DeveloperInfo.show(context);
-              },
             ),
-          ],
-        ),
-      ),
+          ),
+        );
+      }).toList(),
     );
   }
 }

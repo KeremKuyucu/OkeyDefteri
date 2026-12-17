@@ -1,21 +1,22 @@
 import 'package:flutter/material.dart';
-import '../services/ad_service.dart';
+
 import '../models/game_models.dart';
-import '../theme/app_theme.dart';
+import '../services/ad_service.dart';
+import '../services/localization_service.dart';
+import '../services/settings_service.dart';
+import '../services/share_service.dart';
 import '../services/storage_service.dart';
-import '../widgets/player_card.dart';
-import '../widgets/team_score_bar.dart';
-import '../widgets/americano_score_dialog.dart';
+import '../theme/app_theme.dart';
 import '../widgets/ad_banner_widget.dart';
-import '../widgets/table_banter_bar.dart';
 import '../widgets/americano_penalty_dialog.dart';
 import '../widgets/americano_rules_dialog.dart';
+import '../widgets/americano_score_dialog.dart';
 import '../widgets/game_share_card.dart';
-import '../services/share_service.dart';
+import '../widgets/player_card.dart';
+import '../widgets/table_banter_bar.dart';
+import '../widgets/team_score_bar.dart';
 import 'score_history_screen.dart';
 import 'stats_screen.dart';
-import '../services/settings_service.dart';
-import '../services/localization_service.dart';
 
 class AmericanoGameScreen extends StatefulWidget {
   final Game game;
@@ -26,44 +27,15 @@ class AmericanoGameScreen extends StatefulWidget {
   State<AmericanoGameScreen> createState() => _AmericanoGameScreenState();
 }
 
-class _AmericanoGameScreenState extends State<AmericanoGameScreen>
-    with TickerProviderStateMixin {
+class _AmericanoGameScreenState extends State<AmericanoGameScreen> {
   late Game _game;
-  late AnimationController _pulseController;
-  late Animation<double> _pulseAnimation;
-  late AnimationController _bannerController;
-  late Animation<double> _bannerAnimation;
   final GlobalKey _shareKey = GlobalKey();
 
   @override
   void initState() {
     super.initState();
     _game = widget.game;
-
-    _pulseController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1500),
-    )..repeat(reverse: true);
-    _pulseAnimation = Tween<double>(begin: 0.95, end: 1.05).animate(
-      CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
-    );
-
-    _bannerController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 600),
-    )..forward();
-    _bannerAnimation = CurvedAnimation(
-      parent: _bannerController,
-      curve: Curves.easeOut,
-    );
     AdService.loadInterstitialAd();
-  }
-
-  @override
-  void dispose() {
-    _pulseController.dispose();
-    _bannerController.dispose();
-    super.dispose();
   }
 
   Future<void> _saveGame() async {
@@ -73,24 +45,40 @@ class _AmericanoGameScreenState extends State<AmericanoGameScreen>
   AmericanoRound? get _currentRound =>
       AmericanoRound.forRound(_game.currentRound);
 
-  /// Bireysel oyuncu ceza dialogu (işlek / hile)
+  bool _isPlayerLeading(Player player) {
+    final hasAnyScore = _game.allPlayers.any((p) => p.scores.isNotEmpty);
+    if (!hasAnyScore) return false;
+    return _game.leadingPlayer?.id == player.id;
+  }
+
+  void _showSnackBar(
+    String message, {
+    Color? backgroundColor,
+    Color? foregroundColor,
+    Duration duration = const Duration(seconds: 3),
+  }) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          message,
+          style: foregroundColor != null
+              ? TextStyle(
+                  color: foregroundColor,
+                  fontWeight: FontWeight.w600,
+                )
+              : null,
+        ),
+        backgroundColor: backgroundColor,
+        behavior: SnackBarBehavior.floating,
+        duration: duration,
+      ),
+    );
+  }
+
   Future<void> _openPenaltyDialog(Player player) async {
     if (_game.isFinished) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            Localization.t('game.finished'),
-            style: const TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-        ),
-      );
+      _showSnackBar(Localization.t('game.finished'));
       return;
     }
     AudioVibrationService.playClickSound();
@@ -127,34 +115,27 @@ class _AmericanoGameScreenState extends State<AmericanoGameScreen>
     await _saveGame();
   }
 
-  /// Tur sonu puan giriş dialogunu aç
   Future<void> _openRoundEndDialog() async {
     if (_game.isFinished) return;
     AudioVibrationService.playClickSound();
     AudioVibrationService.vibrateHeavy();
 
-    final results = await showDialog<List<MapEntry<String, List<ScoreEntry>>>>(
-      context: context,
-      barrierDismissible: false,
-      builder: (ctx) => AmericanoRoundScoreDialog(
-        game: _game,
-        roundNumber: _game.currentRound,
-      ),
+    final results = await AmericanoRoundScoreDialog.show(
+      context,
+      game: _game,
+      roundNumber: _game.currentRound,
     );
 
-    if (!mounted) return;
-    if (results == null) return;
+    if (!mounted || results == null) return;
 
     setState(() {
       for (final entry in results) {
-        final player =
-            _game.allPlayers.firstWhere((p) => p.id == entry.key);
+        final player = _game.allPlayers.firstWhere((p) => p.id == entry.key);
         player.scores.addAll(entry.value);
       }
     });
     await _saveGame();
 
-    // Kazananı göster
     final winnerEntry = results.firstWhere(
       (e) => e.value.any((s) =>
           s.type == ScoreType.americanoKazandi ||
@@ -166,25 +147,19 @@ class _AmericanoGameScreenState extends State<AmericanoGameScreen>
           _game.allPlayers.firstWhere((p) => p.id == winnerEntry.key);
       final isOkey = winnerEntry.value
           .any((s) => s.type == ScoreType.americanoOkeyAtarakBitti);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            isOkey
-                ? Localization.t('americano.round_winner_okey',
-                    args: [winner.name])
-                : Localization.t('americano.round_winner', args: [winner.name]),
-            style: TextStyle(
-              fontWeight: FontWeight.w600,
-              color: isOkey ? Colors.white : Colors.black87,
-            ),
-          ),
-          backgroundColor:
-              isOkey ? const Color(0xFF7E57C2) : AppTheme.accentGold,
-          behavior: SnackBarBehavior.floating,
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          duration: const Duration(seconds: 3),
-        ),
+      final scoreColors = OkeyScoreColors.of(context);
+      _showSnackBar(
+        isOkey
+            ? Localization.t(
+                'americano.round_winner_okey',
+                args: [winner.name],
+              )
+            : Localization.t('americano.round_winner', args: [winner.name]),
+        backgroundColor:
+            isOkey ? scoreColors.specialContainer : scoreColors.goodContainer,
+        foregroundColor: isOkey
+            ? scoreColors.onSpecialContainer
+            : scoreColors.onGoodContainer,
       );
     }
   }
@@ -199,84 +174,89 @@ class _AmericanoGameScreenState extends State<AmericanoGameScreen>
     final scoreStr =
         '${lastScore.points > 0 ? "+${lastScore.points}" : "${lastScore.points}"} (${lastScore.type.label})';
 
-    showDialog(
+    showDialog<void>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: AppTheme.surfaceDark,
-        shape:
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text(
-          Localization.t('game.undo_score_title'),
-          style: const TextStyle(color: AppTheme.textPrimary),
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              Localization.t('game.process_cancel',
-                  args: [player.name, scoreStr]),
-              style:
-                  const TextStyle(color: AppTheme.textSecondary, height: 1.4),
-            ),
-            const SizedBox(height: 12),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(
-                color: AppTheme.surfaceCardLight,
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(
-                  color: AppTheme.surfaceCardLight.withValues(alpha: 0.8),
+      builder: (ctx) {
+        final theme = Theme.of(ctx);
+        final colorScheme = theme.colorScheme;
+        final scoreColors = OkeyScoreColors.of(ctx);
+
+        return AlertDialog(
+          icon: Icon(Icons.undo_rounded, color: colorScheme.error),
+          title: Text(Localization.t('game.undo_score_title')),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                Localization.t(
+                  'game.process_cancel',
+                  args: [player.name, scoreStr],
                 ),
               ),
-              child: Row(
-                children: [
-                  Text(lastScore.type.emoji,
-                      style: const TextStyle(fontSize: 16)),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      '${lastScore.type.label} • Tur ${lastScore.roundNumber}',
-                      style: const TextStyle(
-                        color: AppTheme.textPrimary,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
+              const SizedBox(height: 12),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
+                decoration: BoxDecoration(
+                  color: colorScheme.surfaceContainerHighest,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Row(
+                  children: [
+                    Text(
+                      lastScore.type.emoji,
+                      style: const TextStyle(fontSize: 16),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        '${lastScore.type.label} • ${Localization.t('game.round', args: [lastScore.roundNumber])}',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colorScheme.onSurface,
+                          fontWeight: FontWeight.w600,
+                          fontFeatures: AppTheme.tabularFigures,
+                        ),
                       ),
                     ),
-                  ),
-                  Text(
-                    '${lastScore.points > 0 ? "+" : ""}${lastScore.points}',
-                    style: TextStyle(
-                      color: lastScore.points > 0
-                          ? AppTheme.dangerRed
-                          : AppTheme.lightGreen,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w800,
+                    Text(
+                      '${lastScore.points > 0 ? "+" : ""}${lastScore.points}',
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        color: scoreColors.forScore(
+                          lastScore.points,
+                          colorScheme,
+                        ),
+                        fontWeight: FontWeight.w800,
+                        fontFeatures: AppTheme.tabularFigures,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(Localization.t('common.cancel')),
+            ),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: colorScheme.errorContainer,
+                foregroundColor: colorScheme.onErrorContainer,
+              ),
+              onPressed: () {
+                setState(() => player.scores.removeLast());
+                _saveGame();
+                Navigator.pop(ctx);
+              },
+              child: Text(Localization.t('common.undo')),
             ),
           ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(Localization.t('common.cancel'),
-                style: const TextStyle(color: AppTheme.textSecondary)),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              setState(() => player.scores.removeLast());
-              _saveGame();
-              Navigator.pop(ctx);
-            },
-            style: ElevatedButton.styleFrom(
-                backgroundColor: AppTheme.dangerRed),
-            child: Text(Localization.t('common.undo')),
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 
@@ -284,30 +264,16 @@ class _AmericanoGameScreenState extends State<AmericanoGameScreen>
     setState(() {
       _game.currentRound++;
     });
-    _bannerController
-      ..reset()
-      ..forward();
     _saveGame();
 
     final isLast = _game.currentRound == 12;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          isLast
-              ? Localization.t('americano.last_round')
-              : Localization.t('americano.round_of',
-                  args: [_game.currentRound]),
-          style: TextStyle(
-            fontWeight: FontWeight.w600,
-            color: isLast ? Colors.black87 : Colors.white,
-          ),
-        ),
-        backgroundColor:
-            isLast ? AppTheme.accentGold : AppTheme.lightGreen,
-        behavior: SnackBarBehavior.floating,
-        shape:
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      ),
+    final colorScheme = Theme.of(context).colorScheme;
+    _showSnackBar(
+      isLast
+          ? Localization.t('americano.last_round')
+          : Localization.t('americano.round_of', args: [_game.currentRound]),
+      backgroundColor: isLast ? colorScheme.tertiaryContainer : null,
+      foregroundColor: isLast ? colorScheme.onTertiaryContainer : null,
     );
   }
 
@@ -319,49 +285,46 @@ class _AmericanoGameScreenState extends State<AmericanoGameScreen>
     }
     AudioVibrationService.playClickSound();
     AudioVibrationService.vibrateHeavy();
-    
-    AdService.showInterstitialAd(
-      onDismissed: _advanceRound,
-    );
-  }
 
+    AdService.showInterstitialAd(onDismissed: _advanceRound);
+  }
 
   void _endGame() {
     if (_game.isFinished) return;
     AudioVibrationService.playClickSound();
-    showDialog(
+    showDialog<void>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: AppTheme.surfaceDark,
-        shape:
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text(Localization.t('game.end_game'),
-            style: const TextStyle(color: AppTheme.textPrimary)),
-        content: Text(Localization.t('game.end_game_confirm'),
-            style: const TextStyle(color: AppTheme.textSecondary)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(Localization.t('common.cancel'),
-                style: const TextStyle(color: AppTheme.textSecondary)),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              setState(() {
-                _game.isFinished = true;
-                _game.endedAt = DateTime.now();
-              });
-              _saveGame();
-              StorageService.clearActiveGame();
-              Navigator.pop(ctx);
-              Navigator.pop(context);
-            },
-            style: ElevatedButton.styleFrom(
-                backgroundColor: AppTheme.dangerRed),
-            child: Text(Localization.t('common.yes')),
-          ),
-        ],
-      ),
+      builder: (ctx) {
+        final colorScheme = Theme.of(ctx).colorScheme;
+        return AlertDialog(
+          icon: Icon(Icons.flag_rounded, color: colorScheme.error),
+          title: Text(Localization.t('game.end_game')),
+          content: Text(Localization.t('game.end_game_confirm')),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(Localization.t('common.cancel')),
+            ),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: colorScheme.errorContainer,
+                foregroundColor: colorScheme.onErrorContainer,
+              ),
+              onPressed: () {
+                setState(() {
+                  _game.isFinished = true;
+                  _game.endedAt = DateTime.now();
+                });
+                _saveGame();
+                StorageService.clearActiveGame();
+                Navigator.pop(ctx);
+                Navigator.pop(context);
+              },
+              child: Text(Localization.t('common.yes')),
+            ),
+          ],
+        );
+      },
     );
   }
 
@@ -393,182 +356,67 @@ class _AmericanoGameScreenState extends State<AmericanoGameScreen>
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     final round = _currentRound;
+
     return Scaffold(
-      backgroundColor: AppTheme.backgroundDark,
-      body: SafeArea(
-        child: Column(
+      appBar: AppBar(
+        title: Column(
           children: [
-            _buildTopBar(),
-            const SizedBox(height: 4),
-            // Americano tur kural banneri
-            if (round != null) _buildRoundBanner(round),
-            const SizedBox(height: 6),
-            // Takım toplam skorları — solo modda gizlenir
-            if (!_game.isAmericanoSolo)
-              TeamScoreBar(team1: _game.team1, team2: _game.team2),
-            if (!_game.isAmericanoSolo) const SizedBox(height: 4),
-
-            // Canlı Masa Muhabbeti / Spiker Bandı
-            TableBanterBar(
-              players: _game.allPlayers,
-              roundNumber: _game.currentRound,
+            Text(
+              Localization.t('americano.mode_name'),
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.w800,
+              ),
             ),
-            const SizedBox(height: 4),
-
-            Expanded(child: _buildGameTable()),
-            const AdBannerWidget(),
-            _buildBottomBar(),
+            Text(
+              Localization.t(
+                'americano.round_of',
+                args: [_game.currentRound],
+              ),
+              style: theme.textTheme.labelMedium?.copyWith(
+                color: colorScheme.onSurfaceVariant,
+                fontFeatures: AppTheme.tabularFigures,
+              ),
+            ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildRoundBanner(AmericanoRound round) {
-    final isLast = _game.currentRound == 12;
-    return FadeTransition(
-      opacity: _bannerAnimation,
-      child: SlideTransition(
-        position: Tween<Offset>(
-          begin: const Offset(0, -0.3),
-          end: Offset.zero,
-        ).animate(_bannerAnimation),
-        child: GestureDetector(
-          onTap: _showRules,
-          child: Container(
-            margin: const EdgeInsets.symmetric(horizontal: 16),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-            decoration: BoxDecoration(
-              gradient: isLast
-                  ? AppTheme.goldGradient
-                  : LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        AppTheme.surfaceCard,
-                        AppTheme.surfaceCardLight,
-                      ],
-                    ),
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(
-                color: isLast
-                    ? AppTheme.accentGold
-                    : AppTheme.lightGreen.withValues(alpha: 0.2),
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: (isLast ? AppTheme.accentGold : AppTheme.lightGreen)
-                      .withValues(alpha: 0.15),
-                  blurRadius: 8,
-                  spreadRadius: 1,
-                ),
-              ],
-            ),
-            child: Row(
-              children: [
-                Text(round.emoji,
-                    style: const TextStyle(fontSize: 20)),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        Localization.t('americano.round_of',
-                            args: [_game.currentRound]),
-                        style: TextStyle(
-                          color: isLast
-                              ? Colors.black87
-                              : AppTheme.textMuted,
-                          fontSize: 10,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: 0.5,
-                        ),
-                      ),
-                      Text(
-                        round.title,
-                        style: TextStyle(
-                          color: isLast
-                              ? Colors.black
-                              : AppTheme.textPrimary,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Icon(
-                  Icons.info_outline,
-                  color: isLast
-                      ? Colors.black54
-                      : AppTheme.textMuted,
-                  size: 16,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildTopBar() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: Row(
-        children: [
-          IconButton(
-            icon: const Icon(Icons.arrow_back_ios_new,
-                color: AppTheme.textPrimary, size: 20),
-            onPressed: () => Navigator.pop(context),
-          ),
-          Expanded(
-            child: Column(
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Text('🃏 ',
-                        style: TextStyle(fontSize: 16)),
-                    Text(
-                      Localization.t('americano.mode_name'),
-                      style: const TextStyle(
-                        color: AppTheme.accentGold,
-                        fontSize: 20,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: 1,
-                      ),
-                    ),
-                  ],
-                ),
-                Text(
-                  Localization.t('americano.round_of',
-                      args: [_game.currentRound]),
-                  style: const TextStyle(
-                      color: AppTheme.textMuted, fontSize: 12),
-                ),
-              ],
-            ),
-          ),
+        actions: [
           PopupMenuButton<String>(
-            icon: const Icon(Icons.more_vert, color: AppTheme.textPrimary),
-            color: AppTheme.surfaceDark,
-            shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14)),
             itemBuilder: (ctx) => [
-              _popupItem('history', Icons.history,
-                  Localization.t('game.history')),
-              _popupItem('stats', Icons.analytics_outlined,
-                  Localization.t('game.stats')),
-              _popupItem('rules', Icons.menu_book,
-                  Localization.t('americano.game_rules')),
-              _popupItem('share', Icons.share_rounded,
-                  Localization.t('common.share')),
+              _popupItem(
+                ctx,
+                'history',
+                Icons.history_rounded,
+                Localization.t('game.history'),
+              ),
+              _popupItem(
+                ctx,
+                'stats',
+                Icons.bar_chart_rounded,
+                Localization.t('game.stats'),
+              ),
+              _popupItem(
+                ctx,
+                'rules',
+                Icons.menu_book_rounded,
+                Localization.t('americano.game_rules'),
+              ),
+              _popupItem(
+                ctx,
+                'share',
+                Icons.share_rounded,
+                Localization.t('common.share'),
+              ),
               if (!_game.isFinished)
-                _popupItem('end', Icons.flag,
-                    Localization.t('game.end_game')),
+                _popupItem(
+                  ctx,
+                  'end',
+                  Icons.flag_rounded,
+                  Localization.t('game.end_game'),
+                  isDestructive: true,
+                ),
             ],
             onSelected: (value) {
               switch (value) {
@@ -576,16 +424,14 @@ class _AmericanoGameScreenState extends State<AmericanoGameScreen>
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (ctx) =>
-                          ScoreHistoryScreen(game: _game),
+                      builder: (ctx) => ScoreHistoryScreen(game: _game),
                     ),
                   );
                 case 'stats':
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (ctx) =>
-                          StatsScreen(game: _game),
+                      builder: (ctx) => StatsScreen(game: _game),
                     ),
                   );
                 case 'rules':
@@ -599,28 +445,126 @@ class _AmericanoGameScreenState extends State<AmericanoGameScreen>
           ),
         ],
       ),
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            if (round != null) _buildRoundBanner(context, round),
+            const SizedBox(height: 6),
+            if (!_game.isAmericanoSolo)
+              TeamScoreBar(team1: _game.team1, team2: _game.team2),
+            if (!_game.isAmericanoSolo) const SizedBox(height: 4),
+            TableBanterBar(
+              players: _game.allPlayers,
+              roundNumber: _game.currentRound,
+            ),
+            const SizedBox(height: 4),
+            Expanded(child: _buildGameTable(context)),
+            const AdBannerWidget(),
+          ],
+        ),
+      ),
+      bottomNavigationBar: _buildBottomAppBar(context),
+    );
+  }
+
+  Widget _buildRoundBanner(BuildContext context, AmericanoRound round) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isLast = _game.currentRound == 12;
+
+    final bgColor = isLast
+        ? colorScheme.tertiaryContainer
+        : colorScheme.surfaceContainerHigh;
+    final fgColor =
+        isLast ? colorScheme.onTertiaryContainer : colorScheme.onSurface;
+    final subColor = isLast
+        ? colorScheme.onTertiaryContainer.withValues(alpha: 0.78)
+        : colorScheme.onSurfaceVariant;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Card.filled(
+        color: bgColor,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: _showRules,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            child: Row(
+              children: [
+                Text(round.emoji, style: const TextStyle(fontSize: 20)),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        Localization.t(
+                          'americano.round_of',
+                          args: [_game.currentRound],
+                        ),
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: subColor,
+                          fontWeight: FontWeight.w600,
+                          fontFeatures: AppTheme.tabularFigures,
+                        ),
+                      ),
+                      Text(
+                        round.title,
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          color: fgColor,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(Icons.info_outline_rounded, color: subColor, size: 18),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 
   PopupMenuItem<String> _popupItem(
-      String value, IconData icon, String label) {
+    BuildContext context,
+    String value,
+    IconData icon,
+    String label, {
+    bool isDestructive = false,
+  }) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final fg = isDestructive ? colorScheme.error : colorScheme.onSurface;
     return PopupMenuItem(
       value: value,
       child: Row(
         children: [
-          Icon(icon, color: AppTheme.textSecondary, size: 20),
-          const SizedBox(width: 10),
-          Text(label,
-              style: const TextStyle(color: AppTheme.textPrimary)),
+          Icon(
+            icon,
+            color: isDestructive
+                ? colorScheme.error
+                : colorScheme.onSurfaceVariant,
+            size: 20,
+          ),
+          const SizedBox(width: 12),
+          Text(label, style: TextStyle(color: fg)),
         ],
       ),
     );
   }
 
-  Widget _buildGameTable() {
+  Widget _buildGameTable(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return LayoutBuilder(
       builder: (context, constraints) {
-        // Geniş ekranlarda aşırı büyümeyi önlemek için maksimum genişlik sınırı uygulanır.
         final effectiveWidth = constraints.maxWidth.clamp(0.0, 520.0);
         final tableSize = effectiveWidth * 0.42;
         const double gap = 12.0;
@@ -632,245 +576,168 @@ class _AmericanoGameScreenState extends State<AmericanoGameScreen>
               fit: BoxFit.contain,
               child: Padding(
                 padding: const EdgeInsets.all(12.0),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  // Üst oyuncu
-                  GestureDetector(
-                    onTap: () => _openPenaltyDialog(_game.team1.player1),
-                    onLongPress: () => _undoLastScore(_game.team1.player1),
-                    child: PlayerCard(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    PlayerCard(
                       player: _game.team1.player1,
                       team: _game.team1,
                       position: 0,
+                      isLeading: _isPlayerLeading(_game.team1.player1),
+                      hideCiftliToggle: true,
                       onTap: () => _openPenaltyDialog(_game.team1.player1),
-                      onToggleCiftli: () {},
+                      onLongPress: () => _undoLastScore(_game.team1.player1),
                     ),
-                  ),
-                  const SizedBox(height: gap),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      // Sol oyuncu
-                      GestureDetector(
-                        onTap: () =>
-                            _openPenaltyDialog(_game.team2.player2),
-                        onLongPress: () =>
-                            _undoLastScore(_game.team2.player2),
-                        child: PlayerCard(
+                    const SizedBox(height: gap),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        PlayerCard(
                           player: _game.team2.player2,
                           team: _game.team2,
                           position: 3,
-                          onTap: () =>
-                              _openPenaltyDialog(_game.team2.player2),
-                          onToggleCiftli: () {},
+                          isLeading: _isPlayerLeading(_game.team2.player2),
+                          hideCiftliToggle: true,
+                          onTap: () => _openPenaltyDialog(_game.team2.player2),
+                          onLongPress: () =>
+                              _undoLastScore(_game.team2.player2),
                         ),
-                      ),
-                      const SizedBox(width: gap),
-                      // Masa
-                      AnimatedBuilder(
-                        animation: _pulseAnimation,
-                        builder: (ctx, child) => GestureDetector(
-                          onTap: _openRoundEndDialog,
-                          child: Container(
-                            width: tableSize,
-                            height: tableSize,
-                            decoration: BoxDecoration(
-                              gradient: AppTheme.tableGradient,
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(
-                                color:
-                                    AppTheme.accentGold.withValues(alpha: 0.4),
-                                width: 2,
-                              ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: AppTheme.primaryGreen
-                                      .withValues(alpha: 0.3),
-                                  blurRadius: 24,
-                                  spreadRadius: 4,
-                                ),
-                              ],
-                            ),
-                            child: Center(
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  const Text('🃏',
-                                      style: TextStyle(fontSize: 28)),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    Localization.t('americano.round_end'),
-                                    style: const TextStyle(
-                                      color: AppTheme.accentGold,
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w700,
+                        const SizedBox(width: gap),
+
+                        // Ortadaki sade M3 masa karesi
+                        Material(
+                          color: _game.isFinished
+                              ? colorScheme.surfaceContainerHighest
+                              : colorScheme.primaryContainer,
+                          borderRadius: BorderRadius.circular(28),
+                          clipBehavior: Clip.antiAlias,
+                          child: InkWell(
+                            onTap: _openRoundEndDialog,
+                            child: SizedBox(
+                              width: tableSize,
+                              height: tableSize,
+                              child: Center(
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.scoreboard_outlined,
+                                      size: 32,
+                                      color: _game.isFinished
+                                          ? colorScheme.onSurfaceVariant
+                                          : colorScheme.onPrimaryContainer,
                                     ),
-                                    textAlign: TextAlign.center,
-                                  ),
-                                ],
+                                    const SizedBox(height: 8),
+                                    Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                      ),
+                                      child: Text(
+                                        Localization.t('americano.round_end'),
+                                        style: theme.textTheme.labelLarge
+                                            ?.copyWith(
+                                          color: _game.isFinished
+                                              ? colorScheme.onSurfaceVariant
+                                              : colorScheme.onPrimaryContainer,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                        textAlign: TextAlign.center,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: gap),
-                      // Sağ oyuncu
-                      GestureDetector(
-                        onTap: () =>
-                            _openPenaltyDialog(_game.team2.player1),
-                        onLongPress: () =>
-                            _undoLastScore(_game.team2.player1),
-                        child: PlayerCard(
+                        const SizedBox(width: gap),
+
+                        PlayerCard(
                           player: _game.team2.player1,
                           team: _game.team2,
                           position: 1,
-                          onTap: () =>
-                              _openPenaltyDialog(_game.team2.player1),
-                          onToggleCiftli: () {},
+                          isLeading: _isPlayerLeading(_game.team2.player1),
+                          hideCiftliToggle: true,
+                          onTap: () => _openPenaltyDialog(_game.team2.player1),
+                          onLongPress: () =>
+                              _undoLastScore(_game.team2.player1),
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: gap),
-                  // Alt oyuncu
-                  GestureDetector(
-                    onTap: () => _openPenaltyDialog(_game.team1.player2),
-                    onLongPress: () => _undoLastScore(_game.team1.player2),
-                    child: PlayerCard(
+                      ],
+                    ),
+                    const SizedBox(height: gap),
+                    PlayerCard(
                       player: _game.team1.player2,
                       team: _game.team1,
                       position: 2,
+                      isLeading: _isPlayerLeading(_game.team1.player2),
+                      hideCiftliToggle: true,
                       onTap: () => _openPenaltyDialog(_game.team1.player2),
-                      onToggleCiftli: () {},
+                      onLongPress: () => _undoLastScore(_game.team1.player2),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
-        ),
         );
       },
     );
   }
 
-  Widget _buildBottomBar() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        color: AppTheme.surfaceCard.withValues(alpha: 0.9),
-        border: Border(
-          top: BorderSide(
-              color: AppTheme.lightGreen.withValues(alpha: 0.1)),
-        ),
-      ),
+  Widget _buildBottomAppBar(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return BottomAppBar(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
-          _bottomButton(
-            icon: Icons.history,
-            label: Localization.t('game.history'),
-            onTap: () => Navigator.push(
+          IconButton.filledTonal(
+            tooltip: Localization.t('game.history'),
+            icon: const Icon(Icons.history_rounded),
+            onPressed: () => Navigator.push(
               context,
               MaterialPageRoute(
                 builder: (ctx) => ScoreHistoryScreen(game: _game),
               ),
             ),
           ),
-          if (!_game.isFinished) ...[
-            // El bitti — masa merkezine de dokunulabilir ama kolaylık için buton
-            _bottomButton(
-              icon: Icons.casino_rounded,
-              label: Localization.t('americano.round_end'),
-              onTap: _openRoundEndDialog,
-              isPrimary: true,
-            ),
-            _bottomButton(
-              icon: Icons.skip_next_rounded,
-              label: Localization.t('game.next_round'),
-              onTap: _nextRound,
-            ),
-            _bottomButton(
-              icon: Icons.flag_rounded,
-              label: Localization.t('game.end_game'),
-              onTap: _endGame,
-              isDanger: true,
-            ),
-          ],
-          _bottomButton(
-            icon: Icons.analytics_outlined,
-            label: Localization.t('game.stats'),
-            onTap: () => Navigator.push(
+          const SizedBox(width: 6),
+          IconButton.filledTonal(
+            tooltip: Localization.t('game.stats'),
+            icon: const Icon(Icons.bar_chart_rounded),
+            onPressed: () => Navigator.push(
               context,
               MaterialPageRoute(builder: (ctx) => StatsScreen(game: _game)),
             ),
           ),
-        ],
-      ),
-    );
-  }
-
-  Widget _bottomButton({
-    required IconData icon,
-    required String label,
-    required VoidCallback onTap,
-    bool isPrimary = false,
-    bool isDanger = false,
-  }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-        decoration: isPrimary
-            ? BoxDecoration(
-                gradient: AppTheme.goldGradient,
-                borderRadius: BorderRadius.circular(12),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppTheme.accentGold.withValues(alpha: 0.3),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-              )
-            : isDanger
-            ? BoxDecoration(
-                color: AppTheme.dangerRed.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                    color: AppTheme.dangerRed.withValues(alpha: 0.3)),
-              )
-            : null,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              icon,
-              color: isPrimary
-                  ? Colors.black
-                  : isDanger
-                  ? AppTheme.dangerRed
-                  : AppTheme.textSecondary,
-              size: 20,
+          if (!_game.isFinished) ...[
+            const SizedBox(width: 6),
+            IconButton.filledTonal(
+              tooltip: Localization.t('americano.round_end'),
+              icon: const Icon(Icons.edit_note_rounded),
+              onPressed: _openRoundEndDialog,
             ),
-            const SizedBox(height: 2),
-            Text(
-              label,
-              style: TextStyle(
-                color: isPrimary
-                    ? Colors.black
-                    : isDanger
-                    ? AppTheme.dangerRed
-                    : AppTheme.textMuted,
-                fontSize: 9,
-                fontWeight: isPrimary || isDanger
-                    ? FontWeight.w700
-                    : FontWeight.w500,
+            const SizedBox(width: 6),
+            IconButton.filledTonal(
+              tooltip: Localization.t('game.end_game'),
+              style: IconButton.styleFrom(
+                backgroundColor: colorScheme.errorContainer,
+                foregroundColor: colorScheme.onErrorContainer,
               ),
+              icon: const Icon(Icons.flag_rounded),
+              onPressed: _endGame,
             ),
           ],
-        ),
+          const Spacer(),
+          if (!_game.isFinished)
+            FloatingActionButton.extended(
+              elevation: 0,
+              highlightElevation: 0,
+              onPressed: _nextRound,
+              icon: const Icon(Icons.skip_next_rounded),
+              label: Text(Localization.t('game.next_round')),
+            ),
+        ],
       ),
     );
   }

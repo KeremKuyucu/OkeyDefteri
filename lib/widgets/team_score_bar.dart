@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../models/game_models.dart';
 import '../theme/app_theme.dart';
 
@@ -16,138 +17,181 @@ class TeamScoreBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     final team1Leading = isHigherBetter
         ? team1.totalScore > team2.totalScore
         : team1.totalScore < team2.totalScore;
     final team2Leading = isHigherBetter
         ? team2.totalScore > team1.totalScore
         : team2.totalScore < team1.totalScore;
+    final diff = (team1.totalScore - team2.totalScore).abs();
 
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppTheme.surfaceCard.withValues(alpha: 0.9),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppTheme.lightGreen.withValues(alpha: 0.15)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.2),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          // Takım 1
-          Expanded(
-            child: _buildTeamInfo(team1, team1Leading, true),
-          ),
-          // Ortadaki alan (VS ve Fark)
-          Column(
-            mainAxisSize: MainAxisSize.min,
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Card.filled(
+        color: colorScheme.surfaceContainerLow,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(22),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(10),
+          child: Row(
             children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                decoration: BoxDecoration(
-                  gradient: AppTheme.goldGradient,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: const Text(
-                  'VS',
-                  style: TextStyle(
-                    color: Colors.black,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: 1,
-                  ),
+              Expanded(
+                child: _buildTeamTile(
+                  context,
+                  team: team1,
+                  isLeading: team1Leading,
+                  isLeft: true,
                 ),
               ),
-              if ((team1.totalScore - team2.totalScore).abs() > 0) ...[
-                const SizedBox(height: 4),
-                Text(
-                  'Fark: ${(team1.totalScore - team2.totalScore).abs()}',
-                  style: const TextStyle(
-                    color: AppTheme.accentGold,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                  ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: colorScheme.surfaceContainerHighest,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Text(
+                        'VS',
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 0.8,
+                        ),
+                      ),
+                    ),
+                    if (diff > 0) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        'Δ $diff',
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: colorScheme.primary,
+                          fontWeight: FontWeight.w700,
+                          fontFeatures: AppTheme.tabularFigures,
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
-              ],
+              ),
+              Expanded(
+                child: _buildTeamTile(
+                  context,
+                  team: team2,
+                  isLeading: team2Leading,
+                  isLeft: false,
+                ),
+              ),
             ],
           ),
-          // Takım 2
-          Expanded(
-            child: _buildTeamInfo(team2, team2Leading, false),
-          ),
-        ],
+        ),
       ),
     );
   }
 
-  Widget _buildTeamInfo(Team team, bool isLeading, bool isLeft) {
-    return Column(
-      crossAxisAlignment:
-          isLeft ? CrossAxisAlignment.start : CrossAxisAlignment.end,
-      children: [
-        Row(
-          mainAxisAlignment:
-              isLeft ? MainAxisAlignment.start : MainAxisAlignment.end,
-          children: [
-            if (isLeading && isLeft)
-              const Padding(
-                padding: EdgeInsets.only(right: 4),
-                child: Icon(Icons.emoji_events,
-                    color: AppTheme.accentGold, size: 16),
-              ),
-            Flexible(
-              child: Text(
-                team.name,
-                style: TextStyle(
-                  color: isLeading
-                      ? AppTheme.accentGold
-                      : AppTheme.textSecondary,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
+  Widget _buildTeamTile(
+    BuildContext context, {
+    required Team team,
+    required bool isLeading,
+    required bool isLeft,
+  }) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final scoreColors = OkeyScoreColors.of(context);
+
+    final bgColor = isLeading
+        ? colorScheme.secondaryContainer
+        : colorScheme.surfaceContainerHigh;
+    final fgColor = isLeading
+        ? colorScheme.onSecondaryContainer
+        : colorScheme.onSurface;
+    final subColor = isLeading
+        ? colorScheme.onSecondaryContainer.withValues(alpha: 0.72)
+        : colorScheme.onSurfaceVariant;
+    final scoreColor = scoreColors.forScore(
+      team.totalScore,
+      colorScheme,
+      isHigherBetter: isHigherBetter,
+    );
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: bgColor,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment:
+            isLeft ? CrossAxisAlignment.start : CrossAxisAlignment.end,
+        children: [
+          Row(
+            mainAxisAlignment:
+                isLeft ? MainAxisAlignment.start : MainAxisAlignment.end,
+            children: [
+              if (isLeading && isLeft)
+                Padding(
+                  padding: const EdgeInsets.only(right: 4),
+                  child: Icon(
+                    Icons.emoji_events_rounded,
+                    color: colorScheme.primary,
+                    size: 15,
+                  ),
                 ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+              Flexible(
+                child: Text(
+                  team.name,
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: fgColor,
+                    fontWeight: FontWeight.w700,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
+              if (isLeading && !isLeft)
+                Padding(
+                  padding: const EdgeInsets.only(left: 4),
+                  child: Icon(
+                    Icons.emoji_events_rounded,
+                    color: colorScheme.primary,
+                    size: 15,
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 2),
+          Text(
+            '${team.totalScore}',
+            style: theme.textTheme.headlineSmall?.copyWith(
+              color: scoreColor,
+              fontWeight: FontWeight.w800,
+              fontFeatures: AppTheme.tabularFigures,
+              height: 1.15,
             ),
-            if (isLeading && !isLeft)
-              const Padding(
-                padding: EdgeInsets.only(left: 4),
-                child: Icon(Icons.emoji_events,
-                    color: AppTheme.accentGold, size: 16),
-              ),
-          ],
-        ),
-        const SizedBox(height: 2),
-        Text(
-          '${team.totalScore}',
-          style: TextStyle(
-            color: team.totalScore < 0
-                ? AppTheme.successGreen
-                : team.totalScore > 0
-                    ? AppTheme.dangerRed
-                    : AppTheme.textPrimary,
-            fontSize: 22,
-            fontWeight: FontWeight.w900,
+            textAlign: isLeft ? TextAlign.left : TextAlign.right,
           ),
-          textAlign: isLeft ? TextAlign.left : TextAlign.right,
-        ),
-        Text(
-          '${team.player1.name} + ${team.player2.name}',
-          style: const TextStyle(
-            color: AppTheme.textMuted,
-            fontSize: 10,
+          Text(
+            '${team.player1.name} + ${team.player2.name}',
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: subColor,
+              fontSize: 10,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: isLeft ? TextAlign.left : TextAlign.right,
           ),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          textAlign: isLeft ? TextAlign.left : TextAlign.right,
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

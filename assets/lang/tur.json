@@ -42,7 +42,20 @@
     "telemetry_dialog_title": "Kullanım Verilerini Kapat",
     "disable_anyway": "Kapat",
     "keep_enabled": "Vazgeç",
-    "telemetry_message": "Bu ayarı kapattığınızda, hata teşhisleri ve geliştirme istatistikleri geliştiriciye iletilmez. Yine de kapatmak istiyor musunuz?"
+    "telemetry_message": "Bu ayarı kapattığınızda, hata teşhisleri ve geliştirme istatistikleri geliştiriciye iletilmez. Yine de kapatmak istiyor musunuz?",
+    "appearance": "Görünüm",
+    "general": "Genel",
+    "theme_mode": "Tema Modu",
+    "theme_system": "Sistem",
+    "theme_light": "Açık",
+    "theme_dark": "Koyu",
+    "dynamic_color": "Sistem rengini kullan (Material You)",
+    "dynamic_color_subtitle": "Android 12+ duvar kağıdınızdan otomatik renk üretir",
+    "color_palette": "Renk Paleti",
+    "palette_felt_green": "Çuha Yeşili",
+    "palette_lavender": "Lavanta",
+    "palette_ocean_blue": "Okyanus Mavisi",
+    "palette_terracotta": "Terracotta"
   },
   "cloud": {
     "title": "Bulut Yedekleme",

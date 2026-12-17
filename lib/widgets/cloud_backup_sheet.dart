@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../services/auth_service.dart';
 import '../services/localization_service.dart';
 import '../theme/app_theme.dart';
@@ -24,12 +25,11 @@ class CloudBackupSheet extends StatelessWidget {
     required VoidCallback onSignOut,
     required VoidCallback onSignInWithGoogle,
   }) {
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
-      backgroundColor: AppTheme.surfaceDark,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
+      showDragHandle: true,
+      isScrollControlled: true,
+      useSafeArea: true,
       builder: (ctx) => CloudBackupSheet(
         onRestore: onRestore,
         onSyncAll: onSyncAll,
@@ -41,6 +41,9 @@ class CloudBackupSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final scoreColors = OkeyScoreColors.of(context);
     final isSignedIn = AuthService.isSignedIn;
     final name = AuthService.displayName;
     final avatarUrl = AuthService.avatarUrl;
@@ -49,36 +52,26 @@ class CloudBackupSheet extends StatelessWidget {
       padding: EdgeInsets.only(
         left: 24,
         right: 24,
-        top: 20,
-        bottom: MediaQuery.of(context).padding.bottom + 24,
+        top: 4,
+        bottom: MediaQuery.paddingOf(context).bottom + 24,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            width: 40,
-            height: 4,
-            decoration: BoxDecoration(
-              color: AppTheme.textMuted,
-              borderRadius: BorderRadius.circular(2),
-            ),
-          ),
-          const SizedBox(height: 20),
           if (isSignedIn) ...[
-            // Profil bilgisi
             Row(
               children: [
                 CircleAvatar(
                   radius: 26,
-                  backgroundColor: AppTheme.accentGold.withValues(alpha: 0.2),
+                  backgroundColor: colorScheme.primaryContainer,
+                  foregroundColor: colorScheme.onPrimaryContainer,
                   backgroundImage:
                       avatarUrl != null ? NetworkImage(avatarUrl) : null,
                   child: avatarUrl == null
                       ? Text(
                           name.isNotEmpty ? name[0].toUpperCase() : 'U',
-                          style: const TextStyle(
-                            color: AppTheme.accentGold,
-                            fontSize: 20,
+                          style: theme.textTheme.titleLarge?.copyWith(
+                            color: colorScheme.onPrimaryContainer,
                             fontWeight: FontWeight.w700,
                           ),
                         )
@@ -91,17 +84,17 @@ class CloudBackupSheet extends StatelessWidget {
                     children: [
                       Text(
                         name,
-                        style: const TextStyle(
-                          color: AppTheme.textPrimary,
-                          fontSize: 16,
+                        style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w700,
+                          color: colorScheme.onSurface,
                         ),
                       ),
+                      const SizedBox(height: 2),
                       Text(
                         Localization.t('cloud.active'),
-                        style: const TextStyle(
-                          color: AppTheme.lightGreen,
-                          fontSize: 12,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: scoreColors.good,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ],
@@ -109,117 +102,101 @@ class CloudBackupSheet extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 20),
-            const Divider(color: AppTheme.surfaceCardLight),
-            const SizedBox(height: 12),
-            // Geri yukle
-            ListTile(
-              leading: const Icon(
-                Icons.cloud_download_rounded,
-                color: AppTheme.lightGreen,
-              ),
-              title: Text(
-                Localization.t('cloud.restore'),
-                style: const TextStyle(color: AppTheme.textPrimary),
-              ),
-              subtitle: Text(
-                Localization.t('cloud.restore_subtitle'),
-                style: const TextStyle(color: AppTheme.textMuted, fontSize: 11),
-              ),
-              onTap: () {
-                Navigator.pop(context);
-                onRestore();
-              },
-            ),
-            ListTile(
-              leading: const Icon(
-                Icons.cloud_upload_rounded,
-                color: AppTheme.accentAmber,
-              ),
-              title: Text(
-                Localization.t('cloud.push_all'),
-                style: const TextStyle(color: AppTheme.textPrimary),
-              ),
-              subtitle: Text(
-                Localization.t('cloud.push_all_subtitle'),
-                style: const TextStyle(color: AppTheme.textMuted, fontSize: 11),
-              ),
-              onTap: () {
-                Navigator.pop(context);
-                onSyncAll();
-              },
-            ),
+            const SizedBox(height: 16),
+            const Divider(),
             const SizedBox(height: 8),
-            // Cikis
+            Card.filled(
+              color: colorScheme.surfaceContainerHigh,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: Column(
+                children: [
+                  ListTile(
+                    leading: Icon(
+                      Icons.cloud_download_rounded,
+                      color: colorScheme.primary,
+                    ),
+                    title: Text(Localization.t('cloud.restore')),
+                    subtitle: Text(Localization.t('cloud.restore_subtitle')),
+                    onTap: () {
+                      Navigator.pop(context);
+                      onRestore();
+                    },
+                  ),
+                  const Divider(height: 1, indent: 16, endIndent: 16),
+                  ListTile(
+                    leading: Icon(
+                      Icons.cloud_upload_rounded,
+                      color: colorScheme.tertiary,
+                    ),
+                    title: Text(Localization.t('cloud.push_all')),
+                    subtitle: Text(Localization.t('cloud.push_all_subtitle')),
+                    onTap: () {
+                      Navigator.pop(context);
+                      onSyncAll();
+                    },
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
             SizedBox(
               width: double.infinity,
-              child: OutlinedButton.icon(
+              child: FilledButton.tonalIcon(
                 onPressed: () {
                   Navigator.pop(context);
                   onSignOut();
                 },
-                icon: const Icon(Icons.logout,
-                    color: AppTheme.dangerRed, size: 18),
-                label: Text(
-                  Localization.t('cloud.sign_out'),
-                  style: const TextStyle(color: AppTheme.dangerRed),
+                style: FilledButton.styleFrom(
+                  backgroundColor: colorScheme.errorContainer,
+                  foregroundColor: colorScheme.onErrorContainer,
                 ),
-                style: OutlinedButton.styleFrom(
-                  side: BorderSide(
-                    color: AppTheme.dangerRed.withValues(alpha: 0.4),
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
+                icon: const Icon(Icons.logout_rounded, size: 20),
+                label: Text(Localization.t('cloud.sign_out')),
               ),
             ),
           ] else ...[
-            // Giris ekrani
-            const Icon(
-              Icons.cloud_off_rounded,
-              color: AppTheme.textMuted,
-              size: 48,
+            Container(
+              width: 64,
+              height: 64,
+              decoration: BoxDecoration(
+                color: colorScheme.secondaryContainer,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.cloud_outlined,
+                color: colorScheme.onSecondaryContainer,
+                size: 32,
+              ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 16),
             Text(
               Localization.t('cloud.title'),
-              style: const TextStyle(
-                color: AppTheme.textPrimary,
-                fontSize: 20,
-                fontWeight: FontWeight.w800,
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.w700,
+                color: colorScheme.onSurface,
               ),
             ),
             const SizedBox(height: 6),
             Text(
               Localization.t('cloud.desc'),
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppTheme.textMuted, fontSize: 13),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: colorScheme.onSurfaceVariant,
+              ),
             ),
             const SizedBox(height: 24),
-            // Google ile giris
             SizedBox(
               width: double.infinity,
-              child: ElevatedButton.icon(
+              child: FilledButton.icon(
                 onPressed: () {
                   Navigator.pop(context);
                   onSignInWithGoogle();
                 },
-                icon: const Text('👀', style: TextStyle(fontSize: 18)),
-                label: Text(
-                  Localization.t('cloud.sign_in_google'),
-                  style: const TextStyle(
-                    color: Colors.black87,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                ),
+                icon: const Icon(Icons.login_rounded),
+                label: Text(Localization.t('cloud.sign_in_google')),
               ),
             ),
           ],

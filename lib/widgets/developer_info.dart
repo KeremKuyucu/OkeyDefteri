@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
-import '../theme/app_theme.dart';
+
 import '../services/localization_service.dart';
 
 class DeveloperInfo {
   static Future<void> show(BuildContext context) async {
-    // Platform desteklemeyen durumlarda (test vb.) varsayılan değer
     String localVersion = '1.0.0';
     try {
       final PackageInfo packageInfo = await PackageInfo.fromPlatform();
@@ -17,112 +16,90 @@ class DeveloperInfo {
 
     if (!context.mounted) return;
 
-    showDialog(
+    showDialog<void>(
       context: context,
-      builder: (BuildContext context) {
+      builder: (BuildContext dialogContext) {
+        final theme = Theme.of(dialogContext);
+        final colorScheme = theme.colorScheme;
+
         return AlertDialog(
-          backgroundColor: AppTheme.surfaceDark,
-          title: Row(
-            children: [
-              Icon(Icons.info_outline, color: AppTheme.accentGold),
-              SizedBox(width: 10),
-              Text(
-                Localization.t('about.title'),
-                style: TextStyle(
-                  color: AppTheme.textPrimary,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ],
-          ),
+          icon: Icon(Icons.info_outline_rounded, color: colorScheme.primary),
+          title: Text(Localization.t('about.title')),
           content: SingleChildScrollView(
-            child: ListBody(
-              children: <Widget>[
-                // Uygulama Adı
-                Center(
-                  child: Text(
-                    Localization.t('about.app_name'),
-                    style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                      color: AppTheme.accentGold,
-                    ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  Localization.t('about.app_name'),
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: colorScheme.primary,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  Localization.t('about.app_version', args: [localVersion]),
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
                   ),
                 ),
-                const SizedBox(height: 8),
-                Center(
-                  child: Text(
-                    Localization.t('about.app_version', args: [localVersion]),
-                    style: const TextStyle(color: AppTheme.textSecondary),
-                  ),
-                ),
-                const Divider(height: 24, color: AppTheme.textMuted),
-                // Bilgi Satırları
+                const Divider(height: 24),
                 _buildInfoTile(
-                  icon: Icons.person_outline,
+                  context: dialogContext,
+                  icon: Icons.person_outline_rounded,
                   title: Localization.t('about.developer'),
                   subtitle: 'Kerem Kuyucu',
                   url: 'https://github.com/keremkuyucu',
                 ),
                 _buildInfoTile(
-                  icon: Icons.code,
+                  context: dialogContext,
+                  icon: Icons.code_rounded,
                   title: Localization.t('about.source_code'),
                   subtitle: 'github.com/keremkuyucu/okeydefteri',
                   url: 'https://github.com/KeremKuyucu/OkeyDefteri',
                 ),
                 _buildInfoTile(
+                  context: dialogContext,
                   icon: Icons.email_outlined,
                   title: Localization.t('about.contact'),
                   subtitle: 'contact@keremkuyucu.com.tr',
                   url: 'mailto:contact@keremkuyucu.com.tr',
                 ),
-                const Divider(height: 24, color: AppTheme.textMuted),
-                // Uygulama Açıklaması
+                const Divider(height: 24),
                 Text(
                   Localization.t('about.description'),
-                  style: const TextStyle(
-                    fontSize: 13,
+                  style: theme.textTheme.bodySmall?.copyWith(
                     height: 1.5,
-                    color: AppTheme.textPrimary,
+                    color: colorScheme.onSurfaceVariant,
                   ),
                   textAlign: TextAlign.center,
                 ),
-                const SizedBox(height: 20),
-                // "Made with" kısmı
-                const Center(
-                  child: Text(
-                    'Made with ❤️ in Türkiye',
-                    style: TextStyle(fontSize: 12, color: AppTheme.textMuted),
+                const SizedBox(height: 16),
+                Text(
+                  'Made with ❤️ in Türkiye',
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
                   ),
                 ),
               ],
             ),
           ),
-          actions: <Widget>[
-            // Lisansları Görüntüle Butonu
+          actions: [
             TextButton(
-              child: Text(
-                Localization.t('about.licenses'),
-                style: TextStyle(color: AppTheme.accentGold),
-              ),
               onPressed: () {
                 showLicensePage(
-                  context: context,
+                  context: dialogContext,
                   applicationName: Localization.t('about.app_name'),
                   applicationVersion: localVersion,
                   applicationLegalese: '© 2026 Kerem Kuyucu',
                 );
               },
+              child: Text(Localization.t('about.licenses')),
             ),
-            // Kapat Butonu
-            TextButton(
-              child: Text(
-                Localization.t('common.close'),
-                style: const TextStyle(color: AppTheme.textSecondary),
-              ),
-              onPressed: () {
-                Navigator.of(context).pop();
-              },
+            FilledButton.tonal(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: Text(Localization.t('common.close')),
             ),
           ],
         );
@@ -130,39 +107,33 @@ class DeveloperInfo {
     );
   }
 
-  /// Dialog içindeki tıklanabilir bilgi satırlarını oluşturan yardımcı (private) metot.
   static Widget _buildInfoTile({
+    required BuildContext context,
     required IconData icon,
     required String title,
     required String subtitle,
     String? url,
   }) {
+    final colorScheme = Theme.of(context).colorScheme;
     return ListTile(
-      leading: Icon(icon, color: AppTheme.accentGold.withValues(alpha: 0.8)),
+      leading: Icon(icon, color: colorScheme.primary),
       title: Text(
         title,
-        style: const TextStyle(
-          fontWeight: FontWeight.bold,
-          color: AppTheme.textPrimary,
-        ),
+        style: const TextStyle(fontWeight: FontWeight.w600),
       ),
-      subtitle: Text(
-        subtitle,
-        style: const TextStyle(color: AppTheme.textSecondary),
-      ),
+      subtitle: Text(subtitle),
       onTap: url != null ? () => _launchURL(url) : null,
       trailing: url != null
-          ? const Icon(
-              Icons.open_in_new,
+          ? Icon(
+              Icons.open_in_new_rounded,
               size: 18,
-              color: AppTheme.textSecondary,
+              color: colorScheme.onSurfaceVariant,
             )
           : null,
-      contentPadding: EdgeInsets.zero, // Daha kompakt bir görünüm için
+      contentPadding: EdgeInsets.zero,
     );
   }
 
-  /// Verilen URL'i cihazın varsayılan uygulamasında açan yardımcı (private) metot.
   static Future<void> _launchURL(String urlString) async {
     final Uri url = Uri.parse(urlString);
     if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {
