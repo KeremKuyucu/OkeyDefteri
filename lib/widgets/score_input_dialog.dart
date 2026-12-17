@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../models/game_models.dart';
 import '../services/localization_service.dart';
+import '../services/settings_service.dart';
 import '../theme/app_theme.dart';
 
 class CalculatorDialog extends StatefulWidget {
@@ -45,7 +46,14 @@ class _CalculatorDialogState extends State<CalculatorDialog> {
 
   int get _total => _numbers.fold(0, (sum, n) => sum + n);
 
+  void _triggerSelectionHaptic() {
+    if (SettingsService.getVibrationEnabled()) {
+      HapticFeedback.selectionClick();
+    }
+  }
+
   void _addTile(int value) {
+    _triggerSelectionHaptic();
     setState(() {
       _numbers.add(value);
     });
@@ -53,6 +61,7 @@ class _CalculatorDialogState extends State<CalculatorDialog> {
 
   void _removeLastNumber() {
     if (_numbers.isNotEmpty) {
+      _triggerSelectionHaptic();
       setState(() {
         _numbers.removeLast();
       });
@@ -60,6 +69,9 @@ class _CalculatorDialogState extends State<CalculatorDialog> {
   }
 
   void _onClear() {
+    if (_numbers.isNotEmpty) {
+      _triggerSelectionHaptic();
+    }
     setState(() {
       _numbers.clear();
     });
@@ -159,6 +171,7 @@ class _CalculatorDialogState extends State<CalculatorDialog> {
                                         ),
                                         visualDensity: VisualDensity.compact,
                                         onDeleted: () {
+                                          _triggerSelectionHaptic();
                                           setState(
                                               () => _numbers.removeAt(i));
                                         },
