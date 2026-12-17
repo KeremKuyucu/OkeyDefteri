@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Google Play Console AAB Yükleme Scripti (Android Publisher API v3) - Okey Defteri
+Google Play Console AAB Yükleme Scripti (Android Publisher API v3)
 
 Bu script, derlenen Android App Bundle (.aab) dosyasını Google Play Console'a
 Service Account kimlik doğrulaması ile otomatik olarak yükler, RELEASE_PLAY_STORE_*.md
@@ -9,12 +9,14 @@ belirlenen kanala (internal, alpha, beta, production) dağıtır.
 """
 
 import argparse
+import base64
+import json
 import os
 import re
 import socket
 import sys
 import time
-from typing import List, Dict, Optional
+from typing import Dict, List, Optional
 
 try:
     from google.oauth2 import service_account
@@ -42,14 +44,14 @@ def parse_release_notes(notes_file: str) -> List[Dict[str, str]]:
         return []
 
     try:
-        with open(notes_file, "r", encoding="utf-8") as f:
+        with open(notes_file, "r", encoding="utf-8-sig") as f:
             content = f.read()
     except Exception as e:
         print(f"   [!] UYARI: Sürüm notu dosyası okunamadı: {e}")
         return []
 
-    # <en-US>...</en-US> etiketlerini eşleştir
-    pattern = r"<([a-zA-Z]{2}-[a-zA-Z]{2})>\s*(.*?)\s*</\1>"
+    # <en-US>, <tr-TR>, <es-419>, <zh-Hans-CN> gibi BCP-47 etiketlerini eşleştir
+    pattern = r"<([a-zA-Z]{2,3}-(?:[a-zA-Z]{2,4}|[0-9]{3})(?:-[a-zA-Z0-9]{2,4})?)>\s*(.*?)\s*</\1>"
     matches = re.findall(pattern, content, re.DOTALL)
 
     release_notes = []
@@ -80,19 +82,16 @@ def load_service_account_info(service_account_path: str) -> Dict:
     with open(service_account_path, "rb") as f:
         raw_bytes = f.read()
 
-    # Olası UTF-8 veya UTF-16 BOM baytlarını temizle
     if raw_bytes.startswith(b"\xef\xbb\xbf"):
         raw_bytes = raw_bytes[3:]
     elif raw_bytes.startswith(b"\xff\xfe"):
-        raw_bytes = raw_bytes[2:].decode("utf-16", errors="replace").encode("utf-8")
+        raw_bytes = raw_bytes[2:].decode("utf-16-le", errors="replace").encode("utf-8")
     elif raw_bytes.startswith(b"\xfe\xff"):
         raw_bytes = raw_bytes[2:].decode("utf-16-be", errors="replace").encode("utf-8")
 
     text = raw_bytes.decode("utf-8-sig", errors="replace").strip().lstrip("\ufeff")
 
-    # Base64 ile encode edilmişse decode et
     if not text.startswith("{"):
-        import base64
         try:
             decoded = base64.b64decode(text).decode("utf-8-sig", errors="replace").strip().lstrip("\ufeff")
             if decoded.startswith("{"):
@@ -100,7 +99,6 @@ def load_service_account_info(service_account_path: str) -> Dict:
         except Exception:
             pass
 
-    import json
     return json.loads(text)
 
 
@@ -111,7 +109,6 @@ def upload_aab(
     track: str = "production",
     status: str = "completed",
     release_notes_path: Optional[str] = None,
-    version_code: Optional[int] = None,
     user_fraction: Optional[float] = None,
     chunk_size_mb: int = DEFAULT_CHUNK_SIZE_MB,
     timeout: int = DEFAULT_TIMEOUT_SECONDS,
@@ -129,6 +126,11 @@ def upload_aab(
     if not os.path.isfile(aab_path):
         print(f"[X] HATA: AAB dosyası bulunamadı: {aab_path}", file=sys.stderr)
         return 1
+
+    if status == "inProgress":
+        if user_fraction is None or not (0.0 < user_fraction < 1.0):
+            print("[X] HATA: --status inProgress için --user-fraction değeri 0.0 ile 1.0 arasında olmalıdır.", file=sys.stderr)
+            return 1
 
     # Soket zaman aşımını genişlet (60s yerine 300s)
     socket.setdefaulttimeout(timeout)
@@ -177,7 +179,6 @@ def upload_aab(
         last_pct = -1
         retry_count = 0
         base_delay = 5  # saniye
-        bundle_already_exists = False
 
         while response is None:
             try:
@@ -185,7 +186,7 @@ def upload_aab(
                 if upload_status:
                     pct = int(upload_status.progress() * 100)
                     if pct != last_pct:
-                        uploaded_mb = getattr(upload_status, 'resumable_progress', 0) / (1024 * 1024)
+                        uploaded_mb = getattr(upload_status, "resumable_progress", 0) / (1024 * 1024)
                         if uploaded_mb > 0:
                             print(f"   ... Yükleme: %{pct} ({uploaded_mb:.1f} / {file_size_mb:.1f} MB)", flush=True)
                         else:
@@ -194,19 +195,6 @@ def upload_aab(
                 # Başarılı chunk sonrasında retry sayacını sıfırla
                 retry_count = 0
             except HttpError as e:
-                # Sürüm kodu zaten Google Play'de mevcutsa (HTTP 400 - "already been used" / versionCodeAlreadyUsed)
-                err_content = ""
-                try:
-                    err_content = e.content.decode("utf-8")
-                except Exception:
-                    err_content = str(e)
-
-                if e.resp.status == 400 and ("already been used" in err_content.lower() or "versioncodealreadyused" in err_content.lower()):
-                    print(f"\n   [!] BİLGİ: Bu paket sürümü zaten Google Play Console'a yüklenmiş.")
-                    print(f"   [i] Mevcut paket kullanılarak '{track}' kanalına dağıtım işlemine devam ediliyor...")
-                    bundle_already_exists = True
-                    break
-
                 # Kalıcı HTTP istemci hatalarında doğrudan sonlandır
                 if e.resp.status in [400, 401, 403, 404]:
                     raise
@@ -227,26 +215,15 @@ def upload_aab(
                 print(f"\n   [!] Ağ / Zaman aşımı hatası: {e}. {sleep_sec}s sonra kaldığı yerden tekrar deneniyor... ({retry_count}/{max_retries})", flush=True)
                 time.sleep(sleep_sec)
 
-        if not bundle_already_exists:
-            if last_pct < 100:
-                print(f"   ... Yükleme: %100 ({file_size_mb:.1f} / {file_size_mb:.1f} MB)", flush=True)
-            if isinstance(response, dict) and response.get("versionCode"):
-                version_code = response.get("versionCode")
-            print(f"   [OK] AAB başarıyla yüklendi! Sürüm Kodu (VersionCode): {version_code}")
-        else:
-            if not version_code:
-                try:
-                    bundles_res = service.edits().bundles().list(packageName=package_name, editId=edit_id).execute()
-                    bundles_list = bundles_res.get("bundles", [])
-                    if bundles_list:
-                        version_code = max(b["versionCode"] for b in bundles_list)
-                        print(f"   [i] Google Play'deki mevcut en güncel sürüm kodu tespit edildi: {version_code}")
-                except Exception as list_err:
-                    print(f"   [!] Mevcut bundle listesi alınamadı: {list_err}")
+        if last_pct < 100:
+            print(f"   ... Yükleme: %100 ({file_size_mb:.1f} / {file_size_mb:.1f} MB)", flush=True)
 
-        if not version_code:
-            print("[X] HATA: Hedef sürüm kodu (versionCode) belirlenemedi!", file=sys.stderr)
+        version_code = response.get("versionCode") if isinstance(response, dict) else None
+        if version_code is None:
+            print(f"[X] HATA: Google Play API yanıtından versionCode alınamadı: {response}", file=sys.stderr)
             return 1
+
+        print(f"   [OK] AAB başarıyla yüklendi! Sürüm Kodu (VersionCode): {version_code}")
 
         # 3. Sürüm notlarını hazırla
         release_notes = []
@@ -272,64 +249,13 @@ def upload_aab(
             "releases": [release_data]
         }
 
-        committed_track = track
-        committed_status = status
-
-        try:
-            service.edits().tracks().update(
-                packageName=package_name,
-                editId=edit_id,
-                track=track,
-                body=track_body
-            ).execute(num_retries=3)
-            print(f"   [OK] '{track}' kanalı güncellendi (Durum: {status}).")
-        except HttpError as track_err:
-            success = False
-            # Senaryo 1: production veya alpha + completed reddedildiyse -> aynı kanal + draft dene
-            if track in ["production", "alpha"] and status == "completed" and track_err.resp.status == 400:
-                print(f"   [!] UYARI: '{track}' kanalına 'completed' durumu ile dağıtım kabul edilmedi (HTTP 400).")
-                print(f"   [i] '{track}' için 'draft' (taslak) durumu deneniyor...")
-                release_data["status"] = "draft"
-                track_body["releases"] = [release_data]
-                try:
-                    service.edits().tracks().update(
-                        packageName=package_name,
-                        editId=edit_id,
-                        track=track,
-                        body=track_body
-                    ).execute(num_retries=3)
-                    print(f"   [OK] '{track}' kanalına 'draft' (taslak) olarak başarıyla kaydedildi!")
-                    print("   [i] Lütfen Google Play Console web panelinden sürümü kontrol edip incelemeye gönderin.")
-                    committed_track = track
-                    committed_status = "draft"
-                    success = True
-                except Exception as draft_err:
-                    print(f"   [!] '{track}' taslak denemesi de kabul edilmedi: {draft_err}")
-
-            # Senaryo 2: İlgili kanal kilitliyse -> internal (Dahili Test) kanalına yükle
-            if not success and track in ["production", "alpha"] and track_err.resp.status == 400:
-                print("   [i] 'internal' (Dahili Test) kanalına yönlendiriliyor...")
-                release_data["status"] = "completed"
-                track_body = {
-                    "track": "internal",
-                    "releases": [release_data]
-                }
-                try:
-                    service.edits().tracks().update(
-                        packageName=package_name,
-                        editId=edit_id,
-                        track="internal",
-                        body=track_body
-                    ).execute(num_retries=3)
-                    print("   [OK] 'internal' (Dahili Test) kanalı başarıyla güncellendi!")
-                    committed_track = "internal"
-                    committed_status = "completed"
-                    success = True
-                except Exception as internal_err:
-                    print(f"   [!] 'internal' kanalı güncellemesi de başarısız oldu: {internal_err}")
-
-            if not success:
-                raise track_err
+        service.edits().tracks().update(
+            packageName=package_name,
+            editId=edit_id,
+            track=track,
+            body=track_body
+        ).execute(num_retries=3)
+        print(f"   [OK] '{track}' kanalı güncellendi.")
 
         # 5. Değişiklikleri onayla (Commit)
         print(">> Değişiklikler Google Play'e Onaylanıyor (Commit)...")
@@ -340,34 +266,18 @@ def upload_aab(
         commit_request.execute(num_retries=3)
         edit_id = None  # Başarıyla commit edildi, delete çağrısına gerek yok
 
-        print(f"\n[OK] TEBRİKLER! v{version_code} başarıyla Google Play Console '{committed_track}' kanalına ({committed_status}) yüklendi!")
+        print(f"\n[OK] TEBRİKLER! v{version_code} başarıyla Google Play Console '{track}' kanalına yüklendi!")
         return 0
 
     except HttpError as e:
         print(f"\n[X] Google Play API Hatası (HTTP {e.resp.status})", flush=True)
         try:
-            import json
             err_data = json.loads(e.content.decode("utf-8"))
             err_obj = err_data.get("error", {})
             err_msg = err_obj.get("message", str(e))
             print(f"   Hata Mesajı: {err_msg}")
-            errors = err_obj.get("errors")
-            if errors:
-                print(f"   Hata Detayları: {json.dumps(errors, indent=4, ensure_ascii=False)}")
-            details = err_obj.get("details")
-            if details:
-                print(f"   Ek Detaylar: {json.dumps(details, indent=4, ensure_ascii=False)}")
         except Exception:
             print(f"   Detay: {e}")
-
-        # Bilgilendirme: Mevcut kanalları listele
-        if edit_id:
-            try:
-                tracks_resp = service.edits().tracks().list(packageName=package_name, editId=edit_id).execute()
-                available_tracks = [t.get("track") for t in tracks_resp.get("tracks", [])]
-                print(f"\n   [Bilgi] Play Console'da Aktif Olan Kanallar: {available_tracks}")
-            except Exception:
-                pass
         return 1
     except Exception as e:
         print(f"\n[X] Beklenmeyen Hata: {e}", flush=True)
@@ -389,7 +299,7 @@ def main():
         sys.stderr.reconfigure(encoding="utf-8")
 
     parser = argparse.ArgumentParser(
-        description="Google Play Console AAB Yükleme ve Dağıtım Aracı - Okey Defteri"
+        description="Google Play Console AAB Yükleme ve Dağıtım Aracı"
     )
     parser.add_argument(
         "--aab",
@@ -403,14 +313,14 @@ def main():
     )
     parser.add_argument(
         "--package-name",
-        default="com.keremkuyucu.okey_defteri",
-        help="Uygulama paket adı (Varsayılan: com.keremkuyucu.okey_defteri)"
+        required=True,
+        help="Uygulama paket adı (ör: com.keremkuyucu.okey_defteri)"
     )
     parser.add_argument(
         "--track",
-        default="alpha",
+        default="production",
         choices=["internal", "alpha", "beta", "production"],
-        help="Yayın kanalı: internal, alpha, beta, production (Varsayılan: alpha - Kapalı Test)"
+        help="Yayın kanalı: internal, alpha, beta, production (Varsayılan: production)"
     )
     parser.add_argument(
         "--status",
@@ -440,11 +350,6 @@ def main():
         help=f"Ağ zaman aşımı süresi saniye cinsinden (Varsayılan: {DEFAULT_TIMEOUT_SECONDS} sn)"
     )
     parser.add_argument(
-        "--version-code",
-        type=int,
-        help="Hedef sürüm kodu (VersionCode). Belirtilirse ve bundle zaten yüklenmişse doğrudan bu sürüm kodu kullanılır."
-    )
-    parser.add_argument(
         "--max-retries",
         type=int,
         default=5,
@@ -460,7 +365,6 @@ def main():
         track=args.track,
         status=args.status,
         release_notes_path=args.release_notes,
-        version_code=args.version_code,
         user_fraction=args.user_fraction,
         chunk_size_mb=args.chunk_size_mb,
         timeout=args.timeout,

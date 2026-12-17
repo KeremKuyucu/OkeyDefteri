@@ -1,20 +1,17 @@
-**# 📱 Play Store Release Notes Template (Okey Defteri)**
+# 📱 Play Store Release Notes Template
 
 Bu dosya, Google Play Console'a girilecek **What's new / Sürüm notları** metnini hazırlamak için kullanılır.
 
-Dosya adı:
-
-`RELEASE_PLAY_STORE_X.X.X.md`
+Dosya adı: `RELEASE_PLAY_STORE_X.X.X.md`
 
 Her dil, Google Play'in locale etiketiyle `<locale>` ve `</locale>` etiketleri arasında yazılmalıdır.
 
 **Her dil için maksimum 500 Unicode karakter kullanılmalıdır.**
 Bu sınır yalnızca `<locale>` etiketleri arasındaki sürüm notu metni için geçerlidir.
 
-Desteklenen diller:
-
-- `en-US` — English
-- `tr-TR` — Türkçe
+Desteklenen diller (Uygulamanın desteklediği 7 dil):
+- `en-US` — English (`eng`)
+- `tr-TR` — Türkçe (`tur`)
 
 ---
 

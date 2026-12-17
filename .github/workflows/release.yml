@@ -7,9 +7,9 @@
 #
 # Jobs:
 #   android  – APK (split-per-abi) + AAB build & sign (ubuntu-latest)
-#   web      – Flutter web build + Vercel deploy (ubuntu-latest)
+#   web      – Flutter web build + Vercel deploy (ubuntu-latest, requires android)
 #   release  – GitHub Release + Play Store upload (ubuntu-latest)
-#              runs after android and web jobs succeed
+#              runs after android succeeds and web succeeds or is intentionally skipped
 # ============================================================
 
 name: Okey Defteri Release
@@ -47,12 +47,15 @@ on:
         default: 'true'
         type: boolean
 
+# ── Concurrency: cancel in-progress runs for the same ref ───────────────────
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+# ── Environment variables shared across all jobs ─────────────────────────────
 env:
   FLUTTER_CHANNEL: stable
+  FLUTTER_VERSION: '3.50.3'
   PACKAGE_NAME: com.keremkuyucu.okey_defteri
 
 jobs:
@@ -68,33 +71,110 @@ jobs:
       version_code: ${{ steps.version.outputs.version_code }}
 
     steps:
+      # ── Checkout ──────────────────────────────────────────
       - name: Checkout repository
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
+      # ── Extract version from pubspec.yaml & Validate Tag ──
       - name: Extract version
         id: version
         run: |
-          VERSION=$(grep '^version:' pubspec.yaml | sed 's/version: //' | sed 's/+.*//' | tr -d '[:space:]')
-          VERSION_CODE=$(grep '^version:' pubspec.yaml | sed 's/.*+//' | tr -d '[:space:]')
+          VERSION_LINE=$(grep -m1 '^version:' pubspec.yaml | sed 's/#.*//' | sed 's/^version://' | tr -d '[:space:]')
+          VERSION="${VERSION_LINE%%+*}"
+          VERSION_CODE="${VERSION_LINE#*+}"
+
+          if [ -z "$VERSION" ] || [ -z "$VERSION_CODE" ] || [ "$VERSION" = "$VERSION_LINE" ]; then
+            echo "::error::Could not parse version+build from pubspec.yaml (found: '$VERSION_LINE')"
+            exit 1
+          fi
+
+          if [ "${{ github.ref_type }}" = "tag" ]; then
+            TAG_VERSION="${GITHUB_REF_NAME#v}"
+            if [ "$TAG_VERSION" != "$VERSION" ]; then
+              echo "::error::Tag version ($TAG_VERSION) does not match pubspec.yaml version ($VERSION)!"
+              exit 1
+            fi
+            echo "Tag version ($TAG_VERSION) matches pubspec.yaml version ($VERSION)."
+          fi
+
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
           echo "version_code=${VERSION_CODE}" >> "$GITHUB_OUTPUT"
           echo "Okey Defteri version: ${VERSION}+${VERSION_CODE}"
 
+      # ── Flutter SDK ───────────────────────────────────────
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: ${{ env.FLUTTER_CHANNEL }}
           cache: true
-          cache-key: flutter-${{ env.FLUTTER_CHANNEL }}-${{ hashFiles('pubspec.lock') }}
-
+          
+      # ── Java 17 (required for Android build) ──────────────
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
+      # ── Set up Gradle cache ───────────────────────────────
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      # ── Gradle Maven Central mirror (avoids HTTP 429 on shared CI runners) ─
+      - name: Configure Gradle Maven Central mirror
+        run: |
+          GRADLE_HOME_DIR="${GRADLE_USER_HOME:-$HOME/.gradle}"
+          mkdir -p "$GRADLE_HOME_DIR/init.d"
+          cat <<'EOF' > "$GRADLE_HOME_DIR/init.d/maven-mirror.gradle"
+          import org.gradle.api.initialization.resolve.RepositoriesMode
+
+          def googleMirrorUrl = URI.create("https://maven-central.storage-download.googleapis.com/maven2/")
+          def allowProjectRepos = true
+
+          def prependGoogleMirror = { repos ->
+              if (repos.findByName("GoogleMavenCentralMirror") == null) {
+                  def mirror = repos.maven {
+                      name = "GoogleMavenCentralMirror"
+                      url = googleMirrorUrl
+                  }
+                  repos.remove(mirror)
+                  repos.addFirst(mirror)
+              }
+          }
+
+          gradle.beforeSettings { settings ->
+              settings.pluginManagement.repositories {
+                  maven {
+                      name = "GoogleMavenCentralMirror"
+                      url = googleMirrorUrl
+                  }
+                  google()
+                  gradlePluginPortal()
+              }
+          }
+
+          gradle.settingsEvaluated { settings ->
+              def drm = settings.dependencyResolutionManagement
+              def mode = drm.repositoriesMode.get()
+              allowProjectRepos = (mode == RepositoriesMode.PREFER_PROJECT)
+              if (!allowProjectRepos || !drm.repositories.isEmpty()) {
+                  prependGoogleMirror(drm.repositories)
+              }
+          }
+
+          gradle.beforeProject { project ->
+              prependGoogleMirror(project.buildscript.repositories)
+          }
+
+          gradle.afterProject { project ->
+              if (allowProjectRepos) {
+                  prependGoogleMirror(project.repositories)
+              }
+          }
+          EOF
+          echo "Configured Gradle Maven Central mirror at $GRADLE_HOME_DIR/init.d/maven-mirror.gradle"
+
+      # ── Android Signing – Keystore ─────────────────────────
       - name: Set up Android signing
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -102,28 +182,45 @@ jobs:
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
+          for var in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [ -z "${!var}" ]; then
+              echo "::error::Android signing variable $var is missing or empty."
+              exit 1
+            fi
+          done
+
           echo "$KEYSTORE_BASE64" | tr -d '\r\n ' | base64 --decode > android/app/keystore.jks
+
+          if [ ! -s android/app/keystore.jks ]; then
+            echo "::error::Decoded android/app/keystore.jks is missing or empty."
+            exit 1
+          fi
 
           printf 'storeFile=../app/keystore.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
             "$KEYSTORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > android/key.properties
 
           echo "Keystore configured."
 
+      # ── Dependencies ──────────────────────────────────────
       - name: Flutter pub get
         run: flutter pub get
 
+      # ── Build Release APK (split per ABI) ─────────────────
       - name: Build release APK (split-per-abi)
         run: flutter build apk --release --split-per-abi
 
+      # ── Build Release AAB ─────────────────────────────────
       - name: Build release AAB
         run: flutter build appbundle --release
 
+      # ── Clean up signing files ────────────────────────────
       - name: Remove keystore and key.properties
         if: always()
         run: |
           rm -f android/app/keystore.jks
           rm -f android/key.properties
 
+      # ── Upload APK artifacts ──────────────────────────────
       - name: Upload APK artifacts
         uses: actions/upload-artifact@v4
         with:
@@ -131,6 +228,7 @@ jobs:
           path: build/app/outputs/apk/release/*.apk
           retention-days: 30
 
+      # ── Upload AAB artifact ───────────────────────────────
       - name: Upload AAB artifact
         uses: actions/upload-artifact@v4
         with:
@@ -144,27 +242,34 @@ jobs:
   web:
     name: Web (Flutter → Vercel)
     runs-on: ubuntu-latest
+    needs: android
     if: >
       github.event_name == 'push' ||
       github.event.inputs.deploy_to_vercel == 'true'
 
     steps:
+      # ── Checkout ──────────────────────────────────────────
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      # ── Flutter SDK ───────────────────────────────────────
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: ${{ env.FLUTTER_CHANNEL }}
           cache: true
-          cache-key: flutter-${{ env.FLUTTER_CHANNEL }}-${{ hashFiles('pubspec.lock') }}
+          cache-key: flutter-${{ env.FLUTTER_VERSION }}-${{ hashFiles('pubspec.lock') }}
 
+      # ── Dependencies ──────────────────────────────────────
       - name: Flutter pub get
         run: flutter pub get
 
+      # ── Build Web ─────────────────────────────────────────
       - name: Build Flutter web (release)
         run: flutter build web --release
 
+      # ── Deploy to Vercel (production) ──────────────────────
       - name: Deploy to Vercel
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
@@ -172,6 +277,10 @@ jobs:
           mkdir -p build/web/.vercel
           cp web/.vercel/project.json build/web/.vercel/project.json
           CLEAN_TOKEN=$(printf '%s' "$VERCEL_TOKEN" | sed 's/^\xef\xbb\xbf//' | tr -d '[:space:]')
+          if [ -z "$CLEAN_TOKEN" ]; then
+            echo "::error::VERCEL_TOKEN is missing or empty."
+            exit 1
+          fi
           npx --yes vercel deploy ./build/web --prod --yes --token "$CLEAN_TOKEN"
 
   # ============================================================
@@ -180,25 +289,40 @@ jobs:
   release:
     name: GitHub Release & Play Store
     runs-on: ubuntu-latest
-    needs: [android]
+    needs: [android, web]
     if: >
-      github.event_name == 'push' ||
-      github.event.inputs.create_github_release == 'true' ||
-      github.event.inputs.upload_to_play == 'true'
+      !cancelled() &&
+      needs.android.result == 'success' &&
+      (needs.web.result == 'success' || needs.web.result == 'skipped') &&
+      (
+        github.event_name == 'push' ||
+        github.event.inputs.create_github_release == 'true' ||
+        github.event.inputs.upload_to_play == 'true'
+      )
     permissions:
       contents: write
+    environment: production
 
     steps:
+      # ── Checkout (for release notes & git history) ────────
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
+      # ── Set up Python ─────────────────────────────────────
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: .github/scripts/requirements.txt
 
+      # ── Install Python dependencies ───────────────────────
+      - name: Install Python dependencies
+        run: pip install -r .github/scripts/requirements.txt
+
+      # ── Generate release notes via Gemini API if missing ───
       - name: Generate release notes (Gemini API)
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -216,6 +340,7 @@ jobs:
             echo "GEMINI_API_KEY not configured and release notes not present; using standard release info."
           fi
 
+      # ── Determine version & tag ───────────────────────────
       - name: Determine release metadata
         id: meta
         run: |
@@ -237,15 +362,24 @@ jobs:
             echo "No release notes file found for $NOTES_FILE, using generic description."
           fi
 
+      # ── Download APK artifacts ────────────────────────────
       - name: Download Android APK artifacts
+        if: >
+          github.event_name == 'push' ||
+          github.event.inputs.create_github_release == 'true'
         uses: actions/download-artifact@v4
         with:
           name: android-apk-${{ needs.android.outputs.version }}
           path: release-assets/
 
+      # ── List release assets ───────────────────────────────
       - name: List release assets
+        if: >
+          github.event_name == 'push' ||
+          github.event.inputs.create_github_release == 'true'
         run: ls -lh release-assets/
 
+      # ── Create GitHub Release (with release notes if available) ──
       - name: Create GitHub Release
         if: >
           github.event_name == 'push' ||
@@ -256,13 +390,15 @@ jobs:
           name: ${{ steps.meta.outputs.title }}
           body_path: ${{ steps.meta.outputs.has_notes == 'true' && steps.meta.outputs.notes_file || '' }}
           body: ${{ steps.meta.outputs.has_notes != 'true' && format('Okey Defteri {0} – automated release.', steps.meta.outputs.tag) || '' }}
-          files: release-assets/*.apk
+          files: |
+            release-assets/*.apk
           draft: false
           prerelease: false
           generate_release_notes: ${{ steps.meta.outputs.has_notes != 'true' }}
         env:
           GITHUB_TOKEN: ${{ github.token }}
 
+      # ── Download AAB (Play Store only) ────────────────────
       - name: Download AAB artifact
         if: >
           github.event_name == 'push' ||
@@ -272,23 +408,23 @@ jobs:
           name: android-aab-${{ needs.android.outputs.version }}
           path: play-assets/
 
-      - name: Install Google API Python libraries
-        if: >
-          github.event_name == 'push' ||
-          github.event.inputs.upload_to_play == 'true'
-        run: pip install google-api-python-client google-auth
-
+      # ── Write Play Store service account JSON ─────────────
       - name: Write Play Store service account JSON
         if: >
           github.event_name == 'push' ||
           github.event.inputs.upload_to_play == 'true'
         env:
           SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          SERVICE_ACCOUNT_PATH: ${{ runner.temp }}/play-service-account.json
         run: |
-          python -c "
-          import os, sys, json, base64
+          python - <<'PY'
+          import base64
+          import json
+          import os
+          import sys
 
           raw = os.environ.get('SERVICE_ACCOUNT_JSON', '').strip().lstrip('\ufeff')
+          target_path = os.environ.get('SERVICE_ACCOUNT_PATH')
           if not raw:
               print('[X] HATA: PLAY_SERVICE_ACCOUNT_JSON secret boş veya tanımlı değil!', file=sys.stderr)
               sys.exit(1)
@@ -303,38 +439,38 @@ jobs:
 
           try:
               data = json.loads(raw)
-              with open('/tmp/play-service-account.json', 'w', encoding='utf-8') as f:
+              with open(target_path, 'w', encoding='utf-8') as f:
                   json.dump(data, f, indent=2)
-              print(f'[OK] Service account JSON doğrulandı ve yazıldı: {data.get(\"client_email\", \"bilinmiyor\")}')
+              print(f'[OK] Service account JSON doğrulandı ve yazıldı: {data.get("client_email", "bilinmiyor")}')
           except Exception as e:
               print(f'[X] HATA: Service account JSON ayrıştırılamadı: {e}', file=sys.stderr)
               sys.exit(1)
-          "
+          PY
 
+      # ── Upload AAB to Play Store ───────────────────────────
       - name: Upload AAB to Play Store
         if: >
           github.event_name == 'push' ||
           github.event.inputs.upload_to_play == 'true'
         run: |
           VERSION="${{ needs.android.outputs.version }}"
-          VERSION_CODE="${{ needs.android.outputs.version_code }}"
           TRACK="${{ github.event.inputs.play_track || 'production' }}"
           NOTES_FILE="RELEASE_PLAY_STORE_${VERSION}.md"
-          NOTES_ARG=""
+          NOTES_ARGS=()
           if [ -f "$NOTES_FILE" ]; then
-            NOTES_ARG="--release-notes $NOTES_FILE"
+            NOTES_ARGS=(--release-notes "$NOTES_FILE")
             echo "Using Play Store release notes: $NOTES_FILE"
           fi
 
           python .github/scripts/upload_play_store.py \
             --aab play-assets/app-release.aab \
-            --service-account /tmp/play-service-account.json \
-            --package-name ${{ env.PACKAGE_NAME }} \
+            --service-account "${{ runner.temp }}/play-service-account.json" \
+            --package-name "${{ env.PACKAGE_NAME }}" \
             --track "$TRACK" \
-            --version-code "$VERSION_CODE" \
             --status completed \
-            $NOTES_ARG
+            "${NOTES_ARGS[@]}"
 
+      # ── Clean up service account JSON ─────────────────────
       - name: Remove service account JSON
         if: always()
-        run: rm -f /tmp/play-service-account.json
+        run: rm -f "${{ runner.temp }}/play-service-account.json"
