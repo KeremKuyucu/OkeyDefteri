@@ -1,5 +1,5 @@
 import 'dart:ui' as ui;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:path_provider/path_provider.dart';
 import 'dart:io';
@@ -13,8 +13,9 @@ class ShareService {
     required Game game,
   }) async {
     try {
-      final boundary = repaintKey.currentContext?.findRenderObject()
-          as RenderRepaintBoundary?;
+      final boundary =
+          repaintKey.currentContext?.findRenderObject()
+              as RenderRepaintBoundary?;
       if (boundary == null) return;
 
       // Yüksek çözünürlük için pixelRatio 3.0
@@ -27,16 +28,8 @@ class ShareService {
       final file = File('${dir.path}/okey_sonuc_${game.id}.png');
       await file.writeAsBytes(bytes);
 
-      final winTeam = game.leadingTeam;
-      final subject = winTeam != null
-          ? '🏆 ${winTeam.name} kazandı! — Okey Defteri'
-          : '🎴 Okey sonuçları — Okey Defteri';
-
       await SharePlus.instance.share(
-        ShareParams(
-          files: [XFile(file.path, mimeType: 'image/png')],
-          subject: subject,
-        ),
+        ShareParams(files: [XFile(file.path, mimeType: 'image/png')]),
       );
     } catch (e) {
       debugPrint('ShareService error: $e');

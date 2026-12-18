@@ -1,10 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/game_models.dart';
-import '../services/career_service.dart';
 import '../services/localization_service.dart';
 import '../widgets/game_mode_selector.dart';
-import '../widgets/quick_player_chips.dart';
 import '../widgets/table_preview_widget.dart';
 import '../widgets/team_form_card.dart';
 import 'americano_game_screen.dart';
@@ -29,14 +27,10 @@ class _NewGameScreenState extends State<NewGameScreen> {
   final _player3Controller = TextEditingController();
   final _player4Controller = TextEditingController();
   GameMode _selectedMode = GameMode.okey101;
-  List<String> _knownPlayers = [];
 
   @override
   void initState() {
     super.initState();
-    CareerService.getKnownPlayerNames().then((names) {
-      if (mounted) setState(() => _knownPlayers = names);
-    });
   }
 
   @override
@@ -84,30 +78,14 @@ class _NewGameScreenState extends State<NewGameScreen> {
       team1: Team(
         id: 'team1_$nowMs',
         name: t1.isNotEmpty ? t1 : Localization.t('new_game.team_1'),
-        player1: Player(
-          id: 'p1_$nowMs',
-          name: p1,
-          seatIndex: 0,
-        ),
-        player2: Player(
-          id: 'p3_$nowMs',
-          name: p3,
-          seatIndex: 2,
-        ),
+        player1: Player(id: 'p1_$nowMs', name: p1, seatIndex: 0),
+        player2: Player(id: 'p3_$nowMs', name: p3, seatIndex: 2),
       ),
       team2: Team(
         id: 'team2_$nowMs',
         name: t2.isNotEmpty ? t2 : Localization.t('new_game.team_2'),
-        player1: Player(
-          id: 'p2_$nowMs',
-          name: p2,
-          seatIndex: 1,
-        ),
-        player2: Player(
-          id: 'p4_$nowMs',
-          name: p4,
-          seatIndex: 3,
-        ),
+        player1: Player(id: 'p2_$nowMs', name: p2, seatIndex: 1),
+        player2: Player(id: 'p4_$nowMs', name: p4, seatIndex: 3),
       ),
     );
 
@@ -133,9 +111,7 @@ class _NewGameScreenState extends State<NewGameScreen> {
     final colorScheme = theme.colorScheme;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(Localization.t('new_game.title')),
-      ),
+      appBar: AppBar(title: Text(Localization.t('new_game.title'))),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
@@ -190,18 +166,6 @@ class _NewGameScreenState extends State<NewGameScreen> {
                 onModeChanged: (mode) => setState(() => _selectedMode = mode),
               ),
               const SizedBox(height: 20),
-
-              // Kayıtlı oyuncular hızlı seçim
-              if (_knownPlayers.isNotEmpty)
-                QuickPlayerChips(
-                  knownPlayers: _knownPlayers,
-                  isPlayerSelected: (name) =>
-                      _player1Controller.text == name ||
-                      _player2Controller.text == name ||
-                      _player3Controller.text == name ||
-                      _player4Controller.text == name,
-                  onPlayerTapped: _fillNextAvailablePlayer,
-                ),
 
               // Takım 1
               TeamFormCard(
@@ -267,26 +231,5 @@ class _NewGameScreenState extends State<NewGameScreen> {
         ),
       ),
     );
-  }
-
-  void _fillNextAvailablePlayer(String name) {
-    if (_player1Controller.text.isEmpty) {
-      _player1Controller.text = name;
-    } else if (_player2Controller.text.isEmpty &&
-        _player1Controller.text != name) {
-      _player2Controller.text = name;
-    } else if (_player3Controller.text.isEmpty &&
-        _player1Controller.text != name &&
-        _player2Controller.text != name) {
-      _player3Controller.text = name;
-    } else if (_player4Controller.text.isEmpty &&
-        _player1Controller.text != name &&
-        _player2Controller.text != name &&
-        _player3Controller.text != name) {
-      _player4Controller.text = name;
-    } else {
-      _player1Controller.text = name;
-    }
-    setState(() {});
   }
 }

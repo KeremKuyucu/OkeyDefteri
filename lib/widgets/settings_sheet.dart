@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../main.dart';
 import '../services/ad_service.dart';
@@ -28,7 +28,6 @@ class _SettingsSheetState extends State<SettingsSheet> {
   late bool _isVibrationEnabled;
   late bool _isSoundEnabled;
   late bool _isTelemetryEnabled;
-  late bool _isToxicNicknamesEnabled;
 
   @override
   void initState() {
@@ -36,7 +35,6 @@ class _SettingsSheetState extends State<SettingsSheet> {
     _isVibrationEnabled = SettingsService.getVibrationEnabled();
     _isSoundEnabled = SettingsService.getSoundEnabled();
     _isTelemetryEnabled = SettingsService.getTelemetryEnabled();
-    _isToxicNicknamesEnabled = SettingsService.getToxicNicknamesEnabled();
   }
 
   Future<void> _handleTelemetryChange(bool value) async {
@@ -326,19 +324,6 @@ class _SettingsSheetState extends State<SettingsSheet> {
                         title: Text(Localization.t('settings.telemetry')),
                         value: _isTelemetryEnabled,
                         onChanged: _handleTelemetryChange,
-                      ),
-                      const Divider(height: 1, indent: 16, endIndent: 16),
-                      SwitchListTile(
-                        secondary: Icon(
-                          Icons.face_retouching_off_rounded,
-                          color: colorScheme.primary,
-                        ),
-                        title: Text(Localization.t('settings.toxic_nicknames')),
-                        value: _isToxicNicknamesEnabled,
-                        onChanged: (v) async {
-                          await SettingsService.setToxicNicknamesEnabled(v);
-                          setState(() => _isToxicNicknamesEnabled = v);
-                        },
                       ),
                       if (AdService.isSupported) ...[
                         const Divider(height: 1, indent: 16, endIndent: 16),

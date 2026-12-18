@@ -1,6 +1,5 @@
 import 'score_models.dart';
 import 'game_rules_models.dart';
-import '../services/toxic_nickname_service.dart';
 
 export 'score_models.dart';
 export 'game_rules_models.dart';
@@ -40,10 +39,6 @@ class Player {
           (breakdown[entry.type] ?? 0) + entry.effectivePoints;
     }
     return breakdown;
-  }
-
-  String getNickname(List<Player> allPlayers, int roundNumber) {
-    return ToxicNicknameService.getNickname(this, allPlayers, roundNumber);
   }
 
   Map<String, dynamic> toJson() => {

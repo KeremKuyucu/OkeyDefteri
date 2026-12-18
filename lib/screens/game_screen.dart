@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/game_models.dart';
 import '../services/ad_service.dart';
@@ -15,7 +15,6 @@ import '../widgets/game_share_card.dart';
 import '../widgets/normal_okey_round_end_dialog.dart';
 import '../widgets/player_card.dart';
 import '../widgets/score_input_dialog.dart';
-import '../widgets/table_banter_bar.dart';
 import '../widgets/team_score_bar.dart';
 import 'score_history_screen.dart';
 import 'stats_screen.dart';
@@ -666,11 +665,6 @@ class _GameScreenState extends State<GameScreen> {
               team1: _game.team1,
               team2: _game.team2,
               isHigherBetter: _game.isNormalOkey,
-            ),
-            const SizedBox(height: 4),
-            TableBanterBar(
-              players: _game.allPlayers,
-              roundNumber: _game.currentRound,
             ),
             const SizedBox(height: 4),
             Expanded(child: _buildGameTable(context)),

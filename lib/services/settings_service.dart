@@ -1,5 +1,5 @@
 import 'package:audioplayers/audioplayers.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vibration/vibration.dart';
 
@@ -46,7 +46,6 @@ class SettingsService {
   static const String _soundKey = 'sound_enabled';
   static const String _telemetryKey = 'telemetry_enabled';
   static const String _languageKey = 'app_language';
-  static const String _toxicNicknamesKey = 'toxic_nicknames_enabled';
   static const String _themeModeKey = 'theme_mode';
   static const String _useDynamicColorKey = 'use_dynamic_color';
   static const String _seedPaletteKey = 'seed_palette';
@@ -96,14 +95,6 @@ class SettingsService {
 
   static Future<void> setTelemetryEnabled(bool value) async {
     await _prefs?.setBool(_telemetryKey, value);
-  }
-
-  static bool getToxicNicknamesEnabled() {
-    return _prefs?.getBool(_toxicNicknamesKey) ?? false;
-  }
-
-  static Future<void> setToxicNicknamesEnabled(bool value) async {
-    await _prefs?.setBool(_toxicNicknamesKey, value);
   }
 
   static ThemeMode getThemeMode() {

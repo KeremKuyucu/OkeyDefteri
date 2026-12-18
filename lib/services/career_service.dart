@@ -9,20 +9,6 @@ class CareerService {
     return buildProfilesFromGames(games);
   }
 
-  /// Daha önce oynamış benzersiz oyuncu isimlerini getirir (Autocomplete / hızlı seçim için)
-  static Future<List<String>> getKnownPlayerNames() async {
-    final games = await StorageService.getSavedGames();
-    final names = <String>{};
-    for (final game in games) {
-      for (final player in game.allPlayers) {
-        final trimmed = player.name.trim();
-        if (trimmed.isNotEmpty) names.add(trimmed);
-      }
-    }
-    final sortedList = names.toList()..sort();
-    return sortedList;
-  }
-
   /// Oyun listesinden oyuncu profillerini ve ikili uyumlarını hesaplar
   static List<PlayerProfile> buildProfilesFromGames(List<Game> games) {
     if (games.isEmpty) return [];

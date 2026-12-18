@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/game_models.dart';
 import '../theme/app_theme.dart';
@@ -13,7 +13,6 @@ class PlayerCard extends StatelessWidget {
   final bool isHighlighted;
   final bool isLeading;
   final bool isTeamTwo;
-  final String? nickname;
   final bool isHigherScoreBetter;
   final bool hideCiftliToggle;
   final double? maxWidth;
@@ -29,7 +28,6 @@ class PlayerCard extends StatelessWidget {
     this.isHighlighted = false,
     this.isLeading = false,
     this.isTeamTwo = false,
-    this.nickname,
     this.isHigherScoreBetter = false,
     this.hideCiftliToggle = false,
     this.maxWidth,
