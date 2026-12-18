@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-GeoGame Release Notes Generator (CI/CD Workflow)
+OkeyDefteri Release Notes Generator (CI/CD Workflow)
 Generates RELEASE_<version>.md (GitHub) and RELEASE_PLAY_STORE_<version>.md (Play Store)
 using Google Gemini API.
 """
@@ -139,7 +139,7 @@ def generate_with_gemini(
 ) -> tuple[str, str]:
     print(f"[*] Requesting release notes from Gemini API for v{version}...")
 
-    prompt = f"""You are a principal release manager and technical copywriter for "GeoGame" (a modern cross-platform Flutter geography quiz & world map exploration game).
+    prompt = f"""You are a principal release manager and technical copywriter for "Okey Notebook" (a modern cross-platform Flutter geography quiz & world map exploration game).
 
 Generate two comprehensive, accurate, and highly professional release notes documents for version {version}.
 
@@ -165,7 +165,7 @@ Strict Rules for GitHub Notes:
    - Generate release notes purely in English. Do NOT include any Turkish section, translations, or separators.
 2. Title Format:
    - Start directly with: "## <Short Release Title in English>" (e.g., "## Architecture Refactoring & Build Automation").
-   - DO NOT repeat or include the version number (e.g., do NOT write "GeoGame v{version}" or "Version {version}") in the title or anywhere in the body, as GitHub Release already displays the version number in its header.
+   - DO NOT repeat or include the version number (e.g., do NOT write "Okey Notebook v{version}" or "Version {version}") in the title or anywhere in the body, as GitHub Release already displays the version number in its header.
 3. Categories and Order:
    - "> **⚠️ Breaking Changes**":
      - Place this blockquote at the very top ONLY if there are breaking changes (e.g., breaking API alterations, migration requirements, minimum SDK bumps):
@@ -183,7 +183,7 @@ Strict Rules for GitHub Notes:
 ============================================================
 REQUIREMENT 2: Google Play Store Release Notes (RELEASE_PLAY_STORE_{version}.md)
 ============================================================
-You MUST follow this template and provide localized release notes for all 7 supported languages of GeoGame:
+You MUST follow this template and provide localized release notes for all 2 supported languages of Okey Notebook:
 1. eng -> <en-US> (English)
 2. tur -> <tr-TR> (Türkçe)
 
@@ -267,7 +267,7 @@ def validate_play_store_notes(content: str) -> bool:
 
 
 def main():
-    parser = argparse.ArgumentParser(description="GeoGame Release Notes Generator (Workflow)")
+    parser = argparse.ArgumentParser(description="Okey Notebook Release Notes Generator (Workflow)")
     parser.add_argument("--version", "-v", help="Release version (default: from pubspec.yaml)")
     parser.add_argument("--engine", "-e", default="gemini",
                         help="Generator engine (kept for workflow backward compatibility)")
@@ -275,7 +275,7 @@ def main():
     args = parser.parse_args()
 
     version = args.version or get_current_version()
-    print(f"=== GeoGame Release Notes Generator (v{version}) ===")
+    print(f"=== Okey Notebook Release Notes Generator (v{version}) ===")
 
     last_tag, commit_log, diff_stat = get_git_context(version)
     print(f"[*] Commits to summarize:\n{commit_log}\n")

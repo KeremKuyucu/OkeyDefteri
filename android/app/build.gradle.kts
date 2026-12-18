@@ -20,7 +20,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.keremkuyucu.geogame"
+        applicationId = "com.keremkuyucu.okey_defteri"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
