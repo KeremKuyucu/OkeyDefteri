@@ -1,6 +1,6 @@
 Language: English (United States)
-App Name: Okey Defteri: 101 & Americano
-Short Description: Digital scoreboard for 101, Classic Okey & Americano with Material You design!
+App Name: Okey Scoreboard: 101 & Okey
+Short Description: Digital scoreboard for 101, Classic Okey & Americano!
 Full Description:
 Leave paper, pens, and mental math behind—focus on the tiles!
 
@@ -44,8 +44,8 @@ Download Okey Defteri today and upgrade your next Okey night!
 --------------------------------------------------------------------------------
 
 Language: Turkish
-App Name: Okey Defteri: 101 & Americano
-Short Description: 101, Klasik Okey ve Americano için Material You tasarımlı dijital yazboz!
+App Name: Okey Defteri: 101 & Okey
+Short Description: 101, Klasik Okey ve Americano için dijital yazboz!
 Full Description:
 Kağıt, kalem ve kafa yoran hesaplamaları bir kenara bırakın—oyuna odaklanın!
 
