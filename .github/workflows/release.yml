@@ -109,12 +109,12 @@ jobs:
           channel: ${{ env.FLUTTER_CHANNEL }}
           cache: true
           
-      # ── Java 17 (required for Android build) ──────────────
-      - name: Set up Java 17
+      # ── Java 21 (required for AGP 9 / Android build) ──────
+      - name: Set up Java 21
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
 
       # ── Set up Gradle cache ───────────────────────────────
       - name: Set up Gradle
