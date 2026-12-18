@@ -37,6 +37,21 @@ class AdService {
     false,
   );
 
+  /// Gizlilik tercihleri girişi yalnızca UMP bunu zorunlu kıldığında (örn. AEA/UK) true olur
+  static final ValueNotifier<bool> privacyOptionsRequired =
+      ValueNotifier<bool>(false);
+
+  static Future<void> _refreshPrivacyOptionsStatus() async {
+    try {
+      final status = await ConsentInformation.instance
+          .getPrivacyOptionsRequirementStatus();
+      privacyOptionsRequired.value =
+          status == PrivacyOptionsRequirementStatus.required;
+    } catch (e) {
+      debugPrint('AdService: privacy options durumu alınamadı: $e');
+    }
+  }
+
   static InterstitialAd? _interstitialAd;
   static bool _isLoadingInterstitial = false;
   static bool _isMobileAdsInitialized = false;
@@ -65,6 +80,7 @@ class AdService {
                 'AdService: Rıza formu hatası: ${loadAndShowError.message}',
               );
             }
+            await _refreshPrivacyOptionsStatus();
             await _initializeIfAllowed();
           });
         },

@@ -325,7 +325,8 @@ class _SettingsSheetState extends State<SettingsSheet> {
                         value: _isTelemetryEnabled,
                         onChanged: _handleTelemetryChange,
                       ),
-                      if (AdService.isSupported) ...[
+                      if (AdService.isSupported &&
+                          AdService.privacyOptionsRequired.value) ...[
                         const Divider(height: 1, indent: 16, endIndent: 16),
                         ListTile(
                           leading: Icon(
