@@ -167,7 +167,10 @@
     "calc_okey_bonus": "Okey (+30)",
     "calc_joker_bonus": "Joker (+50)",
     "calc_cant_open": "Couldn't Open ({0})",
-    "enter_points_hint": "Enter points"
+    "enter_points_hint": "Enter points",
+    "select_taken_tile": "Select taken tile (1–13)",
+    "tile_taken_preview": "{0} × 10 = +{1} pts",
+    "double_x2_badge": "Double (×2)"
   },
   "new_game": {
     "title": "New Game",

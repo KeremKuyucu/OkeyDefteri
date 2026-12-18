@@ -311,34 +311,52 @@ class _PastGamesScreenState extends State<PastGamesScreen> {
               // Alt satır: Tarih, Süre, Kırılım Toggle
               Row(
                 children: [
-                  Icon(
-                    Icons.calendar_today_rounded,
-                    color: colorScheme.onSurfaceVariant,
-                    size: 12,
-                  ),
-                  const SizedBox(width: 4),
-                  Text(
-                    _formatDate(game.createdAt),
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                      fontFeatures: AppTheme.tabularFigures,
+                  Expanded(
+                    child: Wrap(
+                      spacing: 10,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.calendar_today_rounded,
+                              color: colorScheme.onSurfaceVariant,
+                              size: 12,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              _formatDate(game.createdAt),
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: colorScheme.onSurfaceVariant,
+                                fontFeatures: AppTheme.tabularFigures,
+                              ),
+                            ),
+                          ],
+                        ),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.timer_outlined,
+                              color: colorScheme.onSurfaceVariant,
+                              size: 12,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              _formatDuration(duration),
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: colorScheme.onSurfaceVariant,
+                                fontFeatures: AppTheme.tabularFigures,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(width: 10),
-                  Icon(
-                    Icons.timer_outlined,
-                    color: colorScheme.onSurfaceVariant,
-                    size: 12,
-                  ),
-                  const SizedBox(width: 4),
-                  Text(
-                    _formatDuration(duration),
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                      fontFeatures: AppTheme.tabularFigures,
-                    ),
-                  ),
-                  const Spacer(),
+                  const SizedBox(width: 8),
                   TextButton.icon(
                     style: TextButton.styleFrom(
                       padding: const EdgeInsets.symmetric(

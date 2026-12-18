@@ -472,7 +472,9 @@ class _ScoreInputDialogState extends State<ScoreInputDialog> {
     final points = manualPoints ?? type.defaultPoints;
     final isCiftli =
         type == ScoreType.eldeKalanTaslar && widget.player.isCiftliGidiyor;
-    final isOkey = !type.isFinishType && (_isOkeyFinish || _isEldenFinish);
+    final isOkey = !type.isFinishType &&
+        type != ScoreType.okeyiniAldilar &&
+        (_isOkeyFinish || _isEldenFinish);
 
     final entry = ScoreEntry(
       id: DateTime.now().millisecondsSinceEpoch.toString(),
@@ -549,6 +551,16 @@ class _ScoreInputDialogState extends State<ScoreInputDialog> {
                         p.name,
                         style: const TextStyle(fontWeight: FontWeight.w600),
                       ),
+                      subtitle: type == ScoreType.attigiTasiAldilar &&
+                              p.isCiftliGidiyor
+                          ? Text(
+                              Localization.t('game.double_x2_badge'),
+                              style: TextStyle(
+                                color: colorScheme.primary,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            )
+                          : null,
                       trailing: const Icon(Icons.chevron_right_rounded),
                       onTap: () => Navigator.pop(sheetCtx, p.id),
                     ),
@@ -570,7 +582,8 @@ class _ScoreInputDialogState extends State<ScoreInputDialog> {
       final causer = widget.allPlayers.firstWhere(
         (p) => p.id == selectedPlayerId,
       );
-      final isCauserCiftli = causer.isCiftliGidiyor;
+      final isCauserCiftli =
+          type == ScoreType.attigiTasiAldilar && causer.isCiftliGidiyor;
       _addScore(
         type,
         manualPoints: manualPoints,
@@ -684,9 +697,103 @@ class _ScoreInputDialogState extends State<ScoreInputDialog> {
         if (!mounted) return;
         await _showDirectInput(type);
       }
+    } else if (type == ScoreType.attigiTasiAldilar) {
+      if (!mounted) return;
+      await _showTileTakenInput(type);
     } else {
       if (!mounted) return;
       await _showDirectInput(type);
+    }
+  }
+
+  Future<void> _showTileTakenInput(ScoreType type) async {
+    int? selectedTile;
+    final result = await showDialog<int>(
+      context: context,
+      builder: (dialogCtx) => StatefulBuilder(
+        builder: (ctx, setDialogState) {
+          final theme = Theme.of(ctx);
+          final colorScheme = theme.colorScheme;
+          return AlertDialog(
+            title: Text(type.label),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  Localization.t('game.select_taken_tile'),
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: List.generate(13, (index) {
+                    final tile = index + 1;
+                    final isSelected = selectedTile == tile;
+                    return ChoiceChip(
+                      label: Text(
+                        '$tile',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontFeatures: AppTheme.tabularFigures,
+                        ),
+                      ),
+                      selected: isSelected,
+                      onSelected: (_) {
+                        setDialogState(() => selectedTile = tile);
+                      },
+                    );
+                  }),
+                ),
+                if (selectedTile != null) ...[
+                  const SizedBox(height: 14),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      color: colorScheme.primaryContainer,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      Localization.t(
+                        'game.tile_taken_preview',
+                        args: ['$selectedTile', '${selectedTile! * 10}'],
+                      ),
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: colorScheme.onPrimaryContainer,
+                        fontWeight: FontWeight.w800,
+                        fontFeatures: AppTheme.tabularFigures,
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogCtx),
+                child: Text(Localization.t('common.cancel')),
+              ),
+              FilledButton(
+                onPressed: selectedTile == null
+                    ? null
+                    : () => Navigator.pop(dialogCtx, selectedTile! * 10),
+                child: Text(Localization.t('common.save')),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+
+    if (result != null && mounted) {
+      await _addScoreWithCausedBy(type, manualPoints: result);
     }
   }
 

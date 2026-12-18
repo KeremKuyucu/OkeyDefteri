@@ -161,7 +161,10 @@
     "calc_okey_bonus": "Okey (+30)",
     "calc_joker_bonus": "Joker (+50)",
     "calc_cant_open": "Açamadı ({0})",
-    "enter_points_hint": "Puan giriniz"
+    "enter_points_hint": "Puan giriniz",
+    "select_taken_tile": "Alınan taşı seçin (1–13)",
+    "tile_taken_preview": "{0} × 10 = +{1} puan",
+    "double_x2_badge": "Çiftli (×2)"
   },
   "new_game": {
     "title": "Yeni Oyun",
