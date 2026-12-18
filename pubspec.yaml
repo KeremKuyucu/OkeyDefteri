@@ -35,12 +35,12 @@ flutter_launcher_icons:
   ios: false
   web:
     generate: true
-    image_path: "assets/images/logo.png"
+    image_path: "store/icons/logo.png"
     background_color: "#101510"
     theme_color: "#2D6634"
-  image_path: "assets/images/logo.png"
+  image_path: "store/icons/logo.png"
   adaptive_icon_background: "#2D6634"
-  adaptive_icon_foreground: "assets/images/logo_adaptive_foreground.png"
+  adaptive_icon_foreground: "store/icons/logo_adaptive_foreground.png"
 
 flutter:
   uses-material-design: true

@@ -400,7 +400,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return Column(
       children: [
         Image.asset(
-          'assets/images/logo_foreground.png',
+          'assets/images/logo_foreground.webp',
           width: 108,
           height: 108,
           fit: BoxFit.contain,

@@ -1,0 +1,87 @@
+Language: English (United States)
+App Name: Okey Defteri: 101 & Americano
+Short Description: Digital scoreboard for 101, Classic Okey & Americano with Material You design!
+Full Description:
+Leave paper, pens, and mental math behind—focus on the tiles!
+
+Okey Defteri is a modern, Material You digital scorebook built for real-life table games. Whether you are playing 101 Okey, Classic Okey, or 12-round Americano, track every round effortlessly, calculate remaining tiles in seconds, and explore deep player and team statistics.
+
+🎮 3 GAME MODES, 4 WAYS TO PLAY
+
+🃏 1. 101 OKEY (Team 2v2)
+• Classic 2v2 team scoreboard with optional target score limit.
+• Instant one-tap penalties (+101 / +202) and finishes (Normal, Elden, Okey, Okey + Elden) plus bulk round-end entry.
+
+🎴 2. AMERICANO (Team & Solo Modes)
+• Play as 2v2 teams or free-for-all Solo!
+• Built-in 12-round progression guide so everyone at the table always knows the current round's objective.
+• Dedicated Americano penalties and finishes (-30 win, +50 / +100 penalties, +30 Okey left in hand).
+
+🎲 3. CLASSIC OKEY
+• Clean score tracking for traditional Okey with Normal (-1), Okey Finish (-2), Double Finish (-2), and Double + Okey (-4) scoring.
+
+🧮 SMART TILE CALCULATOR
+• Tap tiles 1–13 to sum remaining hand points without mental math, remove individual tiles with a tap, and toggle Double (Çiftli ×2) multiplier anytime.
+
+📊 CAREER, STATS & ROUND HISTORY
+• Career Profiles: Track long-term wins, win rates, and average scores across every player you play with.
+• Visual Analytics: Inspect cumulative round-by-round score trend charts, penalty breakdowns, and team comparisons.
+• Full Match Archive: Auto-saves active matches locally so you never lose progress. Resume, review round-by-round history, or share match summary cards with your table.
+
+📖 BUILT-IN RULES GUIDE
+• Quick 3-tab reference covering 101 Okey, Americano, and Classic Okey rules right inside the app.
+
+🎨 MATERIAL YOU & PERSONALIZATION
+• Built with Material Design 3 and Android 12+ Dynamic Color that adapts to your wallpaper.
+• Choose from 4 curated seed palettes (Felt Green, Lavender, Ocean Blue, Terracotta) and System, Light, or Dark themes.
+• Subtle sound effects, haptic feedback, and full English & Turkish localization.
+
+☁️ OFFLINE-FIRST & CLOUD BACKUP
+• Works completely offline at any café or living room table, with optional cloud backup and restore so your match archive and career stats stay safe.
+
+Download Okey Defteri today and upgrade your next Okey night!
+
+--------------------------------------------------------------------------------
+
+Language: Turkish
+App Name: Okey Defteri: 101 & Americano
+Short Description: 101, Klasik Okey ve Americano için Material You tasarımlı dijital yazboz!
+Full Description:
+Kağıt, kalem ve kafa yoran hesaplamaları bir kenara bırakın—oyuna odaklanın!
+
+Okey Defteri; gerçek masa başı oyunlar için Material You tasarım diliyle geliştirilmiş modern ve akıcı bir dijital yazboz uygulamasıdır. İster 101 Okey, ister Klasik Okey, ister 12 turluk Americano oynayın; her eli zahmetsizce kaydedin, elde kalan taşları saniyeler içinde hesaplayın ve detaylı oyuncu istatistiklerini inceleyin.
+
+🎮 3 OYUN MODU, 4 FARKLI DENEYİM
+
+🃏 1. 101 OKEY (Eşli 2v2)
+• İsteğe bağlı hedef puan limiti ile 2v2 eşli skor takibi.
+• Tek dokunuşla ceza (+101 İşlek, Okey Attı, Okeyini Aldılar, Yanlış El, +202 Açamadı) ve bitiş (Normal, Elden, Okey, Okey + Elden) girişi ile toplu tur sonu ekranı.
+
+🎴 2. AMERICANO (Eşli ve Tekli Mod)
+• Hem 2v2 Eşli hem de bireysel Tekli (Solo) modda oynayın!
+• 12 turluk yerleşik tur rehberi sayesinde masadaki herkes o turun kuralını ve hedefini anında görür.
+• Americano'ya özel tüm ceza ve bitiş türleri (-30 kazanç, +50 / +100 cezalar, elde kalan okey ve taş hesaplama).
+
+🎲 3. KLASİK OKEY
+• Normal Bitti (-1), Okey Atarak (-2), Çift Bitti (-2) ve Çift + Okey (-4) puanlamalarıyla sade ve hızlı skor takibi.
+
+🧮 AKILLI TAŞ HESAPLAYICI
+• 1–13 arası taşlara dokunarak elde kalan puanları hatasız toplayın, yanlış eklenen taşı tek dokunuşla çıkarın ve Çiftli (×2) çarpanını anında uygulayın.
+
+📊 KARİYER, İSTATİSTİKLER VE MAÇ GEÇMİŞİ
+• Kariyer Profilleri: Birlikte oynadığınız tüm oyuncuların toplam galibiyetlerini, kazanma yüzdelerini ve ortalama puanlarını takip edin.
+• Görsel Analizler: Tur bazlı kümülatif skor trend grafikleri, ceza dağılımları ve takım karşılaştırmalarıyla masanın en iyisini belirleyin.
+• Tam Maç Arşivi: Devam eden oyunlar otomatik kaydedilir; yarım kalan maça istediğiniz zaman devam edin, tur geçmişini inceleyin veya şık maç özet kartını arkadaşlarınızla paylaşın.
+
+📖 UYGULAMA İÇİ KURALLAR REHBERİ
+• 101 Okey, Americano ve Klasik Okey kurallarına 3 sekmeli rehber üzerinden her an ulaşın.
+
+🎨 MATERIAL YOU TASARIM VE KİŞİSELLEŞTİRME
+• Android 12+ Dinamik Renk desteğiyle duvar kağıdınıza uyum sağlayan modern Material Design 3 arayüzü.
+• 4 özel renk paleti (Çuha Yeşili, Lavanta, Okyanus Mavisi, Terracotta) ve Sistem, Açık, Koyu tema seçenekleri.
+• Ses efektleri, dokunsal titreşim geri bildirimi ve tam Türkçe / İngilizce dil desteği.
+
+☁️ ÇEVRİMDIŞI KULLANIM VE BULUT YEDEKLEME
+• İnternet olmadan her masada sorunsuz çalışır; isteğe bağlı bulut yedekleme ve geri yükleme ile tüm maç arşiviniz ve kariyer verileriniz güvende kalır.
+
+Okey Defteri'ni hemen indirin, masadaki yerinizi alın!

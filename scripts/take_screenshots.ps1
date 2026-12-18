@@ -1,10 +1,10 @@
-#requires -version 5.1
+﻿#requires -version 5.1
 <#
 .SYNOPSIS
     Okey Defteri - Otomatik Ekran Goruntusu Yakalayici (Screenshots Tool)
 .DESCRIPTION
     Calisan Android emulatoru veya bagli cihazdan Play Store & Tanitim icin
-    yuksek cozunurluklu ekran goruntulerini tek tusla 'screenshots/' klasorune kaydeder.
+    yuksek cozunurluklu ekran goruntulerini tek tusla 'store/screenshots/' klasorune kaydeder.
 #>
 
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
@@ -23,7 +23,7 @@ function Write-Warn ([string]$msg) { Write-Host "   [!] $msg" -ForegroundColor Y
 function Write-Info ([string]$msg) { Write-Host "   [i] $msg" -ForegroundColor DarkGray }
 
 $projectRoot = Split-Path -Parent $PSScriptRoot
-$screenshotsDir = Join-Path $projectRoot "screenshots"
+$screenshotsDir = Join-Path (Join-Path $projectRoot "store") "screenshots"
 
 if (-not (Test-Path $screenshotsDir)) {
     New-Item -ItemType Directory -Path $screenshotsDir -Force | Out-Null
@@ -104,7 +104,7 @@ function Save-ScreenCapture ([string]$fileName, [string]$label) {
         # adb exec-out screencap -p dogrudan binary PNG uretir
         $pinfo = New-Object System.Diagnostics.ProcessStartInfo
         $pinfo.FileName = "adb"
-        $pinfo.Arguments = "exec-out screencap -p"
+        $pinfo.Arguments = "-s $device exec-out screencap -p"
         $pinfo.UseShellExecute = $false
         $pinfo.RedirectStandardOutput = $true
         
@@ -121,7 +121,7 @@ function Save-ScreenCapture ([string]$fileName, [string]$label) {
             $len = (Get-Item $destPath).Length
             if ($len -gt 1000) {
                 $sizeKB = [math]::Round($len / 1KB)
-                Write-Ok "Kaydedildi: screenshots/$fileName ($sizeKB KB)"
+                Write-Ok "Kaydedildi: store/screenshots/$fileName ($sizeKB KB)"
                 return $true
             }
         }
@@ -142,6 +142,9 @@ $screenItems = @(
     [pscustomobject]@{ Key = "5"; Name = "score_history.png"; Label = "Skor Gecmisi ve Tur Detaylari" }
     [pscustomobject]@{ Key = "6"; Name = "past_games.png"; Label = "Gecmis Oyunlar Arsivi" }
     [pscustomobject]@{ Key = "7"; Name = "stats.png"; Label = "Istatistikler ve Grafikler" }
+    [pscustomobject]@{ Key = "8"; Name = "career.png"; Label = "Kariyer ve Oyuncu Profilleri" }
+    [pscustomobject]@{ Key = "9"; Name = "game_rules.png"; Label = "Oyun Kurallari Rehberi" }
+    [pscustomobject]@{ Key = "10"; Name = "settings.png"; Label = "Ayarlar ve Tema" }
 )
 
 Enable-ImmersiveMode
@@ -172,8 +175,8 @@ while ($true) {
         for ($i = 0; $i -lt $screenItems.Count; $i++) {
             $item = $screenItems[$i]
             Write-Host ">> ($($i+1)/$($screenItems.Count)) Lutfen '$($item.Label)' ekranini acin." -ForegroundColor Yellow
-            $null = Read-Host "   Hazir oldugunuzda Enter'a basin (Atlamak icin 's' yazin)"
-            if ($null -notmatch '^[Ss]$') {
+            $skipInput = Read-Host "   Hazir oldugunuzda Enter'a basin (Atlamak icin 's' yazin)"
+            if ($skipInput -notmatch '^[Ss]$') {
                 Save-ScreenCapture -fileName $item.Name -label $item.Label
             }
             else {
