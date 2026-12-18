@@ -1,13 +1,15 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
   <base href="$FLUTTER_BASE_HREF">
 
   <meta charset="UTF-8">
-  <meta name="google-signin-client_id" content="645967433817-2j7q0vksmee6k9gqihe4p2hksvtufbm4.apps.googleusercontent.com">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="google-signin-client_id"
+    content="645967433817-2j7q0vksmee6k9gqihe4p2hksvtufbm4.apps.googleusercontent.com">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="Okey Defteri - 101 ve Okey Skor Asistanı">
+  <meta name="description" content="Okey Scoreboard - 101 and Okey Score Assistant">
 
   <!-- Material You Light & Dark Theme Color -->
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F7FBF1">
@@ -17,13 +19,13 @@
   <!-- iOS PWA Meta Tags & Icons -->
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="Okey Defteri">
+  <meta name="apple-mobile-web-app-title" content="Okey Scoreboard">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
 
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png" />
 
-  <title>Okey Defteri</title>
+  <title>Okey Scoreboard</title>
 
   <style>
     * {
@@ -48,7 +50,10 @@
       }
     }
 
+    html,
     body {
+      width: 100%;
+      height: 100%;
       background-color: var(--bg-color);
       margin: 0;
       padding: 0;
@@ -82,6 +87,7 @@
       font-weight: 700;
       letter-spacing: 0.04em;
       margin-bottom: 22px;
+      min-height: 1.5rem;
     }
 
     .spinner {
@@ -100,10 +106,130 @@
     }
   </style>
 
+  <link rel="manifest" href="manifest.json">
+</head>
+
+<body>
+  <!-- Yüklenme Ekranı (Flutter ilk karede otomatik kapanır) -->
+  <div id="loading-indicator">
+    <img id="loading-logo" src="icons/logo_transparent.png" alt="" class="logo-img"
+      onerror="this.onerror=null;this.src='icons/Icon-192.png';">
+    <div class="loading-text"></div>
+    <div class="spinner"></div>
+  </div>
+
   <script>
     (function () {
+      var FALLBACKS = {
+        eng: {
+          htmlLang: 'en',
+          name: 'Okey Scoreboard',
+          description: 'Okey Scoreboard - 101 and Okey Score Assistant'
+        },
+        tur: {
+          htmlLang: 'tr',
+          name: 'Okey Defteri',
+          description: 'Okey Defteri - 101 ve Okey Skor Asistanı'
+        }
+      };
+
+      function resolveLanguage() {
+        try {
+          var raw = localStorage.getItem('flutter.app_language');
+          if (raw !== null) {
+            var parsed = raw;
+            try {
+              parsed = JSON.parse(raw);
+            } catch (e) {
+              parsed = raw.replace(/^"|"$/g, '');
+            }
+            if (typeof parsed === 'string') {
+              var normalized = parsed.trim().toLowerCase();
+              if (normalized === 'tur' || normalized === 'tr' || normalized.indexOf('tr-') === 0) {
+                return 'tur';
+              }
+              if (normalized === 'eng' || normalized === 'en' || normalized.indexOf('en-') === 0) {
+                return 'eng';
+              }
+            }
+          }
+        } catch (e) {
+          // Tarayıcı depolama erişimi engellenirse tarayıcı diline geç
+        }
+
+        var browserLang = (navigator.language || navigator.userLanguage || '').toLowerCase();
+        if (browserLang === 'tr' || browserLang.indexOf('tr-') === 0) {
+          return 'tur';
+        }
+        return 'eng';
+      }
+
+      function applyMetadata(name, description, htmlLang) {
+        if (htmlLang) {
+          document.documentElement.lang = htmlLang;
+        }
+        if (name) {
+          document.title = name;
+          var textEl = document.querySelector('.loading-text');
+          if (textEl) textEl.textContent = name;
+          var logoEl = document.getElementById('loading-logo');
+          if (logoEl) logoEl.alt = name;
+          var appleTitleMeta = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+          if (appleTitleMeta) appleTitleMeta.content = name;
+        }
+        if (description) {
+          var descMeta = document.querySelector('meta[name="description"]');
+          if (descMeta) descMeta.content = description;
+        }
+      }
+
+      var resolvedLang = resolveLanguage();
+      var fallback = FALLBACKS[resolvedLang];
+
+      // Ağ isteğini beklemeden senkron uygula (yanlış dilde anlık parlamayı önler)
+      applyMetadata(fallback.name, fallback.description, fallback.htmlLang);
+
+      // JSON dosyasından güncel değerleri çekip uygula
+      var filePath = 'assets/assets/lang/' + resolvedLang + '.json';
+      if (typeof fetch === 'function') {
+        fetch(filePath)
+          .then(function (response) {
+            if (!response.ok) {
+              throw new Error('HTTP ' + response.status);
+            }
+            return response.json();
+          })
+          .then(function (data) {
+            var name = data && data.app && typeof data.app.name === 'string' && data.app.name.trim()
+              ? data.app.name
+              : fallback.name;
+            var description = data && data.about && typeof data.about.description === 'string' && data.about.description.trim()
+              ? data.about.description
+              : fallback.description;
+            applyMetadata(name, description, fallback.htmlLang);
+          })
+          .catch(function () {
+            applyMetadata(fallback.name, fallback.description, fallback.htmlLang);
+          });
+      }
+
+      var observer = null;
+      var fallbackTimer = null;
+
+      function cleanupListeners() {
+        if (observer) {
+          observer.disconnect();
+          observer = null;
+        }
+        if (fallbackTimer !== null) {
+          clearTimeout(fallbackTimer);
+          fallbackTimer = null;
+        }
+      }
+
       function hideLoader() {
         var loader = document.getElementById('loading-indicator');
+        cleanupListeners();
         if (!loader || loader.dataset.hiding === '1') return;
         loader.dataset.hiding = '1';
         loader.style.opacity = '0';
@@ -115,66 +241,33 @@
         }, 380);
       }
 
-      window.addEventListener('flutter-first-frame', hideLoader);
+      window.addEventListener('flutter-first-frame', hideLoader, { once: true });
 
-      try {
-        var savedLang = localStorage.getItem('flutter.app_language');
-        var resolvedLang = 'eng';
-        if (savedLang) {
-          resolvedLang = savedLang.replace(/"/g, '').trim();
-        }
-
-        // Dil dosyasından uygulama adını ve açıklamasını dinamik olarak çek
-        var filePath = 'assets/assets/lang/' + resolvedLang + '.json';
-        fetch(filePath)
-          .then(function (response) {
-            return response.json();
-          })
-          .then(function (data) {
-            if (data && data.app && data.app.name) {
-              document.title = data.app.name;
-              var textEl = document.querySelector('.loading-text');
-              if (textEl) textEl.textContent = data.app.name;
-            }
-            var descMeta = document.querySelector('meta[name="description"]');
-            if (descMeta && data.about && data.about.description) {
-              descMeta.content = data.about.description;
-            }
-          })
-          .catch(function () {
-            document.title = resolvedLang === 'tur' ? 'Okey Defteri' : 'Okey Notebook';
-          });
-
-        // FLT- fallback observer
-        var observer = new MutationObserver(function (mutations) {
+      // Yalnızca flutter-first-frame olayı gelmezse devreye giren yedek mekanizma
+      if (typeof MutationObserver === 'function') {
+        observer = new MutationObserver(function (mutations) {
           for (var m = 0; m < mutations.length; m++) {
             var added = mutations[m].addedNodes;
             for (var i = 0; i < added.length; i++) {
               var node = added[i];
-              if (node.nodeName && node.nodeName.startsWith('FLT-')) {
-                hideLoader();
-                observer.disconnect();
+              var tag = node.nodeName;
+              if (tag === 'FLUTTER-VIEW' || tag === 'FLT-GLASS-PANE') {
+                if (fallbackTimer === null) {
+                  fallbackTimer = setTimeout(hideLoader, 2000);
+                }
+                if (observer) {
+                  observer.disconnect();
+                  observer = null;
+                }
                 return;
               }
             }
           }
         });
         observer.observe(document.documentElement, { childList: true, subtree: true });
-      } catch (e) {
-        // Tarayıcı kısıtlamaları vb. nedeniyle erişim engellenirse sessizce geç
       }
     })();
   </script>
-  <link rel="manifest" href="manifest.json">
-</head>
-
-<body>
-  <!-- Yüklenme Ekranı (Flutter ilk karede otomatik kapanır) -->
-  <div id="loading-indicator">
-    <img src="icons/logo_transparent.png" alt="Okey Defteri" class="logo-img" onerror="this.src='icons/Icon-192.png'">
-    <div class="loading-text">Okey Defteri</div>
-    <div class="spinner"></div>
-  </div>
 
   <script src="flutter_bootstrap.js" async></script>
 </body>

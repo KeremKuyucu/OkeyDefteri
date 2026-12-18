@@ -1,11 +1,13 @@
 {
-    "name": "Okey Defteri",
-    "short_name": "Okey Defteri",
+    "name": "Okey Scoreboard",
+    "short_name": "Okey Score",
+    "lang": "en",
+    "dir": "ltr",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#101510",
-    "theme_color": "#2D6634",
-    "description": "Okey 101 ve Klasik Okey için akıllı puan hesaplama asistanı.",
+    "theme_color": "#2E7D32",
+    "description": "Smart score tracking assistant for Okey 101 and Classic Okey.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
