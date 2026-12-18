@@ -1,80 +1,120 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Tüm reklam işlemlerini merkezi olarak yöneten servis.
 /// Sadece Android platformunda çalışacak şekilde yapılandırılmıştır.
 class AdService {
   AdService._();
 
-  // AdMob Reklam Birimi Kimlikleri (Yalnızca Android)
-  static const String bannerAdUnitId = 'ca-app-pub-4674396016131447/7054889708';
-  static const String interstitialAdUnitId = 'ca-app-pub-4674396016131447/8600025809';
+  // AdMob Reklam Birimi Kimlikleri (Yalnızca Android - Üretim)
+  static const String _prodBannerAdUnitId =
+      'ca-app-pub-4674396016131447/7054889708';
+  static const String _prodInterstitialAdUnitId =
+      'ca-app-pub-4674396016131447/8600025809';
+
+  // Google Android örnek test kimlikleri (debug ve profile derlemeleri için)
+  static const String _testBannerAdUnitId =
+      'ca-app-pub-3940256099942544/6300978111';
+  static const String _testInterstitialAdUnitId =
+      'ca-app-pub-3940256099942544/1033173712';
+
+  static const String bannerAdUnitId = kReleaseMode
+      ? _prodBannerAdUnitId
+      : _testBannerAdUnitId;
+  static const String interstitialAdUnitId = kReleaseMode
+      ? _prodInterstitialAdUnitId
+      : _testInterstitialAdUnitId;
 
   /// Reklamların sadece Android platformunda çalışmasını sağlar
   static bool get isSupported =>
       !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
+  /// MobileAds.instance.initialize() başarıyla tamamlandığında true olur
+  static final ValueNotifier<bool> isInitializedNotifier = ValueNotifier<bool>(
+    false,
+  );
+
   static InterstitialAd? _interstitialAd;
   static bool _isLoadingInterstitial = false;
   static bool _isMobileAdsInitialized = false;
+  static Future<void>? _initFuture;
 
-  /// Reklam servisini, UMP rıza akışını ve hedeflenmiş reklam yapılandırmasını başlatır
+  /// Reklam servisini, yaş kısıtlama sinyalini ve UMP rıza akışını başlatır
   static Future<void> init() async {
     if (!isSupported) return;
     try {
-      // Hedeflenmiş / kişiselleştirilmiş reklamların kısıtlanmaması için çocuk ve yaş ayarlarını yapılandır
       await MobileAds.instance.updateRequestConfiguration(
         RequestConfiguration(
-          tagForChildDirectedTreatment: TagForChildDirectedTreatment.no,
-          tagForUnderAgeOfConsent: TagForUnderAgeOfConsent.no,
+          ageRestrictedTreatment: AgeRestrictedTreatment.unspecified,
         ),
       );
 
-      // Google UMP (User Messaging Platform) rıza formu ve hedeflenmiş reklam izni akışı
+      // Google UMP (User Messaging Platform) rıza formu ve izin akışı
       final params = ConsentRequestParameters();
       ConsentInformation.instance.requestConsentInfoUpdate(
         params,
         () async {
-          ConsentForm.loadAndShowConsentFormIfRequired((loadAndShowError) async {
+          ConsentForm.loadAndShowConsentFormIfRequired((
+            FormError? loadAndShowError,
+          ) async {
             if (loadAndShowError != null) {
-              debugPrint('AdService: Rıza formu hatası: ${loadAndShowError.message}');
+              debugPrint(
+                'AdService: Rıza formu hatası: ${loadAndShowError.message}',
+              );
             }
-            if (await ConsentInformation.instance.canRequestAds()) {
-              await _initializeMobileAds();
-            }
+            await _initializeIfAllowed();
           });
         },
         (FormError error) async {
-          debugPrint('AdService: Rıza bilgi güncelleme hatası: ${error.message}');
-          // Ağ veya rıza servisi hatasında yine de SDK'yı başlat
-          await _initializeMobileAds();
+          debugPrint(
+            'AdService: Rıza bilgi güncelleme hatası: ${error.message}',
+          );
+          await _initializeIfAllowed();
         },
       );
 
-      // Önceden izin verilmişse veya izin gerekmiyorsa doğrudan başlat
+      // Önceki oturumdan rıza verilmişse veya rıza gerekmiyorsa doğrudan başlat
+      await _initializeIfAllowed();
+    } catch (e) {
+      debugPrint('AdService: init hatası: $e');
+      await _initializeIfAllowed();
+    }
+  }
+
+  static Future<void> _initializeIfAllowed() async {
+    try {
       if (await ConsentInformation.instance.canRequestAds()) {
         await _initializeMobileAds();
       }
     } catch (e) {
-      debugPrint('AdService: init hatası: $e');
-      await _initializeMobileAds();
+      debugPrint('AdService: canRequestAds hatası: $e');
     }
   }
 
-  static Future<void> _initializeMobileAds() async {
-    if (_isMobileAdsInitialized) return;
-    _isMobileAdsInitialized = true;
-    try {
-      await MobileAds.instance.initialize();
-      loadInterstitialAd();
-    } catch (e) {
-      debugPrint('AdService: MobileAds initialize hatası: $e');
-    }
+  static Future<void> _initializeMobileAds() {
+    if (_isMobileAdsInitialized) return Future.value();
+
+    return _initFuture ??= () async {
+      try {
+        await MobileAds.instance.initialize();
+        _isMobileAdsInitialized = true;
+        isInitializedNotifier.value = true;
+        loadInterstitialAd();
+      } catch (e) {
+        debugPrint('AdService: MobileAds initialize hatası: $e');
+        _initFuture = null;
+      }
+    }();
   }
 
   /// Kullanıcının hedeflenmiş reklam ve gizlilik tercihlerini açar
-  static void showPrivacyOptionsForm(BuildContext context) {
+  static void showPrivacyOptionsForm(
+    BuildContext context, {
+    String? errorMessage,
+  }) {
     if (!isSupported) return;
     try {
       ConsentForm.showPrivacyOptionsForm((FormError? formError) {
@@ -83,7 +123,7 @@ class AdService {
           if (context.mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text(formError.message),
+                content: Text(errorMessage ?? formError.message),
                 behavior: SnackBarBehavior.floating,
               ),
             );
@@ -99,7 +139,12 @@ class AdService {
 
   /// Geçiş reklamını arka planda önceden yükler
   static void loadInterstitialAd() {
-    if (!isSupported || _isLoadingInterstitial || _interstitialAd != null) return;
+    if (!isSupported ||
+        !_isMobileAdsInitialized ||
+        _isLoadingInterstitial ||
+        _interstitialAd != null) {
+      return;
+    }
 
     _isLoadingInterstitial = true;
     try {
@@ -136,28 +181,38 @@ class AdService {
 
     final ad = _interstitialAd!;
     _interstitialAd = null;
+    unawaited(_presentInterstitial(ad, onDismissed));
+  }
+
+  static Future<void> _presentInterstitial(
+    InterstitialAd ad,
+    VoidCallback onDismissed,
+  ) async {
+    var isCompleted = false;
+    void finish() {
+      if (isCompleted) return;
+      isCompleted = true;
+      ad.dispose();
+      try {
+        onDismissed();
+      } finally {
+        loadInterstitialAd();
+      }
+    }
+
+    ad.fullScreenContentCallback = FullScreenContentCallback(
+      onAdDismissedFullScreenContent: (_) => finish(),
+      onAdFailedToShowFullScreenContent: (_, error) {
+        debugPrint('AdService: InterstitialAd failed to show: $error');
+        finish();
+      },
+    );
 
     try {
-      ad.fullScreenContentCallback = FullScreenContentCallback(
-        onAdDismissedFullScreenContent: (ad) {
-          ad.dispose();
-          onDismissed();
-          loadInterstitialAd();
-        },
-        onAdFailedToShowFullScreenContent: (ad, error) {
-          debugPrint('AdService: InterstitialAd failed to show: $error');
-          ad.dispose();
-          onDismissed();
-          loadInterstitialAd();
-        },
-      );
-
-      ad.show();
+      await ad.show();
     } catch (e) {
       debugPrint('AdService: InterstitialAd show hatası: $e');
-      ad.dispose();
-      onDismissed();
-      loadInterstitialAd();
+      finish();
     }
   }
 
