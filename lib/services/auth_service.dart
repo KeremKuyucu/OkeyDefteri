@@ -5,14 +5,14 @@ import 'localization_service.dart';
 class AuthService {
   static final SupabaseClient _supabase = Supabase.instance.client;
 
-  /// Web: localhost (debug/dev) veya okey.keremkuyucu.com.tr (production)
+  /// Web: localhost (debug/dev) veya okey.kuyucu.dev (production)
   /// Mobile: com.keremkuyucu.okeydefteri deep link scheme
   static String get redirectUrl {
     if (kIsWeb) {
       if (kDebugMode || Uri.base.host.contains('localhost')) {
         return 'http://localhost:3000/';
       }
-      return 'https://okey.keremkuyucu.com.tr/';
+      return 'https://okey.kuyucu.dev/';
     }
     return 'com.keremkuyucu.okeydefteri://login-callback/';
   }

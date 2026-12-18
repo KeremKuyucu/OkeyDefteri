@@ -63,8 +63,8 @@ class DeveloperInfo {
                   context: dialogContext,
                   icon: Icons.email_outlined,
                   title: Localization.t('about.contact'),
-                  subtitle: 'contact@keremkuyucu.com.tr',
-                  url: 'mailto:contact@keremkuyucu.com.tr',
+                  subtitle: 'contact@kuyucu.dev',
+                  url: 'mailto:contact@kuyucu.dev',
                 ),
                 const Divider(height: 24),
                 Text(
