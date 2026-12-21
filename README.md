@@ -46,18 +46,18 @@ A modern Flutter score-keeping app for physical **101 Okey**, **Classic Okey**, 
 ### ➕ Comprehensive Score Types
 | Penalty / Finish | Points |
 |---|---|
-| İşlek Attı (Threw Islek) | +101 |
-| Okey Attı (Threw Okey) | +101 |
-| Okeyini Aldılar (Okey Taken) | +101 |
-| Yanlış El Açtı (Wrong Hand) | +101 |
-| Açamadı (Couldn't Open) | +202 |
-| Attığı Taşı Aldılar (Thrown Tile Taken) | Tile (1–13) × 10 (× 20 if receiver is Double) |
-| Elde Kalan Taşlar (Tiles Left) | Manual or Tile Calculator |
-| Normal / Elden / Okey Finish | −101 / −202 |
-| Okey + Elden Finish | −404 (2× bonus) |
+| Discarded Playable Tile (Islek) | +101 |
+| Discarded Okey | +101 |
+| Okey Taken | +101 |
+| Wrong Hand Opened | +101 |
+| Couldn't Open | +202 |
+| Thrown Tile Taken | Tile (1–13) × 10 (× 20 if receiver is Double) |
+| Tiles Left in Hand | Manual or Tile Calculator |
+| Normal / Hand / Okey Finish | −101 / −202 |
+| Okey + Hand Finish | −404 (2× bonus) |
 
 ### 🧮 Smart Tile Calculator
-Tap tiles **1–13** to sum remaining hand points, remove individual tiles via chips, and toggle the **Çiftli (Double ×2)** modifier on a player card with subtle haptic feedback.
+Tap tiles **1–13** to sum remaining hand points, remove individual tiles via chips, and toggle the **Double (×2)** modifier on a player card with subtle haptic feedback.
 
 ### 📊 Career, Statistics & Match Archive
 - **Career Profiles:** Long-term player records tracking total wins, win rate, and average score.
