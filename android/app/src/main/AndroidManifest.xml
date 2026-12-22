@@ -1,8 +1,19 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.VIBRATE"/>
     <!-- Hedeflenmiş / Kişiselleştirilmiş reklamlar için Google Reklam Kimliği (AD_ID) izni -->
     <uses-permission android:name="com.google.android.gms.permission.AD_ID"/>
+    <!-- Kamerayla taş tarama (isteğe bağlı; kamerasız cihazlar Play Store'da filtrelenmez) -->
+    <uses-permission android:name="android.permission.CAMERA"/>
+    <uses-feature android:name="android.hardware.camera" android:required="false"/>
+    <uses-feature android:name="android.hardware.camera.any" android:required="false" tools:replace="android:required"/>
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false"/>
+    <!-- Kamera eklentisi video kaydı için ekler; uygulama ses kaydetmez -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" tools:node="remove"/>
+    <!-- Kamera eklentisi fotoğraf kaydı için ekler; uygulama dosya kaydetmez -->
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" tools:node="remove"/>
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" tools:node="remove"/>
     <application
         android:label="@string/app_name"
         android:name="${applicationName}"

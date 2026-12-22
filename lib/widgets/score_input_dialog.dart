@@ -5,17 +5,22 @@ import '../models/game_models.dart';
 import '../services/localization_service.dart';
 import '../services/settings_service.dart';
 import '../theme/app_theme.dart';
+import 'tile_scanner_gate.dart';
 
 class CalculatorDialog extends StatefulWidget {
   final String title;
   final bool isAmericano;
   final int? cantOpenPoints;
 
+  /// Hesaplayıcı açıldığında hazır gelen taşlar (örn. kamera taramasından)
+  final List<int>? initialNumbers;
+
   const CalculatorDialog({
     super.key,
     required this.title,
     this.isAmericano = false,
     this.cantOpenPoints,
+    this.initialNumbers,
   });
 
   static Future<int?> show(
@@ -23,6 +28,7 @@ class CalculatorDialog extends StatefulWidget {
     required String title,
     bool isAmericano = false,
     int? cantOpenPoints,
+    List<int>? initialNumbers,
   }) {
     return showModalBottomSheet<int>(
       context: context,
@@ -33,6 +39,7 @@ class CalculatorDialog extends StatefulWidget {
         title: title,
         isAmericano: isAmericano,
         cantOpenPoints: cantOpenPoints,
+        initialNumbers: initialNumbers,
       ),
     );
   }
@@ -42,7 +49,7 @@ class CalculatorDialog extends StatefulWidget {
 }
 
 class _CalculatorDialogState extends State<CalculatorDialog> {
-  final List<int> _numbers = [];
+  late final List<int> _numbers = [...?widget.initialNumbers];
 
   int get _total => _numbers.fold(0, (sum, n) => sum + n);
 
@@ -57,6 +64,12 @@ class _CalculatorDialogState extends State<CalculatorDialog> {
     setState(() {
       _numbers.add(value);
     });
+  }
+
+  Future<void> _scanWithCamera() async {
+    final tiles = await TileScannerGate.scan(context);
+    if (tiles == null || !mounted) return;
+    setState(() => _numbers.addAll(tiles));
   }
 
   void _removeLastNumber() {
@@ -205,6 +218,15 @@ class _CalculatorDialogState extends State<CalculatorDialog> {
               ],
             ),
             const SizedBox(height: 12),
+
+            if (TileScannerGate.isSupported) ...[
+              FilledButton.tonalIcon(
+                onPressed: _scanWithCamera,
+                icon: const Icon(Icons.photo_camera_rounded),
+                label: Text(Localization.t('scanner.scan_button')),
+              ),
+              const SizedBox(height: 12),
+            ],
 
             // Hızlı bonus / açamadı kısayolları
             if (widget.isAmericano || widget.cantOpenPoints != null) ...[
@@ -676,6 +698,29 @@ class _ScoreInputDialogState extends State<ScoreInputDialog> {
                     onTap: () => Navigator.pop(sheetCtx, 'manual'),
                   ),
                 ),
+                if (TileScannerGate.isSupported) ...[
+                  const SizedBox(height: 10),
+                  Card.filled(
+                    color: colorScheme.surfaceContainerHigh,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(18),
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: ListTile(
+                      leading: Icon(
+                        Icons.photo_camera_rounded,
+                        color: colorScheme.primary,
+                      ),
+                      title: Text(
+                        Localization.t('scanner.scan_button'),
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                      subtitle: Text(Localization.t('scanner.method_desc')),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () => Navigator.pop(sheetCtx, 'camera'),
+                    ),
+                  ),
+                ],
               ],
             ),
           );
@@ -684,11 +729,17 @@ class _ScoreInputDialogState extends State<ScoreInputDialog> {
 
       if (choice == null) return;
 
-      if (choice == 'calculator') {
+      if (choice == 'calculator' || choice == 'camera') {
         if (!mounted) return;
+        List<int>? scannedTiles;
+        if (choice == 'camera') {
+          scannedTiles = await TileScannerGate.scan(context);
+          if (scannedTiles == null || !mounted) return;
+        }
         final calcResult = await CalculatorDialog.show(
           context,
           title: Localization.t('game.calc_title'),
+          initialNumbers: scannedTiles,
         );
         if (calcResult != null && mounted) {
           _addScore(type, manualPoints: calcResult);

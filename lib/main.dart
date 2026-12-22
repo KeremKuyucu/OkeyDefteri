@@ -7,6 +7,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'screens/home_screen.dart';
 import 'services/ad_service.dart';
 import 'services/localization_service.dart';
+import 'services/purchase_service.dart';
 import 'services/settings_service.dart';
 import 'services/telemetry_service.dart';
 import 'theme/app_theme.dart';
@@ -38,6 +39,7 @@ void main() async {
   };
 
   await SettingsService.init();
+  await PurchaseService.init();
   await AdService.init();
   await Supabase.initialize(
     url: 'https://brgwnlbgasameiuuoxte.supabase.co',

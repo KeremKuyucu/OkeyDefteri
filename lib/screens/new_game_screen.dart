@@ -27,6 +27,7 @@ class _NewGameScreenState extends State<NewGameScreen> {
   final _player3Controller = TextEditingController();
   final _player4Controller = TextEditingController();
   GameMode _selectedMode = GameMode.okey101;
+  bool _isKatlamali = false;
 
   @override
   void initState() {
@@ -75,6 +76,9 @@ class _NewGameScreenState extends State<NewGameScreen> {
       id: nowMs.toString(),
       createdAt: DateTime.now(),
       gameMode: _selectedMode,
+      rules: GameRules(
+        isKatlamali: _selectedMode == GameMode.okey101 && _isKatlamali,
+      ),
       team1: Team(
         id: 'team1_$nowMs',
         name: t1.isNotEmpty ? t1 : Localization.t('new_game.team_1'),
@@ -165,6 +169,36 @@ class _NewGameScreenState extends State<NewGameScreen> {
                 selectedMode: _selectedMode,
                 onModeChanged: (mode) => setState(() => _selectedMode = mode),
               ),
+              if (_selectedMode == GameMode.okey101) ...[
+                const SizedBox(height: 10),
+                Card.filled(
+                  color: colorScheme.surfaceContainerLow,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: SwitchListTile(
+                    secondary: Icon(
+                      Icons.trending_up_rounded,
+                      color: colorScheme.primary,
+                    ),
+                    title: Text(
+                      Localization.t('katlamali.mode_title'),
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    subtitle: Text(
+                      Localization.t('katlamali.mode_desc'),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    value: _isKatlamali,
+                    onChanged: (value) => setState(() => _isKatlamali = value),
+                  ),
+                ),
+              ],
               const SizedBox(height: 20),
 
               // Takım 1

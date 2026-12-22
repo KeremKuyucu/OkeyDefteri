@@ -69,6 +69,9 @@ class AmericanoRound {
 
 /// Masa kuralları ve puan çarpanları
 class GameRules {
+  /// Katlamalı modda her turun başlangıç (ve en düşük) açma barajı
+  static const int baseKatlamaliThreshold = 101;
+
   final bool isKatlamali;
   final int penaltyPoints; // Standart 101
   final int cantOpenPoints; // Standart 202
@@ -81,7 +84,7 @@ class GameRules {
     this.penaltyPoints = 101,
     this.cantOpenPoints = 202,
     this.finishPoints = -101,
-    this.currentKatlamaliThreshold = 101,
+    this.currentKatlamaliThreshold = baseKatlamaliThreshold,
     this.targetScore,
   });
 
@@ -123,7 +126,8 @@ class GameRules {
       penaltyPoints: json['penaltyPoints'] ?? 101,
       cantOpenPoints: json['cantOpenPoints'] ?? 202,
       finishPoints: json['finishPoints'] ?? -101,
-      currentKatlamaliThreshold: json['currentKatlamaliThreshold'] ?? 101,
+      currentKatlamaliThreshold:
+          json['currentKatlamaliThreshold'] ?? baseKatlamaliThreshold,
       targetScore: json['targetScore'] as int?,
     );
   }

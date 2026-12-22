@@ -130,7 +130,8 @@ flutter analyze
 ## 📦 Releases
 
 - **Google Play:** [Okey Defteri on Google Play Store](https://play.google.com/store/apps/details?id=com.keremkuyucu.okey_defteri)
-- **GitHub Releases:** Automated builds for GitHub Releases, Vercel (web), and Google Play Console via GitHub Actions on version tags.
+- **Testing:** Pushing a `v*` tag builds the app and publishes it to the Google Play internal track, a Vercel preview, and a GitHub pre-release.
+- **Production:** Run the **Promote to Production** workflow in GitHub Actions with the tested tag to release that build on Google Play, the live web app, and GitHub.
 
 ---
 

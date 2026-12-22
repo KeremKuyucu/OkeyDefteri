@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import '../services/ad_service.dart';
+import '../services/purchase_service.dart';
 
 class AdBannerWidget extends StatefulWidget {
   const AdBannerWidget({super.key});
@@ -17,6 +18,23 @@ class _AdBannerWidgetState extends State<AdBannerWidget> {
   void initState() {
     super.initState();
     _loadAd();
+    PurchaseService.isProNotifier.addListener(_onProChanged);
+  }
+
+  void _onProChanged() {
+    if (!AdService.isAdsDisabled) {
+      _loadAd();
+      return;
+    }
+    final ad = _bannerAd;
+    setState(() {
+      _bannerAd = null;
+      _isLoaded = false;
+    });
+    // AdWidget ağaçtan çıktıktan sonra serbest bırak
+    if (ad != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => ad.dispose());
+    }
   }
 
   void _loadAd() {
@@ -43,6 +61,7 @@ class _AdBannerWidgetState extends State<AdBannerWidget> {
 
   @override
   void dispose() {
+    PurchaseService.isProNotifier.removeListener(_onProChanged);
     _bannerAd?.dispose();
     super.dispose();
   }
@@ -53,16 +72,23 @@ class _AdBannerWidgetState extends State<AdBannerWidget> {
       return const SizedBox.shrink();
     }
 
-    if (_bannerAd != null && _isLoaded) {
-      return Container(
-        width: _bannerAd!.size.width.toDouble(),
-        height: _bannerAd!.size.height.toDouble(),
-        alignment: Alignment.center,
-        child: AdWidget(ad: _bannerAd!),
-      );
-    }
+    return ValueListenableBuilder<bool>(
+      valueListenable: PurchaseService.isProNotifier,
+      builder: (context, isPro, _) {
+        if (isPro) return const SizedBox.shrink();
 
-    // Reklam henüz yüklenmediğinde boşluk koruyucu
-    return const SizedBox(height: 50, width: double.infinity);
+        if (_bannerAd != null && _isLoaded) {
+          return Container(
+            width: _bannerAd!.size.width.toDouble(),
+            height: _bannerAd!.size.height.toDouble(),
+            alignment: Alignment.center,
+            child: AdWidget(ad: _bannerAd!),
+          );
+        }
+
+        // Reklam henüz yüklenmediğinde boşluk koruyucu
+        return const SizedBox(height: 50, width: double.infinity);
+      },
+    );
   }
 }

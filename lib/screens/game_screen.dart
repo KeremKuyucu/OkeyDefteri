@@ -12,6 +12,7 @@ import '../theme/app_theme.dart';
 import '../widgets/ad_banner_widget.dart';
 import '../widgets/bulk_round_end_dialog.dart';
 import '../widgets/game_share_card.dart';
+import '../widgets/katlamali_threshold_bar.dart';
 import '../widgets/normal_okey_round_end_dialog.dart';
 import '../widgets/player_card.dart';
 import '../widgets/score_input_dialog.dart';
@@ -431,9 +432,33 @@ class _GameScreenState extends State<GameScreen> {
     _saveGame();
   }
 
+  bool get _showKatlamaliBar => !_game.isNormalOkey && _game.rules.isKatlamali;
+
+  /// Baraj değişikliklerinin tek geçiş noktası: geri bildirim + kalıcı kayıt
+  void _changeKatlamaliThreshold(VoidCallback change) {
+    if (_game.isFinished) return;
+    AudioVibrationService.playClickSound();
+    AudioVibrationService.vibrate();
+    setState(change);
+    _saveGame();
+  }
+
+  Future<void> _enterOpenedHand() async {
+    if (_game.isFinished) return;
+    final entered = await KatlamaliOpenedHandDialog.show(
+      context,
+      currentThreshold: _game.rules.currentKatlamaliThreshold,
+    );
+    if (entered == null || !mounted) return;
+    _changeKatlamaliThreshold(
+      () => _game.updateKatlamaliThreshold(entered + 1),
+    );
+  }
+
   void _advanceRound() {
     setState(() {
       _game.currentRound++;
+      if (_game.rules.isKatlamali) _game.resetKatlamaliThreshold();
       for (final p in _game.allPlayers) {
         p.isCiftliGidiyor = false;
       }
@@ -488,6 +513,9 @@ class _GameScreenState extends State<GameScreen> {
                     p.isCiftliGidiyor = false;
                   }
                   _game.currentRound = prevRound;
+                  if (_game.rules.isKatlamali) {
+                    _game.resetKatlamaliThreshold();
+                  }
                 });
                 _saveGame();
                 Navigator.pop(ctx);
@@ -667,6 +695,24 @@ class _GameScreenState extends State<GameScreen> {
               isHigherBetter: _game.isNormalOkey,
             ),
             const SizedBox(height: 4),
+            if (_showKatlamaliBar)
+              KatlamaliThresholdBar(
+                threshold: _game.rules.currentKatlamaliThreshold,
+                isReadOnly: _game.isFinished,
+                onIncrement: () => _changeKatlamaliThreshold(
+                  () => _game.updateKatlamaliThreshold(
+                    _game.rules.currentKatlamaliThreshold + 1,
+                  ),
+                ),
+                onDecrement: () => _changeKatlamaliThreshold(
+                  () => _game.setKatlamaliThreshold(
+                    _game.rules.currentKatlamaliThreshold - 1,
+                  ),
+                ),
+                onReset: () =>
+                    _changeKatlamaliThreshold(_game.resetKatlamaliThreshold),
+                onEnterOpenedHand: _enterOpenedHand,
+              ),
             Expanded(child: _buildGameTable(context)),
             const AdBannerWidget(),
           ],
