@@ -222,7 +222,7 @@
     "price_unavailable": "Fiyat, Google Play ekranında gösterilir",
     "restore": "Satın Alımları Geri Yükle",
     "watch_ad": "Reklam İzle ve +{0} Tarama Hakkı Kazan",
-    "credits_left": "Kalan tarama hakkı: {0}",
+    "credits_left": "Kalan tarama hakkı: {0}. Hak yalnızca taşlar aktarılınca düşer.",
     "continue_to_scan": "Taramaya Devam Et",
     "purchase_success": "Pro paketiniz etkinleştirildi!",
     "purchase_pending": "Ödemeniz onay bekliyor. Onaylandığında Pro otomatik açılır.",
@@ -235,6 +235,22 @@
     "reward_earned": "Tarama hakkı kazandınız!",
     "reward_closed_early": "Reklam sonuna kadar izlenmediği için hak kazanılmadı.",
     "reward_unavailable": "Şu anda gösterilecek reklam yok. Lütfen biraz sonra tekrar deneyin."
+  },
+  "scanner": {
+    "title": "Taşları Tara",
+    "scan_button": "Kamerayla Tara",
+    "method_desc": "Kalan taşları kamerayla otomatik tanı",
+    "hint": "Taşları iyi aydınlatılmış ve düz duracak şekilde kadraja alın. Yanlış okunan taşa dokunarak silebilirsiniz.",
+    "freeze": "Dondur",
+    "transfer": "Hesaplayıcıya Aktar",
+    "retry": "Tekrar Dene",
+    "torch_on": "Flaşı aç",
+    "torch_off": "Flaşı kapat",
+    "torch_unavailable": "Bu cihazda flaş kullanılamıyor.",
+    "unsupported": "Bu özellik yalnızca Android cihazlarda kamera ile kullanılabilir.",
+    "error_permission": "Taşları taramak için kamera izni gerekli. İzin penceresi açılmıyorsa cihaz ayarlarından kamera iznini verin.",
+    "error_no_camera": "Bu cihazda kullanılabilir kamera bulunamadı.",
+    "error_camera": "Kamera başlatılamadı. Başka bir uygulama kullanıyor olabilir."
   },
   "past_games": {
     "title": "Geçmiş Oyunlar",

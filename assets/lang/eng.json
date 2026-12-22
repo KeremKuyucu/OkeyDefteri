@@ -228,7 +228,7 @@
     "price_unavailable": "The price is shown on the Google Play screen",
     "restore": "Restore Purchases",
     "watch_ad": "Watch an Ad for +{0} Scan",
-    "credits_left": "Scans left: {0}",
+    "credits_left": "Scans left: {0}. A scan is only used when tiles are sent to the calculator.",
     "continue_to_scan": "Continue to Scanner",
     "purchase_success": "Pro is now active!",
     "purchase_pending": "Your payment is awaiting approval. Pro unlocks automatically once it is approved.",
@@ -241,6 +241,22 @@
     "reward_earned": "You earned a scan!",
     "reward_closed_early": "The ad was closed early, so no scan was earned.",
     "reward_unavailable": "No ad is available right now. Please try again later."
+  },
+  "scanner": {
+    "title": "Scan Tiles",
+    "scan_button": "Scan with Camera",
+    "method_desc": "Recognize remaining tiles automatically",
+    "hint": "Frame the tiles upright and in good light. Tap a misread tile to remove it.",
+    "freeze": "Freeze",
+    "transfer": "Send to Calculator",
+    "retry": "Try Again",
+    "torch_on": "Turn flash on",
+    "torch_off": "Turn flash off",
+    "torch_unavailable": "Flash is not available on this device.",
+    "unsupported": "This feature is only available with the camera on Android devices.",
+    "error_permission": "Camera permission is needed to scan tiles. If no prompt appears, allow the camera in your device settings.",
+    "error_no_camera": "No usable camera was found on this device.",
+    "error_camera": "The camera could not be started. Another app may be using it."
   },
   "past_games": {
     "title": "Past Games",

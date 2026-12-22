@@ -25,6 +25,8 @@ dependencies:
   material_ui: ^1.14.0
   in_app_purchase: ^3.3.2
   in_app_purchase_android: ^0.5.5
+  camera: ^0.12.2
+  google_mlkit_text_recognition: ^1.0.3
 
 dev_dependencies:
   flutter_test:
@@ -32,6 +34,7 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   flutter_launcher_icons: ^0.14.4
   in_app_purchase_platform_interface: ^1.4.1
+  camera_platform_interface: ^2.15.1
 
 flutter_launcher_icons:
   android: "ic_launcher"
