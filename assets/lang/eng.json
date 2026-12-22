@@ -199,6 +199,20 @@
     "desc_normal_okey": "Classic",
     "quick_select_players": "Quick Select Players"
   },
+  "katlamali": {
+    "mode_title": "Progressive Opening",
+    "mode_desc": "After each opened hand, the opening threshold rises to 1 above it (open with 104 and it becomes 105). Resets to 101 every round.",
+    "threshold_label": "Opening Threshold",
+    "increase": "Raise threshold by 1",
+    "decrease": "Lower threshold by 1",
+    "reset": "Reset threshold to 101",
+    "enter_opened": "Enter opened hand points",
+    "dialog_title": "Enter Opened Hand Points",
+    "dialog_desc": "The new threshold will be 1 above the points you enter.",
+    "opened_points": "Opened hand points",
+    "error_required": "Enter a valid number of points",
+    "error_too_low": "The current threshold is {0}. Enter at least {0}."
+  },
   "past_games": {
     "title": "Past Games",
     "delete_game": "Delete Game",

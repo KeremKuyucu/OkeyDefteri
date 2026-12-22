@@ -193,6 +193,20 @@
     "desc_101": "Klasik • Takım",
     "desc_normal_okey": "Düz Okey"
   },
+  "katlamali": {
+    "mode_title": "Katlamalı Mod",
+    "mode_desc": "Açılan her elden sonra açma barajı, o elin 1 puan üstüne çıkar (104 ile açılırsa yeni baraj 105). Her turda 101'e döner.",
+    "threshold_label": "Açma Barajı",
+    "increase": "Barajı 1 artır",
+    "decrease": "Barajı 1 azalt",
+    "reset": "Barajı 101'e sıfırla",
+    "enter_opened": "Açılan el puanını gir",
+    "dialog_title": "Açılan El Puanını Gir",
+    "dialog_desc": "Yeni baraj, girdiğiniz puanın 1 fazlası olur.",
+    "opened_points": "Açılan el puanı",
+    "error_required": "Geçerli bir puan girin",
+    "error_too_low": "Güncel baraj {0}. En az {0} girmelisiniz."
+  },
   "past_games": {
     "title": "Geçmiş Oyunlar",
     "delete_game": "Oyunu Sil",

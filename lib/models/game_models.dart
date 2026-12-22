@@ -168,9 +168,17 @@ class Game {
     }
   }
 
+  /// Katlamalı barajını doğrudan ayarla (yanlış girişi düzeltmek için düşürülebilir).
+  /// Değer hiçbir zaman başlangıç barajının (101) altına inmez.
+  void setKatlamaliThreshold(int value) {
+    rules.currentKatlamaliThreshold = value < GameRules.baseKatlamaliThreshold
+        ? GameRules.baseKatlamaliThreshold
+        : value;
+  }
+
   /// Yeni tura geçerken katlamalı barajını sıfırla
   void resetKatlamaliThreshold() {
-    rules.currentKatlamaliThreshold = 101;
+    rules.currentKatlamaliThreshold = GameRules.baseKatlamaliThreshold;
   }
 
   Map<String, dynamic> toJson() => {
