@@ -17,7 +17,7 @@ class AdService {
   static const String _prodInterstitialAdUnitId =
       'ca-app-pub-4674396016131447/8600025809';
   static const String _prodRewardedAdUnitId =
-      'ca-app-pub-4674396016131447/REPLACE_WITH_REWARDED_AD_UNIT_ID'; // TODO(admob): AdMob panelinden Rewarded Ad Unit ID ekle
+      'ca-app-pub-4674396016131447/2428110258';
 
   // Google Android örnek test kimlikleri (debug ve profile derlemeleri için)
   static const String _testBannerAdUnitId =
