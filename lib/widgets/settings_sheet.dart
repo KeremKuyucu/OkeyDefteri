@@ -3,9 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import '../main.dart';
 import '../services/ad_service.dart';
 import '../services/localization_service.dart';
+import '../services/purchase_service.dart';
 import '../services/settings_service.dart';
 import '../theme/app_theme.dart';
 import 'developer_info.dart';
+import 'pro_upgrade_sheet.dart';
 
 class SettingsSheet extends StatefulWidget {
   const SettingsSheet({super.key});
@@ -108,6 +110,12 @@ class _SettingsSheetState extends State<SettingsSheet> {
                   ),
                 ),
                 const SizedBox(height: 16),
+
+                // ── Okey Defteri Pro (yalnızca Android) ──
+                if (PurchaseService.isSupported) ...[
+                  const _ProCard(),
+                  const SizedBox(height: 20),
+                ],
 
                 // ── Görünüm / Tema Bölümü ──
                 _SectionLabel(label: Localization.t('settings.appearance')),
@@ -373,6 +381,108 @@ class _SettingsSheetState extends State<SettingsSheet> {
           },
         );
       },
+    );
+  }
+}
+
+class _ProCard extends StatefulWidget {
+  const _ProCard();
+
+  @override
+  State<_ProCard> createState() => _ProCardState();
+}
+
+class _ProCardState extends State<_ProCard> {
+  bool _isRestoring = false;
+  String? _restoreMessage;
+
+  Future<void> _restore() async {
+    setState(() {
+      _isRestoring = true;
+      _restoreMessage = null;
+    });
+    final result = await PurchaseService.restorePurchases();
+    if (!mounted) return;
+    setState(() {
+      _isRestoring = false;
+      _restoreMessage = Localization.t(switch (result) {
+        ProRestoreResult.restored => 'pro.restore_found',
+        ProRestoreResult.pending => 'pro.purchase_pending',
+        ProRestoreResult.notFound => 'pro.restore_not_found',
+        ProRestoreResult.unavailable => 'pro.store_unavailable',
+        ProRestoreResult.error => 'pro.restore_error',
+      });
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
+    return ValueListenableBuilder<bool>(
+      valueListenable: PurchaseService.isProNotifier,
+      builder: (context, isPro, _) => Card.filled(
+        color: colorScheme.primaryContainer,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(22),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          children: [
+            ListTile(
+              leading: Icon(
+                Icons.workspace_premium_rounded,
+                color: colorScheme.onPrimaryContainer,
+              ),
+              title: Text(
+                Localization.t('pro.title'),
+                style: theme.textTheme.titleMedium?.copyWith(
+                  color: colorScheme.onPrimaryContainer,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              subtitle: Text(
+                Localization.t(
+                  isPro ? 'pro.active_desc' : 'pro.settings_subtitle',
+                ),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: colorScheme.onPrimaryContainer.withValues(alpha: 0.8),
+                ),
+              ),
+              trailing: isPro
+                  ? const ProActiveBadge()
+                  : Icon(
+                      Icons.chevron_right_rounded,
+                      color: colorScheme.onPrimaryContainer,
+                    ),
+              onTap: () => ProUpgradeSheet.show(context),
+            ),
+            if (!isPro) ...[
+              const Divider(height: 1, indent: 16, endIndent: 16),
+              ListTile(
+                dense: true,
+                enabled: !_isRestoring,
+                leading: Icon(
+                  Icons.restore_rounded,
+                  color: colorScheme.onPrimaryContainer,
+                ),
+                title: Text(
+                  Localization.t('pro.restore'),
+                  style: TextStyle(color: colorScheme.onPrimaryContainer),
+                ),
+                subtitle: _restoreMessage == null
+                    ? null
+                    : Text(
+                        _restoreMessage!,
+                        style: TextStyle(color: colorScheme.onPrimaryContainer),
+                      ),
+                onTap: _restore,
+              ),
+            ],
+          ],
+        ),
+      ),
     );
   }
 }

@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'purchase_service.dart';
+
 /// Tüm reklam işlemlerini merkezi olarak yöneten servis.
 /// Sadece Android platformunda çalışacak şekilde yapılandırılmıştır.
 class AdService {
@@ -14,12 +16,16 @@ class AdService {
       'ca-app-pub-4674396016131447/7054889708';
   static const String _prodInterstitialAdUnitId =
       'ca-app-pub-4674396016131447/8600025809';
+  static const String _prodRewardedAdUnitId =
+      'ca-app-pub-4674396016131447/REPLACE_WITH_REWARDED_AD_UNIT_ID'; // TODO(admob): AdMob panelinden Rewarded Ad Unit ID ekle
 
   // Google Android örnek test kimlikleri (debug ve profile derlemeleri için)
   static const String _testBannerAdUnitId =
       'ca-app-pub-3940256099942544/6300978111';
   static const String _testInterstitialAdUnitId =
       'ca-app-pub-3940256099942544/1033173712';
+  static const String _testRewardedAdUnitId =
+      'ca-app-pub-3940256099942544/5224354917';
 
   static const String bannerAdUnitId = kReleaseMode
       ? _prodBannerAdUnitId
@@ -27,10 +33,16 @@ class AdService {
   static const String interstitialAdUnitId = kReleaseMode
       ? _prodInterstitialAdUnitId
       : _testInterstitialAdUnitId;
+  static const String rewardedAdUnitId = kReleaseMode
+      ? _prodRewardedAdUnitId
+      : _testRewardedAdUnitId;
 
   /// Reklamların sadece Android platformunda çalışmasını sağlar
   static bool get isSupported =>
       !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+
+  /// Pro kullanıcıda hiçbir reklam yüklenmez veya gösterilmez
+  static bool get isAdsDisabled => PurchaseService.isProNotifier.value;
 
   /// MobileAds.instance.initialize() başarıyla tamamlandığında true olur
   static final ValueNotifier<bool> isInitializedNotifier = ValueNotifier<bool>(
@@ -54,12 +66,21 @@ class AdService {
 
   static InterstitialAd? _interstitialAd;
   static bool _isLoadingInterstitial = false;
+  static RewardedAd? _rewardedAd;
+  static Completer<void>? _rewardedLoad;
   static bool _isMobileAdsInitialized = false;
+  static bool _isListeningToPro = false;
   static Future<void>? _initFuture;
 
   /// Reklam servisini, yaş kısıtlama sinyalini ve UMP rıza akışını başlatır
   static Future<void> init() async {
     if (!isSupported) return;
+    if (!_isListeningToPro) {
+      _isListeningToPro = true;
+      PurchaseService.isProNotifier.addListener(_onProChanged);
+    }
+    // Reklam görmeyecek kullanıcıya rıza formu da gösterilmez
+    if (isAdsDisabled) return;
     try {
       await MobileAds.instance.updateRequestConfiguration(
         RequestConfiguration(
@@ -97,6 +118,16 @@ class AdService {
     } catch (e) {
       debugPrint('AdService: init hatası: $e');
       await _initializeIfAllowed();
+    }
+  }
+
+  static void _onProChanged() {
+    if (isAdsDisabled) {
+      dispose();
+    } else if (_isMobileAdsInitialized) {
+      loadInterstitialAd();
+    } else {
+      unawaited(init());
     }
   }
 
@@ -156,6 +187,7 @@ class AdService {
   /// Geçiş reklamını arka planda önceden yükler
   static void loadInterstitialAd() {
     if (!isSupported ||
+        isAdsDisabled ||
         !_isMobileAdsInitialized ||
         _isLoadingInterstitial ||
         _interstitialAd != null) {
@@ -170,8 +202,13 @@ class AdService {
         adLoadCallback: InterstitialAdLoadCallback(
           onAdLoaded: (ad) {
             debugPrint('AdService: InterstitialAd loaded.');
-            _interstitialAd = ad;
             _isLoadingInterstitial = false;
+            // Yükleme sürerken Pro alınmış olabilir
+            if (isAdsDisabled) {
+              ad.dispose();
+              return;
+            }
+            _interstitialAd = ad;
           },
           onAdFailedToLoad: (LoadAdError error) {
             debugPrint('AdService: InterstitialAd failed to load: $error');
@@ -189,7 +226,7 @@ class AdService {
   /// Geçiş reklamını gösterir.
   /// Reklam kapatıldığında, gösterilemediğinde veya desteklenmediğinde [onDismissed] tetiklenir.
   static void showInterstitialAd({required VoidCallback onDismissed}) {
-    if (!isSupported || _interstitialAd == null) {
+    if (!isSupported || isAdsDisabled || _interstitialAd == null) {
       onDismissed();
       loadInterstitialAd();
       return;
@@ -232,12 +269,110 @@ class AdService {
     }
   }
 
+  /// Ödüllü reklamı arka planda önceden yükler
+  static void loadRewardedAd() {
+    if (!isSupported ||
+        isAdsDisabled ||
+        !_isMobileAdsInitialized ||
+        _rewardedLoad != null ||
+        _rewardedAd != null) {
+      return;
+    }
+
+    final load = _rewardedLoad = Completer<void>();
+    void finish() {
+      if (identical(_rewardedLoad, load)) _rewardedLoad = null;
+      if (!load.isCompleted) load.complete();
+    }
+
+    try {
+      RewardedAd.load(
+        adUnitId: rewardedAdUnitId,
+        request: const AdRequest(),
+        rewardedAdLoadCallback: RewardedAdLoadCallback(
+          onAdLoaded: (ad) {
+            if (isAdsDisabled) {
+              ad.dispose();
+            } else {
+              _rewardedAd = ad;
+            }
+            finish();
+          },
+          onAdFailedToLoad: (error) {
+            debugPrint('AdService: RewardedAd failed to load: $error');
+            finish();
+          },
+        ),
+      );
+    } catch (e) {
+      debugPrint('AdService: RewardedAd load hatası: $e');
+      finish();
+    }
+  }
+
+  /// Ödüllü reklamı gösterir; hazır değilse kısa süre yüklenmesini bekler.
+  ///
+  /// [onRewardEarned] yalnızca reklam ödülü hak ettiğinde çağrılır.
+  /// [onDismissed] gösterilen reklam kapandığında (ödül kazanılmasa da),
+  /// [onFailed] ise reklam hiç gösterilemediğinde çağrılır.
+  /// [isStillWanted] bekleme sırasında ekrandan çıkan kullanıcıya reklam açılmasını önler.
+  static Future<void> showRewardedAd({
+    required VoidCallback onRewardEarned,
+    VoidCallback? onDismissed,
+    void Function(String reason)? onFailed,
+    bool Function()? isStillWanted,
+  }) async {
+    if (!isSupported || isAdsDisabled || !_isMobileAdsInitialized) {
+      onFailed?.call('unavailable');
+      return;
+    }
+
+    if (_rewardedAd == null) {
+      loadRewardedAd();
+      await _rewardedLoad?.future.timeout(
+        const Duration(seconds: 15),
+        onTimeout: () {},
+      );
+    }
+    if (isStillWanted != null && !isStillWanted()) return;
+
+    final ad = _rewardedAd;
+    _rewardedAd = null;
+    if (ad == null) {
+      onFailed?.call('load_failed');
+      return;
+    }
+
+    var isClosed = false;
+    void close(VoidCallback? callback) {
+      if (isClosed) return;
+      isClosed = true;
+      ad.dispose();
+      callback?.call();
+    }
+
+    ad.fullScreenContentCallback = FullScreenContentCallback(
+      onAdDismissedFullScreenContent: (_) => close(onDismissed),
+      onAdFailedToShowFullScreenContent: (_, error) {
+        debugPrint('AdService: RewardedAd failed to show: $error');
+        close(() => onFailed?.call('show_failed'));
+      },
+    );
+
+    try {
+      await ad.show(onUserEarnedReward: (_, _) => onRewardEarned());
+    } catch (e) {
+      debugPrint('AdService: RewardedAd show hatası: $e');
+      close(() => onFailed?.call('show_failed'));
+    }
+  }
+
   /// Banner reklam nesnesi oluşturur
   static BannerAd? createBannerAd({
     required VoidCallback onAdLoaded,
     required void Function(LoadAdError) onAdFailedToLoad,
   }) {
-    if (!isSupported) return null;
+    if (!isSupported || isAdsDisabled) return null;
 
     try {
       return BannerAd(
@@ -262,10 +397,12 @@ class AdService {
     }
   }
 
-  /// Bellekteki geçiş reklamını serbest bırakır
+  /// Bellekteki geçiş ve ödüllü reklamları serbest bırakır
   static void dispose() {
     _interstitialAd?.dispose();
     _interstitialAd = null;
     _isLoadingInterstitial = false;
+    _rewardedAd?.dispose();
+    _rewardedAd = null;
   }
 }
