@@ -346,6 +346,12 @@ jobs:
             echo "GEMINI_API_KEY not configured and release notes not present; using standard release info."
           fi
 
+          # Play Store'a hiç not gitmemesi yerine sabit metin kullanılır
+          if [ ! -f "$PLAY_NOTES" ]; then
+            cp .github/RELEASE_FALLBACK_PLAYSTORE.md "$PLAY_NOTES"
+            echo "Using the fixed Play Store release notes."
+          fi
+
       # ── Determine version & tag ───────────────────────────
       - name: Determine release metadata
         id: meta
