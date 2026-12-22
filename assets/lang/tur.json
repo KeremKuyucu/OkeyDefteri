@@ -228,6 +228,7 @@
     "purchase_pending": "Ödemeniz onay bekliyor. Onaylandığında Pro otomatik açılır.",
     "purchase_canceled": "Satın alma iptal edildi.",
     "purchase_error": "Satın alma tamamlanamadı. Lütfen tekrar deneyin.",
+    "product_unavailable": "Pro paketi şu anda satın alınamıyor. Lütfen daha sonra tekrar deneyin.",
     "store_unavailable": "Google Play'e ulaşılamıyor. Bağlantınızı kontrol edip tekrar deneyin.",
     "restore_found": "Satın alımınız bulundu, Pro etkinleştirildi.",
     "restore_not_found": "Bu Google hesabında Pro satın alımı bulunamadı.",

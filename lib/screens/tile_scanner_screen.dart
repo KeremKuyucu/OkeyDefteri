@@ -47,6 +47,7 @@ class _TileScannerScreenState extends State<TileScannerScreen>
 
   List<DetectedTile> _tiles = const [];
   Size _uprightSize = Size.zero;
+  Size _previewSize = Size.zero;
   String? _errorKey;
   bool _isFrozen = false;
   bool _isTorchOn = false;
@@ -175,9 +176,24 @@ class _TileScannerScreenState extends State<TileScannerScreen>
     if (result == null || session != _session || _isFrozen) return;
     setState(() {
       _uprightSize = result.uprightSize;
-      _tiles = _tracker.update(result.tiles);
+      _tiles = _tracker.update([
+        for (final tile in result.tiles)
+          if (_isInPreview(tile)) tile,
+      ]);
     });
   }
+
+  /// Önizleme ekranı doldurmak için kırpılır; kırpılan kenarlarda okunan
+  /// sayılar kullanıcıya görünmediğinden toplama da katılmaz.
+  bool _isInPreview(DetectedTile tile) =>
+      _previewSize.isEmpty ||
+      (Offset.zero & _previewSize).contains(
+        mapImageRectToCanvas(
+          tile.boundingBox,
+          _uprightSize,
+          _previewSize,
+        ).center,
+      );
 
   Future<void> _toggleFreeze() async {
     final controller = _controller;
@@ -293,7 +309,7 @@ class _TileScannerScreenState extends State<TileScannerScreen>
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final canvas = constraints.biggest;
+        final canvas = _previewSize = constraints.biggest;
         return GestureDetector(
           onTapUp: (details) => _onPreviewTap(details.localPosition, canvas),
           child: ClipRect(

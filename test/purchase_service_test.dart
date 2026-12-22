@@ -23,6 +23,7 @@ class _FakeStore extends InAppPurchasePlatform {
   final List<PurchaseDetails> completed = [];
 
   bool available = true;
+  bool hasProduct = true;
   bool restoreThrows = false;
   List<PurchaseDetails> owned = [];
   List<PurchaseDetails> buyResult = [];
@@ -37,16 +38,17 @@ class _FakeStore extends InAppPurchasePlatform {
   Future<ProductDetailsResponse> queryProductDetails(Set<String> ids) async =>
       ProductDetailsResponse(
         productDetails: [
-          ProductDetails(
-            id: PurchaseService.proProductId,
-            title: 'Pro',
-            description: '',
-            price: '₺79,99',
-            rawPrice: 79.99,
-            currencyCode: 'TRY',
-          ),
+          if (hasProduct)
+            ProductDetails(
+              id: PurchaseService.proProductId,
+              title: 'Pro',
+              description: '',
+              price: '₺79,99',
+              rawPrice: 79.99,
+              currencyCode: 'TRY',
+            ),
         ],
-        notFoundIDs: [],
+        notFoundIDs: [if (!hasProduct) PurchaseService.proProductId],
       );
 
   @override
@@ -203,15 +205,18 @@ void main() {
   });
 
   group('satın alma', () {
-    test('başarılı satın alım Pro açar, kaydeder ve acknowledge eder', () async {
-      await start();
-      store.buyResult = [_purchase(PurchaseStatus.purchased)];
-      expect(await PurchaseService.buyPro(), ProPurchaseResult.purchased);
-      expect(PurchaseService.isProNotifier.value, isTrue);
-      expect(store.completed, hasLength(1));
-      final prefs = await SharedPreferences.getInstance();
-      expect(prefs.getBool('pro_unlocked'), isTrue);
-    });
+    test(
+      'başarılı satın alım Pro açar, kaydeder ve acknowledge eder',
+      () async {
+        await start();
+        store.buyResult = [_purchase(PurchaseStatus.purchased)];
+        expect(await PurchaseService.buyPro(), ProPurchaseResult.purchased);
+        expect(PurchaseService.isProNotifier.value, isTrue);
+        expect(store.completed, hasLength(1));
+        final prefs = await SharedPreferences.getInstance();
+        expect(prefs.getBool('pro_unlocked'), isTrue);
+      },
+    );
 
     test('onaylanmış satın alım tekrar acknowledge edilmez', () async {
       await start();
@@ -270,6 +275,15 @@ void main() {
         ProRestoreResult.notFound,
       );
       expect(PurchaseService.isProNotifier.value, isFalse);
+    });
+
+    test('eksik ürün, bağlantı sorunundan ayrı bildirilir', () async {
+      store.hasProduct = false;
+      await start();
+      expect(await PurchaseService.buyPro(), ProPurchaseResult.productNotFound);
+
+      store.available = false;
+      expect(await PurchaseService.buyPro(), ProPurchaseResult.unavailable);
     });
 
     test('desteklenmeyen platformda güvenli no-op', () async {
@@ -390,7 +404,9 @@ void main() {
 
   test('Pro metinleri her iki dilde de eksiksiz', () {
     Set<String> keys(String lang) {
-      final json = jsonDecode(File('assets/lang/$lang.json').readAsStringSync());
+      final json = jsonDecode(
+        File('assets/lang/$lang.json').readAsStringSync(),
+      );
       return (json['pro'] as Map<String, dynamic>).keys.toSet();
     }
 

@@ -82,6 +82,8 @@ class _ProUpgradeSheetState extends State<ProUpgradeSheet> {
         _finish('pro.purchase_canceled');
       case ProPurchaseResult.unavailable:
         _finish('pro.store_unavailable', isError: true);
+      case ProPurchaseResult.productNotFound:
+        _finish('pro.product_unavailable', isError: true);
       case ProPurchaseResult.error:
         _finish('pro.purchase_error', isError: true);
     }

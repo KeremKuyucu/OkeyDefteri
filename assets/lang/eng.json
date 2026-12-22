@@ -234,6 +234,7 @@
     "purchase_pending": "Your payment is awaiting approval. Pro unlocks automatically once it is approved.",
     "purchase_canceled": "Purchase canceled.",
     "purchase_error": "The purchase could not be completed. Please try again.",
+    "product_unavailable": "Pro is not available for purchase right now. Please try again later.",
     "store_unavailable": "Can't reach Google Play. Check your connection and try again.",
     "restore_found": "Purchase found. Pro is now active.",
     "restore_not_found": "No Pro purchase was found on this Google account.",

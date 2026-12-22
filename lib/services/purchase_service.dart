@@ -9,7 +9,18 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'localization_service.dart';
 
 /// [PurchaseService.buyPro] akışının sonucu
-enum ProPurchaseResult { purchased, pending, canceled, unavailable, error }
+enum ProPurchaseResult {
+  purchased,
+  pending,
+  canceled,
+
+  /// Google Play'e ulaşılamadı
+  unavailable,
+
+  /// Google Play'e ulaşıldı ama ürün bilgisi alınamadı
+  productNotFound,
+  error,
+}
 
 /// [PurchaseService.restorePurchases] akışının sonucu
 enum ProRestoreResult { restored, pending, notFound, unavailable, error }
@@ -109,7 +120,7 @@ class PurchaseService {
     if (!await _isStoreAvailable()) return ProPurchaseResult.unavailable;
 
     final product = productNotifier.value ?? await _loadProduct();
-    if (product == null) return ProPurchaseResult.unavailable;
+    if (product == null) return ProPurchaseResult.productNotFound;
 
     _finishBuy(ProPurchaseResult.canceled);
     final completer = _buyCompleter = Completer<ProPurchaseResult>();

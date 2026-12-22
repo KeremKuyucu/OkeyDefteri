@@ -114,6 +114,9 @@ class _FakeCamera extends CameraPlatform {
 
 class _FakeDetector implements TileDetector {
   List<int> values;
+
+  /// Kadrajın dışında kalan (önizlemede kırpılan) ek okuma
+  int? croppedValue;
   bool isClosed = false;
 
   _FakeDetector(this.values);
@@ -131,6 +134,13 @@ class _FakeDetector implements TileDetector {
           id: '$i',
           value: value,
           boundingBox: Rect.fromLTWH(150.0 + i * 120, 600, 50, 70),
+          confidence: 0.9,
+        ),
+      if (croppedValue case final value?)
+        DetectedTile(
+          id: 'cropped',
+          value: value,
+          boundingBox: const Rect.fromLTWH(300, 1200, 50, 70),
           confidence: 0.9,
         ),
     ],
@@ -203,6 +213,13 @@ void main() {
   }
 
   Finder transfer() => find.text(Localization.t('scanner.transfer'));
+
+  testWidgets('önizlemede görünmeyen sayılar toplama katılmaz', (tester) async {
+    detector.croppedValue = 10;
+    await openScanner(tester);
+    await sendFrames(tester);
+    expect(find.text('Σ 28'), findsOneWidget);
+  });
 
   testWidgets('tanınan taşlar silinebilir ve aktarılır', (tester) async {
     final results = await openScanner(tester);
