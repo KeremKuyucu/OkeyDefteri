@@ -36,6 +36,7 @@
     "telemetry": "Send User Data",
     "ad_preferences": "Ad & Privacy Preferences",
     "ad_preferences_desc": "Manage targeted ads and data consent",
+    "privacy_policy": "Privacy Policy",
     "about": "About App",
     "import_export": "Import/Export Data",
     "import_export_info": "Paste your JSON data here",
