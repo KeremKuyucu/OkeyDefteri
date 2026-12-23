@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../main.dart';
 import '../services/ad_service.dart';
@@ -27,6 +28,14 @@ class SettingsSheet extends StatefulWidget {
 }
 
 class _SettingsSheetState extends State<SettingsSheet> {
+  Future<void> _openPrivacyPolicy() async {
+    final lang = Localization.currentLanguage == 'tur' ? 'tr' : 'en';
+    final url = Uri.parse('https://kuyucu.dev/auth/$lang/privacy');
+    if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {
+      debugPrint('Gizlilik politikası açılamadı: $url');
+    }
+  }
+
   late bool _isVibrationEnabled;
   late bool _isSoundEnabled;
   late bool _isTelemetryEnabled;
@@ -357,6 +366,19 @@ class _SettingsSheetState extends State<SettingsSheet> {
                           },
                         ),
                       ],
+                      const Divider(height: 1, indent: 16, endIndent: 16),
+                      ListTile(
+                        leading: Icon(
+                          Icons.privacy_tip_outlined,
+                          color: colorScheme.primary,
+                        ),
+                        title: Text(Localization.t('settings.privacy_policy')),
+                        trailing: Icon(
+                          Icons.open_in_new_rounded,
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                        onTap: _openPrivacyPolicy,
+                      ),
                       const Divider(height: 1, indent: 16, endIndent: 16),
                       ListTile(
                         leading: Icon(
