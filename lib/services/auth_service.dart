@@ -12,6 +12,7 @@ class AuthService {
       if (kDebugMode || Uri.base.host.contains('localhost')) {
         return 'http://localhost:3000/';
       }
+      // Sondaki / gerekli: Supabase izin listesi (https://okey.kuyucu.dev/**) onsuz eslesmiyor
       return 'https://okey.kuyucu.dev/';
     }
     return 'com.keremkuyucu.okeydefteri://login-callback/';
