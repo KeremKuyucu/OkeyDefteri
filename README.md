@@ -105,9 +105,12 @@ assets/
 
 store/
 ├── icons/                             # Launcher icon sources (logo.png, logo_adaptive_foreground.png)
-├── screenshots/                       # Play Store & README screenshots
-├── feature_graphic_1024x500.png       # Play Store feature graphic (1024x500)
+├── screenshots/                       # README screenshots
+├── images/                            # Play Store screenshots and feature graphics (tr, en)
+├── feature_graphic_1024x500.png       # Turkish feature graphic source (1024x500)
 └── store_listing.txt                  # Play Store descriptions (EN / TR)
+
+tool/store/                            # Renders store images from the app's own screens
 ```
 
 ## 🚀 Getting Started
@@ -127,11 +130,26 @@ flutter run
 flutter analyze
 ```
 
+### Store images
+
+No device is needed; the scripts render the app's real screens. They require Python with Pillow, and Chrome or Edge.
+
+```bash
+# Play Store screenshots and feature graphics -> store/images/
+python tool/store/build_images.py
+
+# README screenshots -> store/screenshots/
+python tool/store/build_images.py screenshots
+```
+
+Headlines are in `tool/store/captions.json`.
+
 ## 📦 Releases
 
 - **Google Play:** [Okey Defteri on Google Play Store](https://play.google.com/store/apps/details?id=com.keremkuyucu.okey_defteri)
 - **Testing:** Pushing a `v*` tag builds the app and publishes it to the Google Play internal track, a Vercel preview, and a GitHub pre-release.
 - **Production:** Run the **Promote to Production** workflow in GitHub Actions with the tested tag to release that build on Google Play, the live web app, and GitHub.
+- **Store listing:** Run the **Okey Defteri – Update Store Listing** workflow to sync `store/store_listing.txt` and `store/images/` with Google Play. It only sends what changed; `preview` lists the differences first.
 
 ---
 

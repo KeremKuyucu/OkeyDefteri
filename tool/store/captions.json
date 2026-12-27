@@ -1,0 +1,28 @@
+{
+  "tr": {
+    "name": "Okey Defteri",
+    "hero": "Kağıt kalem kalksın, oyun başlasın",
+    "hero_sub": "101, Klasik Okey ve Americano için yazboz",
+    "round_end": "El bitti mi? Puanlar tek ekranda",
+    "calculator": "Taşlara dokun, toplamı gör",
+    "scanner": "Uğraşma, kamera saysın",
+    "americano": "Sıradaki turun kuralı hep ekranda",
+    "stats": "Fark ne zaman açıldı, grafikte gör",
+    "career": "Masanın ustası kim?",
+    "palettes": "Rengini sen seç",
+    "palettes_sub": "4 renk paleti, açık ve koyu tema"
+  },
+  "en": {
+    "name": "Okey Scoreboard",
+    "hero": "Put the pen down and play",
+    "hero_sub": "The scoreboard for 101, Classic Okey and Americano",
+    "round_end": "Round over? Enter every score at once",
+    "calculator": "Tap the tiles, get the total",
+    "scanner": "Or let the camera count them",
+    "americano": "Always know this round’s goal",
+    "stats": "See when the game turned",
+    "career": "Who rules the table?",
+    "palettes": "Pick your color",
+    "palettes_sub": "4 palettes, light and dark themes"
+  }
+}
