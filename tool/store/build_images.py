@@ -309,6 +309,23 @@ def feature(lang):
             + rack(1024, [(64, "10k 11k 12k 13k"), (416, "8s 8m 8y"), (690, "1m 2m 3m 4m")], top=384, scale=.55))
 
 
+def site(lang):
+    """Yatay tanıtım resmi. Site kenarları kırptığı için içerik x=180-1700 arasındadır."""
+    s = Shots(lang)
+    logo = uri(ROOT / "store/icons/logo_adaptive_foreground.png")
+    return (
+        '<div style="left:0;top:0;width:1920px;height:1080px;'
+        'background:radial-gradient(circle at 28% 42%,#2F7D40,#123A1B 80%)"></div>'
+        '<svg style="left:0;top:0" width="1920" height="1080"><path d="M620 -120C1180 260 560 760 1060 1200" '
+        'fill="none" stroke="#fff" stroke-opacity=".06" stroke-width="200"/></svg>'
+        f'<img src="{logo}" style="left:110px;top:60px;width:680px;transform:rotate(6deg);'
+        'filter:drop-shadow(0 34px 44px rgba(0,0,0,.35))">'
+        '<div class="head" data-h="110" style="left:160px;top:770px;width:580px">'
+        '<h1 style="color:#FFF8E7;font-size:84px;white-space:nowrap">Okey Defteri</h1></div>'
+        + s.phone("scanner", 1270, 250, 370, 9) + s.phone("home", 750, 250, 370, -9)
+        + s.phone("game", 990, 90, 415))
+
+
 # Elde hazır bir tanıtım görseli varsa yeniden çizilmez, olduğu gibi kullanılır.
 BANNERS = {"tr": ROOT / "store/feature_graphic_1024x500.png"}
 
