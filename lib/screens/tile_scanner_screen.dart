@@ -12,6 +12,7 @@ import '../services/settings_service.dart';
 import '../services/tile_detector.dart';
 import '../services/tile_tracker.dart';
 import '../theme/app_theme.dart';
+import '../widgets/beta_badge.dart';
 
 /// Kamerayla okey taşlarını canlı tanıyan ekran. "Hesaplayıcıya Aktar" ile
 /// tanınan sayıları (`List<int>`) döndürür.
@@ -284,7 +285,19 @@ class _TileScannerScreenState extends State<TileScannerScreen>
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(Localization.t('scanner.title')),
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(
+              child: Text(
+                Localization.t('scanner.title'),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            const SizedBox(width: 8),
+            const BetaBadge(),
+          ],
+        ),
         actions: [
           if (controller != null)
             IconButton(

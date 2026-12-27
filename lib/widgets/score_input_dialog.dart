@@ -2,10 +2,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../models/game_models.dart';
+import '../screens/tile_scanner_screen.dart';
 import '../services/localization_service.dart';
 import '../services/settings_service.dart';
 import '../theme/app_theme.dart';
-import 'tile_scanner_gate.dart';
+import 'beta_badge.dart';
 
 class CalculatorDialog extends StatefulWidget {
   final String title;
@@ -67,7 +68,7 @@ class _CalculatorDialogState extends State<CalculatorDialog> {
   }
 
   Future<void> _scanWithCamera() async {
-    final tiles = await TileScannerGate.scan(context);
+    final tiles = await TileScannerScreen.open(context);
     if (tiles == null || !mounted) return;
     setState(() => _numbers.addAll(tiles));
   }
@@ -219,11 +220,18 @@ class _CalculatorDialogState extends State<CalculatorDialog> {
             ),
             const SizedBox(height: 12),
 
-            if (TileScannerGate.isSupported) ...[
+            if (TileScannerScreen.isSupported) ...[
               FilledButton.tonalIcon(
                 onPressed: _scanWithCamera,
                 icon: const Icon(Icons.photo_camera_rounded),
-                label: Text(Localization.t('scanner.scan_button')),
+                label: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Flexible(child: Text(Localization.t('scanner.scan_button'))),
+                    const SizedBox(width: 8),
+                    const BetaBadge(),
+                  ],
+                ),
               ),
               const SizedBox(height: 12),
             ],
@@ -698,7 +706,7 @@ class _ScoreInputDialogState extends State<ScoreInputDialog> {
                     onTap: () => Navigator.pop(sheetCtx, 'manual'),
                   ),
                 ),
-                if (TileScannerGate.isSupported) ...[
+                if (TileScannerScreen.isSupported) ...[
                   const SizedBox(height: 10),
                   Card.filled(
                     color: colorScheme.surfaceContainerHigh,
@@ -711,9 +719,18 @@ class _ScoreInputDialogState extends State<ScoreInputDialog> {
                         Icons.photo_camera_rounded,
                         color: colorScheme.primary,
                       ),
-                      title: Text(
-                        Localization.t('scanner.scan_button'),
-                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      title: Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              Localization.t('scanner.scan_button'),
+                              style:
+                                  const TextStyle(fontWeight: FontWeight.w700),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          const BetaBadge(),
+                        ],
                       ),
                       subtitle: Text(Localization.t('scanner.method_desc')),
                       trailing: const Icon(Icons.chevron_right_rounded),
@@ -733,7 +750,7 @@ class _ScoreInputDialogState extends State<ScoreInputDialog> {
         if (!mounted) return;
         List<int>? scannedTiles;
         if (choice == 'camera') {
-          scannedTiles = await TileScannerGate.scan(context);
+          scannedTiles = await TileScannerScreen.open(context);
           if (scannedTiles == null || !mounted) return;
         }
         final calcResult = await CalculatorDialog.show(

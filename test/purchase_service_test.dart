@@ -132,49 +132,6 @@ void main() {
 
   tearDown(PurchaseService.resetForTesting);
 
-  group('tarama hakları', () {
-    test('ücretsiz kullanıcıda eklenir, düşer ve 0 altına inmez', () async {
-      await start();
-      expect(PurchaseService.canUseTileScanner, isFalse);
-
-      await PurchaseService.grantRewardedScanCredits();
-      expect(
-        PurchaseService.scanCreditsNotifier.value,
-        PurchaseService.creditsPerRewardedAd,
-      );
-      expect(PurchaseService.canUseTileScanner, isTrue);
-
-      expect(await PurchaseService.consumeScanCredit(), isTrue);
-      expect(await PurchaseService.consumeScanCredit(), isFalse);
-      expect(PurchaseService.scanCreditsNotifier.value, 0);
-      expect(PurchaseService.canUseTileScanner, isFalse);
-    });
-
-    test('yeniden başlatınca korunur', () async {
-      await start();
-      await PurchaseService.grantRewardedScanCredits(3);
-      await PurchaseService.consumeScanCredit();
-      await PurchaseService.resetForTesting();
-      await PurchaseService.init();
-      await pumpEventQueue();
-      expect(PurchaseService.scanCreditsNotifier.value, 2);
-    });
-
-    test('Pro kullanıcıda hak düşmez', () async {
-      store.owned = [_purchase(PurchaseStatus.restored)];
-      await start({'pro_unlocked': true, 'tile_scan_credits': 2});
-      expect(await PurchaseService.consumeScanCredit(), isTrue);
-      expect(PurchaseService.scanCreditsNotifier.value, 2);
-    });
-
-    test('hakkı olmayan Pro kullanıcı tarayıcıyı kullanabilir', () async {
-      store.available = false;
-      await start({'pro_unlocked': true});
-      expect(PurchaseService.canUseTileScanner, isTrue);
-      expect(await PurchaseService.consumeScanCredit(), isTrue);
-    });
-  });
-
   group('Pro kalıcılığı', () {
     test('çevrimdışıyken önbellekteki Pro korunur', () async {
       store.available = false;
@@ -315,18 +272,6 @@ void main() {
       );
     });
 
-    test('gösterilemeyen ödüllü reklam hak vermez', () async {
-      await start();
-      var earned = false;
-      String? reason;
-      await AdService.showRewardedAd(
-        onRewardEarned: () => earned = true,
-        onFailed: (r) => reason = r,
-      );
-      expect(earned, isFalse);
-      expect(reason, isNotNull);
-    });
-
     testWidgets('Pro alınınca banner boşluğu anında kaybolur', (tester) async {
       await tester.pumpWidget(
         const MaterialApp(home: Center(child: AdBannerWidget())),
@@ -347,15 +292,12 @@ void main() {
       await Localization.init();
     });
 
-    Future<List<bool>> open(WidgetTester tester, {required bool gated}) async {
-      final results = <bool>[];
+    Future<void> open(WidgetTester tester) async {
       await tester.pumpWidget(
         MaterialApp(
           home: Builder(
             builder: (context) => TextButton(
-              onPressed: () async => results.add(
-                await ProUpgradeSheet.show(context, showRewardedOption: gated),
-              ),
+              onPressed: () => ProUpgradeSheet.show(context),
               child: const Text('aç'),
             ),
           ),
@@ -363,40 +305,22 @@ void main() {
       );
       await tester.tap(find.text('aç'));
       await tester.pumpAndSettle();
-      return results;
     }
 
-    final watchAd = find.byIcon(Icons.play_circle_outline_rounded);
-
-    testWidgets('reklam seçeneği yalnızca kapıdan açılınca görünür', (
+    testWidgets('fiyatı gösterir, bedava olan taramayı vaat etmez', (
       tester,
     ) async {
-      await open(tester, gated: false);
-      expect(watchAd, findsNothing);
+      await open(tester);
       expect(
         find.text(Localization.t('pro.buy_with_price', args: ['₺79,99'])),
         findsOneWidget,
       );
-    });
-
-    testWidgets('reklam yoksa hata gösterir ve sheet açık kalır', (
-      tester,
-    ) async {
-      final results = await open(tester, gated: true);
-      await tester.ensureVisible(watchAd);
-      await tester.tap(watchAd);
-      await tester.pumpAndSettle();
-      expect(
-        find.text(Localization.t('pro.reward_unavailable')),
-        findsOneWidget,
-      );
-      expect(results, isEmpty);
-      expect(PurchaseService.scanCreditsNotifier.value, 0);
+      expect(find.byIcon(Icons.photo_camera_rounded), findsNothing);
     });
 
     testWidgets('Pro etkinse satın alma yerine rozet gösterir', (tester) async {
       PurchaseService.isProNotifier.value = true;
-      await open(tester, gated: false);
+      await open(tester);
       expect(find.byType(ProActiveBadge), findsOneWidget);
       expect(find.byType(FilledButton), findsNothing);
     });

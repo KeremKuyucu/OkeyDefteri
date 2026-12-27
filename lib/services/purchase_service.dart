@@ -25,7 +25,7 @@ enum ProPurchaseResult {
 /// [PurchaseService.restorePurchases] akışının sonucu
 enum ProRestoreResult { restored, pending, notFound, unavailable, error }
 
-/// Tek seferlik Pro paketini ve ödüllü reklamla kazanılan tarama haklarını yönetir.
+/// Reklamları kaldıran tek seferlik Pro paketini yönetir.
 /// Mağaza yalnızca Android'de vardır; diğer platformlarda tüm çağrılar güvenlidir.
 class PurchaseService {
   PurchaseService._();
@@ -33,15 +33,10 @@ class PurchaseService {
   static const String proProductId =
       'okey_defteri_pro'; // TODO(play-console): Google Play Console tek seferlik ürün ID'si ile eşleştir
 
-  /// Tamamlanan her ödüllü reklam için verilen tarama hakkı
-  static const int creditsPerRewardedAd = 1;
-
   static const String _proKey = 'pro_unlocked';
-  static const String _creditsKey = 'tile_scan_credits';
   static const Duration _storeTimeout = Duration(seconds: 12);
 
   static final ValueNotifier<bool> isProNotifier = ValueNotifier<bool>(false);
-  static final ValueNotifier<int> scanCreditsNotifier = ValueNotifier<int>(0);
 
   /// Mağazadan çekilen ürün; çevrimdışıyken veya ürün bulunamazsa null
   static final ValueNotifier<ProductDetails?> productNotifier =
@@ -56,9 +51,6 @@ class PurchaseService {
   static bool get isSupported =>
       !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
-  static bool get canUseTileScanner =>
-      isProNotifier.value || scanCreditsNotifier.value > 0;
-
   /// Mağazanın yerel fiyatı; çekilemediyse fiyatın Play Store'da görüneceği notu
   static String get proPriceLabel =>
       productNotifier.value?.price ?? Localization.t('pro.price_unavailable');
@@ -68,7 +60,6 @@ class PurchaseService {
   static Future<void> init() async {
     final prefs = _prefs = await SharedPreferences.getInstance();
     isProNotifier.value = prefs.getBool(_proKey) ?? false;
-    scanCreditsNotifier.value = prefs.getInt(_creditsKey) ?? 0;
 
     if (!isSupported) return;
     try {
@@ -252,25 +243,6 @@ class PurchaseService {
     await _prefs?.setBool(_proKey, value);
   }
 
-  /// Ödüllü reklam sonuna kadar izlendiğinde tarama hakkı ekler.
-  static Future<void> grantRewardedScanCredits([
-    int count = creditsPerRewardedAd,
-  ]) async {
-    if (count <= 0) return;
-    scanCreditsNotifier.value += count;
-    await _prefs?.setInt(_creditsKey, scanCreditsNotifier.value);
-  }
-
-  /// Bir tarama hakkı kullanır. Pro kullanıcıda hak düşmez.
-  /// Kullanılacak hak yoksa false döner.
-  static Future<bool> consumeScanCredit() async {
-    if (isProNotifier.value) return true;
-    if (scanCreditsNotifier.value <= 0) return false;
-    scanCreditsNotifier.value--;
-    await _prefs?.setInt(_creditsKey, scanCreditsNotifier.value);
-    return true;
-  }
-
   /// Statik durumu testler arasında sıfırlar.
   @visibleForTesting
   static Future<void> resetForTesting() async {
@@ -281,7 +253,6 @@ class PurchaseService {
     _restoreInFlight = null;
     _prefs = null;
     isProNotifier.value = false;
-    scanCreditsNotifier.value = 0;
     productNotifier.value = null;
   }
 }

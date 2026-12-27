@@ -1,34 +1,22 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../services/ad_service.dart';
 import '../services/localization_service.dart';
 import '../services/purchase_service.dart';
 import '../theme/app_theme.dart';
 
-enum _ProAction { buy, restore, rewardedAd }
+enum _ProAction { buy, restore }
 
 /// Tek seferlik Pro paketini tanıtan ve satın alma akışını yürüten bottom sheet.
 class ProUpgradeSheet extends StatefulWidget {
-  /// Kamera kapısından açıldığında "reklam izle, hak kazan" seçeneğini gösterir
-  /// ve erişim kazanıldığında sheet'i kapatıp akışı sürdürür.
-  final bool showRewardedOption;
+  const ProUpgradeSheet({super.key});
 
-  const ProUpgradeSheet({super.key, this.showRewardedOption = false});
-
-  /// Kullanıcı Pro alarak veya reklam izleyerek erişim kazandıysa true döner.
-  static Future<bool> show(
-    BuildContext context, {
-    bool showRewardedOption = false,
-  }) async {
-    final gainedAccess = await showModalBottomSheet<bool>(
-      context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (_) => ProUpgradeSheet(showRewardedOption: showRewardedOption),
-    );
-    return gainedAccess ?? false;
-  }
+  static Future<void> show(BuildContext context) => showModalBottomSheet<void>(
+    context: context,
+    showDragHandle: true,
+    isScrollControlled: true,
+    useSafeArea: true,
+    builder: (_) => const ProUpgradeSheet(),
+  );
 
   @override
   State<ProUpgradeSheet> createState() => _ProUpgradeSheetState();
@@ -38,12 +26,6 @@ class _ProUpgradeSheetState extends State<ProUpgradeSheet> {
   _ProAction? _activeAction;
   String? _message;
   bool _isError = false;
-
-  @override
-  void initState() {
-    super.initState();
-    if (widget.showRewardedOption) AdService.loadRewardedAd();
-  }
 
   void _start(_ProAction action) {
     setState(() {
@@ -61,21 +43,11 @@ class _ProUpgradeSheetState extends State<ProUpgradeSheet> {
     });
   }
 
-  /// Kamera kapısından gelindiyse kullanıcıyı bekletmeden taramaya geçirir.
-  void _finishWithAccess(String messageKey) {
-    if (!mounted) return;
-    if (widget.showRewardedOption) {
-      Navigator.pop(context, true);
-    } else {
-      _finish(messageKey);
-    }
-  }
-
   Future<void> _buy() async {
     _start(_ProAction.buy);
     switch (await PurchaseService.buyPro()) {
       case ProPurchaseResult.purchased:
-        _finishWithAccess('pro.purchase_success');
+        _finish('pro.purchase_success');
       case ProPurchaseResult.pending:
         _finish('pro.purchase_pending');
       case ProPurchaseResult.canceled:
@@ -93,7 +65,7 @@ class _ProUpgradeSheetState extends State<ProUpgradeSheet> {
     _start(_ProAction.restore);
     switch (await PurchaseService.restorePurchases()) {
       case ProRestoreResult.restored:
-        _finishWithAccess('pro.restore_found');
+        _finish('pro.restore_found');
       case ProRestoreResult.pending:
         _finish('pro.purchase_pending');
       case ProRestoreResult.notFound:
@@ -105,32 +77,11 @@ class _ProUpgradeSheetState extends State<ProUpgradeSheet> {
     }
   }
 
-  Future<void> _watchAd() async {
-    _start(_ProAction.rewardedAd);
-    var isEarned = false;
-    await AdService.showRewardedAd(
-      isStillWanted: () => mounted,
-      onRewardEarned: () {
-        isEarned = true;
-        PurchaseService.grantRewardedScanCredits();
-      },
-      onDismissed: () {
-        if (isEarned) {
-          _finishWithAccess('pro.reward_earned');
-        } else {
-          _finish('pro.reward_closed_early', isError: true);
-        }
-      },
-      onFailed: (_) => _finish('pro.reward_unavailable', isError: true),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: Listenable.merge([
         PurchaseService.isProNotifier,
-        PurchaseService.scanCreditsNotifier,
         PurchaseService.productNotifier,
       ]),
       builder: (context, _) => _buildContent(context),
@@ -184,26 +135,14 @@ class _ProUpgradeSheetState extends State<ProUpgradeSheet> {
               title: Localization.t('pro.benefit_no_ads'),
               description: Localization.t('pro.benefit_no_ads_desc'),
             ),
-            const SizedBox(height: 10),
-            _benefitCard(
-              context,
-              icon: Icons.photo_camera_rounded,
-              title: Localization.t('pro.benefit_scan'),
-              description: Localization.t('pro.benefit_scan_desc'),
-            ),
             if (_message != null) ...[
               const SizedBox(height: 14),
               _messageCard(context, _message!),
             ],
-            const SizedBox(height: 18),
-            if (isPro) ...[
-              if (widget.showRewardedOption)
-                FilledButton(
-                  onPressed: () => Navigator.pop(context, true),
-                  child: Text(Localization.t('pro.continue_to_scan')),
-                ),
-            ] else
+            if (!isPro) ...[
+              const SizedBox(height: 18),
               ..._buildActions(context),
+            ],
           ],
         ),
       ),
@@ -237,35 +176,6 @@ class _ProUpgradeSheetState extends State<ProUpgradeSheet> {
           textAlign: TextAlign.center,
           style: theme.textTheme.bodySmall?.copyWith(
             color: colorScheme.onSurfaceVariant,
-          ),
-        ),
-      ],
-      if (widget.showRewardedOption) ...[
-        const SizedBox(height: 10),
-        FilledButton.tonalIcon(
-          onPressed: isIdle ? _watchAd : null,
-          icon: _actionIcon(
-            _ProAction.rewardedAd,
-            Icons.play_circle_outline_rounded,
-          ),
-          label: Text(
-            Localization.t(
-              'pro.watch_ad',
-              args: [PurchaseService.creditsPerRewardedAd],
-            ),
-            textAlign: TextAlign.center,
-          ),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          Localization.t(
-            'pro.credits_left',
-            args: [PurchaseService.scanCreditsNotifier.value],
-          ),
-          textAlign: TextAlign.center,
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: colorScheme.onSurfaceVariant,
-            fontFeatures: AppTheme.tabularFigures,
           ),
         ),
       ],

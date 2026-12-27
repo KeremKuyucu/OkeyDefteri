@@ -16,16 +16,12 @@ class AdService {
       'ca-app-pub-4674396016131447/7054889708';
   static const String _prodInterstitialAdUnitId =
       'ca-app-pub-4674396016131447/8600025809';
-  static const String _prodRewardedAdUnitId =
-      'ca-app-pub-4674396016131447/2428110258';
 
   // Google Android örnek test kimlikleri (debug ve profile derlemeleri için)
   static const String _testBannerAdUnitId =
       'ca-app-pub-3940256099942544/6300978111';
   static const String _testInterstitialAdUnitId =
       'ca-app-pub-3940256099942544/1033173712';
-  static const String _testRewardedAdUnitId =
-      'ca-app-pub-3940256099942544/5224354917';
 
   static const String bannerAdUnitId = kReleaseMode
       ? _prodBannerAdUnitId
@@ -33,9 +29,6 @@ class AdService {
   static const String interstitialAdUnitId = kReleaseMode
       ? _prodInterstitialAdUnitId
       : _testInterstitialAdUnitId;
-  static const String rewardedAdUnitId = kReleaseMode
-      ? _prodRewardedAdUnitId
-      : _testRewardedAdUnitId;
 
   /// Reklamların sadece Android platformunda çalışmasını sağlar
   static bool get isSupported =>
@@ -66,8 +59,6 @@ class AdService {
 
   static InterstitialAd? _interstitialAd;
   static bool _isLoadingInterstitial = false;
-  static RewardedAd? _rewardedAd;
-  static Completer<void>? _rewardedLoad;
   static bool _isMobileAdsInitialized = false;
   static bool _isListeningToPro = false;
   static Future<void>? _initFuture;
@@ -269,104 +260,6 @@ class AdService {
     }
   }
 
-  /// Ödüllü reklamı arka planda önceden yükler
-  static void loadRewardedAd() {
-    if (!isSupported ||
-        isAdsDisabled ||
-        !_isMobileAdsInitialized ||
-        _rewardedLoad != null ||
-        _rewardedAd != null) {
-      return;
-    }
-
-    final load = _rewardedLoad = Completer<void>();
-    void finish() {
-      if (identical(_rewardedLoad, load)) _rewardedLoad = null;
-      if (!load.isCompleted) load.complete();
-    }
-
-    try {
-      RewardedAd.load(
-        adUnitId: rewardedAdUnitId,
-        request: const AdRequest(),
-        rewardedAdLoadCallback: RewardedAdLoadCallback(
-          onAdLoaded: (ad) {
-            if (isAdsDisabled) {
-              ad.dispose();
-            } else {
-              _rewardedAd = ad;
-            }
-            finish();
-          },
-          onAdFailedToLoad: (error) {
-            debugPrint('AdService: RewardedAd failed to load: $error');
-            finish();
-          },
-        ),
-      );
-    } catch (e) {
-      debugPrint('AdService: RewardedAd load hatası: $e');
-      finish();
-    }
-  }
-
-  /// Ödüllü reklamı gösterir; hazır değilse kısa süre yüklenmesini bekler.
-  ///
-  /// [onRewardEarned] yalnızca reklam ödülü hak ettiğinde çağrılır.
-  /// [onDismissed] gösterilen reklam kapandığında (ödül kazanılmasa da),
-  /// [onFailed] ise reklam hiç gösterilemediğinde çağrılır.
-  /// [isStillWanted] bekleme sırasında ekrandan çıkan kullanıcıya reklam açılmasını önler.
-  static Future<void> showRewardedAd({
-    required VoidCallback onRewardEarned,
-    VoidCallback? onDismissed,
-    void Function(String reason)? onFailed,
-    bool Function()? isStillWanted,
-  }) async {
-    if (!isSupported || isAdsDisabled || !_isMobileAdsInitialized) {
-      onFailed?.call('unavailable');
-      return;
-    }
-
-    if (_rewardedAd == null) {
-      loadRewardedAd();
-      await _rewardedLoad?.future.timeout(
-        const Duration(seconds: 15),
-        onTimeout: () {},
-      );
-    }
-    if (isStillWanted != null && !isStillWanted()) return;
-
-    final ad = _rewardedAd;
-    _rewardedAd = null;
-    if (ad == null) {
-      onFailed?.call('load_failed');
-      return;
-    }
-
-    var isClosed = false;
-    void close(VoidCallback? callback) {
-      if (isClosed) return;
-      isClosed = true;
-      ad.dispose();
-      callback?.call();
-    }
-
-    ad.fullScreenContentCallback = FullScreenContentCallback(
-      onAdDismissedFullScreenContent: (_) => close(onDismissed),
-      onAdFailedToShowFullScreenContent: (_, error) {
-        debugPrint('AdService: RewardedAd failed to show: $error');
-        close(() => onFailed?.call('show_failed'));
-      },
-    );
-
-    try {
-      await ad.show(onUserEarnedReward: (_, _) => onRewardEarned());
-    } catch (e) {
-      debugPrint('AdService: RewardedAd show hatası: $e');
-      close(() => onFailed?.call('show_failed'));
-    }
-  }
-
   /// Banner reklam nesnesi oluşturur
   static BannerAd? createBannerAd({
     required VoidCallback onAdLoaded,
@@ -397,12 +290,10 @@ class AdService {
     }
   }
 
-  /// Bellekteki geçiş ve ödüllü reklamları serbest bırakır
+  /// Bellekteki geçiş reklamını serbest bırakır
   static void dispose() {
     _interstitialAd?.dispose();
     _interstitialAd = null;
     _isLoadingInterstitial = false;
-    _rewardedAd?.dispose();
-    _rewardedAd = null;
   }
 }

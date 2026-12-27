@@ -13,6 +13,7 @@ import 'package:okey_defteri/services/localization_service.dart';
 import 'package:okey_defteri/services/purchase_service.dart';
 import 'package:okey_defteri/services/settings_service.dart';
 import 'package:okey_defteri/services/tile_detector.dart';
+import 'package:okey_defteri/widgets/beta_badge.dart';
 import 'package:okey_defteri/widgets/pro_upgrade_sheet.dart';
 import 'package:okey_defteri/widgets/score_input_dialog.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -342,7 +343,7 @@ void main() {
     expect(camera.activeCameras, 0);
   }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
 
-  group('Pro / hak kapısı', () {
+  group('hesaplayıcıdan tarama', () {
     Future<void> tapScan(WidgetTester tester) async {
       useTallView(tester);
       await tester.pumpWidget(
@@ -350,51 +351,56 @@ void main() {
           home: Scaffold(body: CalculatorDialog(title: 'Test')),
         ),
       );
+      expect(find.byType(BetaBadge), findsOneWidget);
       await tester.tap(find.byIcon(Icons.photo_camera_rounded));
       await tester.pumpAndSettle();
     }
 
-    TileScannerScreen scanner(WidgetTester tester) =>
-        tester.widget(find.byType(TileScannerScreen));
-
-    testWidgets('hak yoksa paywall açılır', (tester) async {
-      await tapScan(tester);
-      expect(find.byType(ProUpgradeSheet), findsOneWidget);
-      expect(find.byType(TileScannerScreen), findsNothing);
-    });
-
-    testWidgets('iptalde hak yanmaz', (tester) async {
-      await PurchaseService.grantRewardedScanCredits();
-      await tapScan(tester);
-      expect(scanner(tester), isNotNull);
-      Navigator.of(tester.element(find.byType(TileScannerScreen))).pop();
-      await tester.pumpAndSettle();
-      expect(PurchaseService.scanCreditsNotifier.value, 1);
-    });
-
-    testWidgets('taşlar aktarılınca bir hak düşer ve listeye eklenir', (
+    testWidgets('Pro olmayan kullanıcı üst üste, engelsiz tarar', (
       tester,
     ) async {
-      await PurchaseService.grantRewardedScanCredits(2);
+      expect(PurchaseService.isProNotifier.value, isFalse);
       await tapScan(tester);
-      Navigator.of(
-        tester.element(find.byType(TileScannerScreen)),
-      ).pop(<int>[4, 13]);
-      await tester.pumpAndSettle();
-      expect(PurchaseService.scanCreditsNotifier.value, 1);
-      expect(find.text('Σ 17'), findsOneWidget);
+      for (final (tiles, sum) in [
+        (<int>[4, 13], 17),
+        (<int>[9], 26),
+      ]) {
+        expect(find.byType(TileScannerScreen), findsOneWidget);
+        expect(find.byType(ProUpgradeSheet), findsNothing);
+        Navigator.of(
+          tester.element(find.byType(TileScannerScreen)),
+        ).pop(tiles);
+        await tester.pumpAndSettle();
+        expect(find.text('Σ $sum'), findsOneWidget);
+        await tester.tap(find.byIcon(Icons.photo_camera_rounded));
+        await tester.pumpAndSettle();
+      }
     });
 
-    testWidgets('Pro kullanıcı doğrudan tarar, hak düşmez', (tester) async {
-      await PurchaseService.grantRewardedScanCredits();
-      PurchaseService.isProNotifier.value = true;
+    testWidgets('vazgeçilince taş listesi değişmez', (tester) async {
       await tapScan(tester);
-      Navigator.of(
-        tester.element(find.byType(TileScannerScreen)),
-      ).pop(<int>[9]);
+      Navigator.of(tester.element(find.byType(TileScannerScreen))).pop();
       await tester.pumpAndSettle();
-      expect(PurchaseService.scanCreditsNotifier.value, 1);
-      expect(find.text('Σ 9'), findsOneWidget);
+      expect(find.text('Σ 0'), findsOneWidget);
     });
+  });
+
+  testWidgets('dar ekran ve büyük yazıda Beta etiketi taşmaz', (tester) async {
+    tester.view.physicalSize = const Size(320, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(
+            context,
+          ).copyWith(textScaler: const TextScaler.linear(1.6)),
+          child: child!,
+        ),
+        home: const Scaffold(body: CalculatorDialog(title: 'Test')),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    expect(find.byType(BetaBadge), findsOneWidget);
   });
 }
