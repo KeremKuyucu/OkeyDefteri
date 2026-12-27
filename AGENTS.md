@@ -39,7 +39,7 @@ There is no state management package. Services in `lib/services/` are static cla
 | 101 / Classic game | `lib/screens/game_screen.dart` |
 | Americano | `lib/screens/americano_game_screen.dart` |
 | Ads and consent (UMP) | `lib/services/ad_service.dart` |
-| Pro purchase, scan credits | `lib/services/purchase_service.dart` |
+| Pro purchase | `lib/services/purchase_service.dart` |
 | Telemetry and error logs | `lib/services/telemetry_service.dart`; respects the user's setting |
 
 ### Katlamalı (progressive opening)
@@ -49,8 +49,7 @@ An option of 101 games (`GameRules.isKatlamali`), not a separate `GameMode`. The
 ### Pro and ads
 
 - Product ID: `okey_defteri_pro`, a one-time purchase (not consumable, not a subscription). The price always comes from Google Play; never write it in the app.
-- Pro removes all ads and gives unlimited tile scanning. Others earn one scan per rewarded ad.
-- Open the scanner only through `TileScannerGate.scan`. It checks access and spends a credit only when tiles are transferred.
+- Pro only removes ads. Do not promise anything else in the app or in store texts.
 - Release builds use real ad units; debug and profile builds use Google's test units.
 - "Product not found" and "Google Play unreachable" are separate results with separate messages. Keep them apart.
 
@@ -58,6 +57,7 @@ An option of 101 games (`GameRules.isKatlamali`), not a separate `GameMode`. The
 
 Pipeline: `MlKitTileDetector` (cleans the frame with `eraseTileMarks`, runs OCR, then `tile_parser.dart` turns the text into tiles) → `TileTracker` (stabilizes results across frames) → `TileScannerScreen`.
 
+- Free and unlimited for everyone. Open it with `TileScannerScreen.open` after checking `TileScannerScreen.isSupported`, and show `BetaBadge` next to every entry point.
 - Runs fully on the device. Frames are never saved or uploaded, and the privacy policy says so.
 - It reads numbers 1–13 only, not colors.
 - OCR often joins neighbouring tiles ("789") or reads one tile twice. `splitIntoTiles` and `isSameTile` handle this; run `test/tile_parser_test.dart` after changing them.
@@ -72,6 +72,14 @@ Pipeline: `MlKitTileDetector` (cleans the frame with `eraseTileMarks`, runs OCR,
 3. The owner tests that build, then runs `promote.yml` by hand with the tag. It moves the same build to production without rebuilding, then updates the live web app and the GitHub release.
 
 Gemini writes the release notes. If it fails, `.github/RELEASE_FALLBACK_PLAYSTORE.md` is used and the release continues.
+
+## Store listing
+
+`tool/store/build_images.py` renders the app's real screens into `store/images/`; the texts are in `store/store_listing.txt`. See "Store images" in `README.md` for the commands.
+
+- After a change that is visible in these images (screens, theme, texts), regenerate them, look at the result and include them in the change. A stale image shows an app that no longer exists.
+- When a screen is added, renamed or restructured, update `tool/store/capture_test.dart` too. A new emoji must also be added to `tool/store/noto_emoji.ttf`, otherwise it renders as a box.
+- `store-listing.yml` sends the listing to Google Play. `preview` changes nothing; `publish` needs the owner's explicit approval. Publish images together with the app version they show.
 
 ## Privacy
 
