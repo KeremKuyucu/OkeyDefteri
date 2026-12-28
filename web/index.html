@@ -186,32 +186,7 @@
       var resolvedLang = resolveLanguage();
       var fallback = FALLBACKS[resolvedLang];
 
-      // Ağ isteğini beklemeden senkron uygula (yanlış dilde anlık parlamayı önler)
       applyMetadata(fallback.name, fallback.description, fallback.htmlLang);
-
-      // JSON dosyasından güncel değerleri çekip uygula
-      var filePath = 'assets/assets/lang/' + resolvedLang + '.json';
-      if (typeof fetch === 'function') {
-        fetch(filePath)
-          .then(function (response) {
-            if (!response.ok) {
-              throw new Error('HTTP ' + response.status);
-            }
-            return response.json();
-          })
-          .then(function (data) {
-            var name = data && data.app && typeof data.app.name === 'string' && data.app.name.trim()
-              ? data.app.name
-              : fallback.name;
-            var description = data && data.about && typeof data.about.description === 'string' && data.about.description.trim()
-              ? data.about.description
-              : fallback.description;
-            applyMetadata(name, description, fallback.htmlLang);
-          })
-          .catch(function () {
-            applyMetadata(fallback.name, fallback.description, fallback.htmlLang);
-          });
-      }
 
       var observer = null;
       var fallbackTimer = null;

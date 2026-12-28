@@ -93,6 +93,7 @@ Tap tiles **1–13** to sum remaining hand points, remove individual tiles via c
 ```text
 lib/
 ├── main.dart                          # Entry point, DynamicColorBuilder + theme wiring
+├── l10n/                              # Texts: app_en.arb, app_tr.arb
 ├── models/                            # Game, player, score and rule models
 ├── services/                          # Storage, cloud, auth, career, l10n, settings, share, ads, telemetry
 ├── theme/                             # M3 color schemes, seed palettes, OkeyScoreColors extension
@@ -100,7 +101,6 @@ lib/
 └── widgets/                           # Player cards, score/tile dialogs, trend chart, settings sheet, etc.
 
 assets/
-├── lang/                              # Localization JSON files (eng.json, tur.json)
 ├── sounds/                            # UI sound effects
 └── images/                            # In-app WebP logo (logo_foreground.webp)
 
