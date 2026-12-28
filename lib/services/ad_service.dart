@@ -267,12 +267,15 @@ class AdService {
     }
   }
 
-  /// Banner reklam nesnesi oluşturur
+  /// Banner reklam nesnesi oluşturur. Rıza akışı bitip reklamlar başlayana
+  /// kadar istek yapılmaz, bkz. [isInitializedNotifier].
   static BannerAd? createBannerAd({
     required VoidCallback onAdLoaded,
     required void Function(LoadAdError) onAdFailedToLoad,
   }) {
-    if (!isSupported || isAdsDisabled) return null;
+    if (!isSupported || isAdsDisabled || !isInitializedNotifier.value) {
+      return null;
+    }
 
     try {
       return BannerAd(

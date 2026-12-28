@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -87,14 +88,10 @@ class TelemetryService {
     }
   }
 
-  /// Uygulama açılışında arka planda çağrılacak telemetri metodu
+  /// Uygulama açılışında çağrılır. Gönderim arka planda sürer; yavaş ağ ilk
+  /// ekranı bekletmez. Hatalar [sendEvent] içinde yakalanır.
   static Future<void> init() async {
-    try {
-      if (!_isTelemetryAllowed()) return;
-      await sendEvent('app_opened');
-    } catch (e) {
-      debugPrint('TelemetryService init hatası: $e');
-    }
+    unawaited(sendEvent('app_opened'));
   }
 
   /// Genel telemetri olayı gönderme metodu

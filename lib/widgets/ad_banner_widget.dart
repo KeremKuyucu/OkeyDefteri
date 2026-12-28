@@ -19,6 +19,7 @@ class _AdBannerWidgetState extends State<AdBannerWidget> {
     super.initState();
     _loadAd();
     PurchaseService.isProNotifier.addListener(_onProChanged);
+    AdService.isInitializedNotifier.addListener(_loadAd);
   }
 
   void _onProChanged() {
@@ -38,7 +39,7 @@ class _AdBannerWidgetState extends State<AdBannerWidget> {
   }
 
   void _loadAd() {
-    if (!AdService.isSupported) return;
+    if (!AdService.isSupported || _bannerAd != null) return;
 
     _bannerAd = AdService.createBannerAd(
       onAdLoaded: () {
@@ -62,6 +63,7 @@ class _AdBannerWidgetState extends State<AdBannerWidget> {
   @override
   void dispose() {
     PurchaseService.isProNotifier.removeListener(_onProChanged);
+    AdService.isInitializedNotifier.removeListener(_loadAd);
     _bannerAd?.dispose();
     super.dispose();
   }
