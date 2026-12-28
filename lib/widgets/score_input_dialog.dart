@@ -474,6 +474,7 @@ class _ScoreInputDialogState extends State<ScoreInputDialog> {
   final TextEditingController _manualController = TextEditingController();
   late bool _isOkeyFinish;
   late bool _isEldenFinish;
+  late bool _isCiftliFinish;
 
   @override
   void initState() {
@@ -486,11 +487,20 @@ class _ScoreInputDialogState extends State<ScoreInputDialog> {
                 s.type == ScoreType.okeyAtarakEldenBitti),
       ),
     );
+    _isCiftliFinish = widget.allPlayers.any(
+      (p) => p.scores.any(
+        (s) =>
+            s.roundNumber == widget.currentRound &&
+            s.type.isFinishType &&
+            s.isCiftli,
+      ),
+    );
     _isEldenFinish = widget.allPlayers.any(
       (p) => p.scores.any(
         (s) =>
             s.roundNumber == widget.currentRound &&
-            s.type == ScoreType.eldenBitti,
+            (s.type == ScoreType.eldenBitti ||
+                s.type == ScoreType.okeyAtarakEldenBitti),
       ),
     );
   }
@@ -509,16 +519,18 @@ class _ScoreInputDialogState extends State<ScoreInputDialog> {
   }) {
     final points = manualPoints ?? type.defaultPoints;
     final isCiftli = _isDoubled(type);
-    final isOkey = !type.isFinishType &&
-        type != ScoreType.okeyiniAldilar &&
-        (_isOkeyFinish || _isEldenFinish);
+    final isMultiplied =
+        !type.isFinishType && type != ScoreType.okeyiniAldilar;
+    final finishMultiplier = (_isOkeyFinish ? 2 : 1) *
+        (_isEldenFinish ? 2 : 1) *
+        (_isCiftliFinish ? 2 : 1);
 
     final entry = ScoreEntry(
       id: DateTime.now().millisecondsSinceEpoch.toString(),
       type: type,
       points: points,
       isCiftli: isCiftli,
-      isOkeyFinish: isOkey,
+      finishMultiplier: isMultiplied ? finishMultiplier : 1,
       isCauserCiftli: isCauserCiftli,
       timestamp: DateTime.now(),
       roundNumber: widget.currentRound,
@@ -1079,10 +1091,7 @@ class _ScoreInputDialogState extends State<ScoreInputDialog> {
                         : colorScheme.onSurfaceVariant,
                     fontWeight: FontWeight.w600,
                   ),
-                  onSelected: (v) => setState(() {
-                    _isOkeyFinish = v;
-                    if (v) _isEldenFinish = false;
-                  }),
+                  onSelected: (v) => setState(() => _isOkeyFinish = v),
                 ),
                 FilterChip(
                   selected: _isEldenFinish,
@@ -1095,10 +1104,20 @@ class _ScoreInputDialogState extends State<ScoreInputDialog> {
                         : colorScheme.onSurfaceVariant,
                     fontWeight: FontWeight.w600,
                   ),
-                  onSelected: (v) => setState(() {
-                    _isEldenFinish = v;
-                    if (v) _isOkeyFinish = false;
-                  }),
+                  onSelected: (v) => setState(() => _isEldenFinish = v),
+                ),
+                FilterChip(
+                  selected: _isCiftliFinish,
+                  label: Text(Localization.t('game.opponent_ciftli_x2')),
+                  selectedColor: colorScheme.tertiaryContainer,
+                  checkmarkColor: colorScheme.onTertiaryContainer,
+                  labelStyle: TextStyle(
+                    color: _isCiftliFinish
+                        ? colorScheme.onTertiaryContainer
+                        : colorScheme.onSurfaceVariant,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  onSelected: (v) => setState(() => _isCiftliFinish = v),
                 ),
               ],
             ),

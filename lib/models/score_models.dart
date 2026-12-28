@@ -261,6 +261,16 @@ extension ScoreTypeExtension on ScoreType {
         this == ScoreType.normalOkeyCiftVeOkeyBitti;
   }
 
+  /// Bu bitişte rakiplerin cezası kaçla çarpılır? Okey atma, elden bitme ve
+  /// çiftten bitme ayrı ayrı ikiye katlar (docs/101-okey-kurallari.md, VI).
+  int opponentMultiplier({required bool isWinnerCiftli}) {
+    final isOkey = this == ScoreType.okeyAtarakBitti ||
+        this == ScoreType.okeyAtarakEldenBitti;
+    final isElden = this == ScoreType.eldenBitti ||
+        this == ScoreType.okeyAtarakEldenBitti;
+    return (isOkey ? 2 : 1) * (isElden ? 2 : 1) * (isWinnerCiftli ? 2 : 1);
+  }
+
   /// Bu ceza türü için "kim yaptı?" sorusu sorulacak mı?
   bool get hasCausedBy {
     return this == ScoreType.okeyiniAldilar ||
@@ -285,7 +295,7 @@ class ScoreEntry {
   final ScoreType type;
   final int points;
   final bool isCiftli; // Oyuncu kendisi çiftli gidiyordu
-  final bool isOkeyFinish; // O el okey atılarak bitti (x2)
+  final int finishMultiplier; // Elin bitiş şekli cezayı kaçla çarpıyor
   final bool isCauserCiftli; // Cezayı verdiren kişi çiftli gidiyordu (x2)
   final DateTime timestamp;
   final int roundNumber;
@@ -296,7 +306,7 @@ class ScoreEntry {
     required this.type,
     required this.points,
     this.isCiftli = false,
-    this.isOkeyFinish = false,
+    this.finishMultiplier = 1,
     this.isCauserCiftli = false,
     required this.timestamp,
     required this.roundNumber,
@@ -306,7 +316,7 @@ class ScoreEntry {
   int get effectivePoints {
     int p = points;
     if (isCiftli) p *= 2;
-    if (isOkeyFinish) p *= 2;
+    p *= finishMultiplier;
     if (isCauserCiftli) p *= 2;
     return p;
   }
@@ -316,7 +326,8 @@ class ScoreEntry {
     'type': type.name,
     'points': points,
     'isCiftli': isCiftli,
-    'isOkeyFinish': isOkeyFinish,
+    'isOkeyFinish': finishMultiplier > 1, // Eski sürümler bunu okur
+    'finishMultiplier': finishMultiplier,
     'isCauserCiftli': isCauserCiftli,
     'timestamp': timestamp.toIso8601String(),
     'roundNumber': roundNumber,
@@ -328,7 +339,8 @@ class ScoreEntry {
     type: _parseScoreType(json['type']),
     points: json['points'],
     isCiftli: json['isCiftli'] ?? false,
-    isOkeyFinish: json['isOkeyFinish'] ?? false,
+    finishMultiplier:
+        json['finishMultiplier'] ?? (json['isOkeyFinish'] == true ? 2 : 1),
     isCauserCiftli: json['isCauserCiftli'] ?? false,
     timestamp: DateTime.parse(json['timestamp']),
     roundNumber: json['roundNumber'],

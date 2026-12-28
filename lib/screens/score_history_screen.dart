@@ -270,10 +270,13 @@ class _ScoreHistoryScreenState extends State<ScoreHistoryScreen> {
                               scoreColors.warningContainer,
                               scoreColors.onWarningContainer,
                             ),
-                          if (score.isOkeyFinish)
+                          if (score.finishMultiplier > 1)
                             _tag(
                               context,
-                              Localization.t('history.badge_okey'),
+                              Localization.t(
+                                'history.badge_finish',
+                                args: [score.finishMultiplier],
+                              ),
                               scoreColors.specialContainer,
                               scoreColors.onSpecialContainer,
                             ),

@@ -46,12 +46,17 @@ class _GameScreenState extends State<GameScreen> {
     await StorageService.saveActiveGame(_game);
   }
 
+  bool _isRoundEnding(ScoreType type) =>
+      type.isFinishType ||
+      type == ScoreType.eldeKalanTaslar ||
+      type == ScoreType.acamadi;
+
   bool _hasTurnEndingScoreInCurrentRound() {
     for (final p in _game.allPlayers) {
       final hasEnd = p.scores.any(
         (s) =>
             s.roundNumber == _game.currentRound &&
-            (s.type.isFinishType || s.type == ScoreType.eldeKalanTaslar),
+            _isRoundEnding(s.type),
       );
       if (hasEnd) return true;
     }
@@ -62,7 +67,7 @@ class _GameScreenState extends State<GameScreen> {
     return player.scores.any(
       (s) =>
           s.roundNumber == _game.currentRound &&
-          (s.type.isFinishType || s.type == ScoreType.eldeKalanTaslar),
+          _isRoundEnding(s.type),
     );
   }
 
@@ -120,6 +125,12 @@ class _GameScreenState extends State<GameScreen> {
     );
   }
 
+  /// El sonunda açamayana bu puan yazılır; ×2 yalnız çift açmış oyuncuyadır.
+  bool _isCantOpen(int points) => points == _game.rules.cantOpenPoints;
+
+  ScoreType _remainingType(int points) =>
+      _isCantOpen(points) ? ScoreType.acamadi : ScoreType.eldeKalanTaslar;
+
   Future<void> _openBulkRoundEndDialog() async {
     if (_game.isFinished) {
       _showSnackBar(Localization.t('game.finished'));
@@ -156,10 +167,9 @@ class _GameScreenState extends State<GameScreen> {
             player.scores.add(
               ScoreEntry(
                 id: '${now.millisecondsSinceEpoch}_${player.id}_remaining',
-                type: ScoreType.eldeKalanTaslar,
+                type: _remainingType(pts),
                 points: pts,
-                isCiftli: player.isCiftliGidiyor,
-                isOkeyFinish: false,
+                isCiftli: player.isCiftliGidiyor && !_isCantOpen(pts),
                 timestamp: now,
                 roundNumber: _game.currentRound,
               ),
@@ -167,12 +177,17 @@ class _GameScreenState extends State<GameScreen> {
           }
         }
       } else {
+        final finishMultiplier = finishType!.opponentMultiplier(
+          isWinnerCiftli: _game.allPlayers
+              .firstWhere((p) => p.id == winnerId)
+              .isCiftliGidiyor,
+        );
         for (final player in _game.allPlayers) {
           if (player.id == winnerId) {
             player.scores.add(
               ScoreEntry(
                 id: '${now.millisecondsSinceEpoch}_${player.id}_finish',
-                type: finishType!,
+                type: finishType,
                 points: _game.rules.getPointsFor(finishType),
                 isCiftli: player.isCiftliGidiyor,
                 timestamp: now,
@@ -182,19 +197,13 @@ class _GameScreenState extends State<GameScreen> {
           } else {
             final pts = scores[player.id] ?? 0;
             if (pts > 0) {
-              final isOkeyFinish =
-                  finishType == ScoreType.okeyAtarakBitti ||
-                  finishType == ScoreType.okeyAtarakEldenBitti;
-              final isEldenFinish =
-                  finishType == ScoreType.eldenBitti ||
-                  finishType == ScoreType.okeyAtarakEldenBitti;
               player.scores.add(
                 ScoreEntry(
                   id: '${now.millisecondsSinceEpoch}_${player.id}_remaining',
-                  type: ScoreType.eldeKalanTaslar,
+                  type: _remainingType(pts),
                   points: pts,
-                  isCiftli: player.isCiftliGidiyor,
-                  isOkeyFinish: isOkeyFinish || isEldenFinish,
+                  isCiftli: player.isCiftliGidiyor && !_isCantOpen(pts),
+                  finishMultiplier: finishMultiplier,
                   timestamp: now,
                   roundNumber: _game.currentRound,
                 ),

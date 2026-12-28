@@ -6,6 +6,7 @@ import 'package:okey_defteri/screens/stats_screen.dart';
 import 'package:okey_defteri/services/career_service.dart';
 import 'package:okey_defteri/services/localization_service.dart';
 import 'package:okey_defteri/services/storage_service.dart';
+import 'package:okey_defteri/widgets/bulk_round_end_dialog.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'helpers.dart';
@@ -51,10 +52,11 @@ void main() {
   group('tek oyuncuya puan girişi', () {
     Future<Game> addFinishThenPenalty(
       WidgetTester tester,
-      ScoreType finish,
-    ) async {
+      ScoreType finish, {
+      bool isWinnerCiftli = false,
+    }) async {
       final game = makeGame();
-      game.team1.player1.scores.add(entry(finish));
+      game.team1.player1.scores.add(entry(finish, isCiftli: isWinnerCiftli));
       await pumpScreen(
         tester,
         GameScreen(game: game),
@@ -67,15 +69,27 @@ void main() {
       return game;
     }
 
-    testWidgets('okey atarak elden bitince rakibin cezası ikiye katlanır', (
-      tester,
-    ) async {
-      final game = await addFinishThenPenalty(
-        tester,
-        ScoreType.okeyAtarakEldenBitti,
+    // docs/101-okey-kurallari.md, VI. özet tablo
+    for (final (finish, isCiftli, expected) in [
+      (ScoreType.okeyAtarakBitti, false, 404),
+      (ScoreType.eldenBitti, false, 404),
+      (ScoreType.okeyAtarakEldenBitti, false, 808),
+      (ScoreType.normalBitti, true, 404),
+      (ScoreType.okeyAtarakBitti, true, 808),
+    ]) {
+      testWidgets(
+        '${finish.name}${isCiftli ? ' (çiftli)' : ''}: açamayan $expected alır',
+        (tester) async {
+          final game = await addFinishThenPenalty(
+            tester,
+            finish,
+            isWinnerCiftli: isCiftli,
+          );
+          expect(game.team2.player1.totalScore, expected);
+        },
+        variant: noAds,
       );
-      expect(game.team2.player1.totalScore, 404);
-    }, variant: noAds);
+    }
 
     testWidgets('normal bitişte ceza katlanmaz', (tester) async {
       final game = await addFinishThenPenalty(tester, ScoreType.normalBitti);
@@ -100,6 +114,88 @@ void main() {
       await tester.pumpAndSettle();
       expect(game.team2.player1.totalScore, -202);
     }, variant: noAds);
+  });
+
+  group('el sonu penceresi', () {
+    /// Ayşe bitirir, Can ve Zeynep'e verilen puanlar yazılır.
+    Future<Game> finishRound(
+      WidgetTester tester, {
+      ScoreType finish = ScoreType.normalBitti,
+      bool isWinnerCiftli = false,
+      bool isLoserCiftli = false,
+      required String loserPoints,
+    }) async {
+      final game = makeGame();
+      game.team1.player1.isCiftliGidiyor = isWinnerCiftli;
+      game.team2.player1.isCiftliGidiyor = isLoserCiftli;
+      await pumpScreen(
+        tester,
+        GameScreen(game: game),
+        size: const Size(540, 2400),
+      );
+      final state = find.byType(BulkRoundEndDialog);
+      await tester.tap(find.byIcon(Icons.style_rounded).first);
+      await tester.pumpAndSettle();
+      expect(state, findsOneWidget);
+      Finder inSheet(Finder f) => find.descendant(of: state, matching: f);
+      await tester.tap(inSheet(find.textContaining('${finish.label} (')));
+      await tester.tap(inSheet(find.text('Ayşe')));
+      await tester.pumpAndSettle();
+      await tester.enterText(inSheet(find.byType(TextField)).first, loserPoints);
+      await tester.enterText(inSheet(find.byType(TextField)).last, '10');
+      await tester.pumpAndSettle();
+      await tester.tap(inSheet(find.text(Localization.t('common.save'))));
+      await tester.pumpAndSettle();
+      return game;
+    }
+
+    testWidgets('okey atarak elden bitince ceza dörde katlanır', (
+      tester,
+    ) async {
+      final game = await finishRound(
+        tester,
+        finish: ScoreType.okeyAtarakEldenBitti,
+        loserPoints: '50',
+      );
+      expect(game.team1.player1.totalScore, -404);
+      expect(game.team2.player1.totalScore, 200);
+      expect(game.team2.player2.totalScore, 40);
+    }, variant: noAds);
+
+    testWidgets('çiftten bitince ceza ikiye katlanır', (tester) async {
+      final game = await finishRound(
+        tester,
+        isWinnerCiftli: true,
+        loserPoints: '50',
+      );
+      expect(game.team2.player1.totalScore, 100);
+    }, variant: noAds);
+
+    testWidgets('çifte gidip açamayan 202, açan taşının iki katını alır', (
+      tester,
+    ) async {
+      var game = await finishRound(
+        tester,
+        isLoserCiftli: true,
+        loserPoints: '202',
+      );
+      expect(game.team2.player1.totalScore, 202);
+      expect(game.team2.player1.scores.single.type, ScoreType.acamadi);
+      await tester.pumpWidget(const SizedBox());
+      game = await finishRound(tester, isLoserCiftli: true, loserPoints: '50');
+      expect(game.team2.player1.totalScore, 100);
+    }, variant: noAds);
+  });
+
+  test('eski kayıtlardaki okey bitişi iki kat okunmaya devam eder', () {
+    final old = entry(ScoreType.eldeKalanTaslar, points: 50).toJson()
+      ..remove('finishMultiplier')
+      ..['isOkeyFinish'] = true;
+    expect(ScoreEntry.fromJson(old).effectivePoints, 100);
+    expect(
+      ScoreEntry.fromJson(old..['finishMultiplier'] = 4).effectivePoints,
+      200,
+    );
   });
 
   testWidgets('geri alma penceresi hesaba katılan puanı gösterir', (
@@ -156,6 +252,22 @@ void main() {
         size: const Size(900, 3000),
       );
     }
+
+    test('yarım kalan oyun maç sayılmaz', () {
+      final finished = makeGame(isFinished: true);
+      finished.team1.player1.scores.add(entry(ScoreType.normalBitti));
+      final unfinished = makeGame(id: 'g2');
+      unfinished.team1.player1.scores.add(entry(ScoreType.islekAtti));
+      final ayse = CareerService.buildProfilesFromGames([
+        finished,
+        unfinished,
+      ]).firstWhere((p) => p.name == 'Ayşe');
+      expect(ayse.gamesPlayed, 1);
+      expect(ayse.gamesWon, 1);
+      expect(ayse.totalPenalties, 0);
+      expect(ayse.totalPoints, -101);
+      expect(CareerService.buildProfilesFromGames([unfinished]), isEmpty);
+    });
 
     testWidgets('arama Türkçe büyük İ ve I ile de bulur', (tester) async {
       await openWith(tester, [

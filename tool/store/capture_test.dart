@@ -72,7 +72,7 @@ ScoreEntry _entry(int seat, int round, _Score s, bool okeyFinish) => ScoreEntry(
       id: '$round-$seat-${s.$1.name}',
       type: s.$1,
       points: s.$2,
-      isOkeyFinish: okeyFinish && !s.$1.isFinishType,
+      finishMultiplier: okeyFinish && !s.$1.isFinishType ? 2 : 1,
       timestamp: DateTime(2026, 1, 10, 20, round * 6),
       roundNumber: round,
     );

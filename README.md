@@ -54,7 +54,8 @@ A modern Flutter score-keeping app for physical **101 Okey**, **Classic Okey**, 
 | Thrown Tile Taken | Tile (1–13) × 10 (× 20 if receiver is Double) |
 | Tiles Left in Hand | Manual or Tile Calculator |
 | Normal / Hand / Okey Finish | −101 / −202 |
-| Okey + Hand Finish | −404 (2× bonus) |
+| Okey + Hand Finish | −404 |
+| Opponents' Penalties | ×2 each for an Okey, Hand or Double finish (Okey + Hand: ×4) |
 
 ### 🧮 Smart Tile Calculator
 Tap tiles **1–13** to sum remaining hand points, remove individual tiles via chips, and toggle the **Double (×2)** modifier on a player card with subtle haptic feedback.
