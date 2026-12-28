@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/game_models.dart';
@@ -42,7 +43,7 @@ class StorageService {
     await prefs.setString(_activeGameKey, jsonEncode(game.toJson()));
     await saveGame(game);
     // Arka planda cloud sync (hata olsa yerel kayit etkilenmez)
-    CloudService.syncGame(game).catchError((_) {});
+    unawaited(CloudService.syncGame(game));
   }
 
   /// Biten oyunu kaydeder. Ana ekrandaki devam eden oyun yalnızca biten
@@ -54,7 +55,7 @@ class StorageService {
     final activeGame = await getActiveGame();
     if (activeGame?.id == game.id) await clearActiveGame();
     await saveGame(game);
-    CloudService.syncGame(game).catchError((_) {});
+    unawaited(CloudService.syncGame(game));
   }
 
   /// Aktif oyunu getir
@@ -72,8 +73,8 @@ class StorageService {
   }
 
   /// Oyun sil
-  /// [deleteFromCloud]: false ise yalnızca yerel veritabanından silinir (bulut yedeği korunur).
-  static Future<void> deleteGame(String gameId, {bool deleteFromCloud = false}) async {
+  /// Bulut yedeği korunur; onu silmek için bkz. [CloudService.deleteGame].
+  static Future<void> deleteGame(String gameId) async {
     final prefs = await SharedPreferences.getInstance();
     final games = await getSavedGames();
     games.removeWhere((g) => g.id == gameId);
@@ -86,10 +87,6 @@ class StorageService {
     final activeGame = await getActiveGame();
     if (activeGame != null && activeGame.id == gameId) {
       await clearActiveGame();
-    }
-    // Yalnızca kullanıcı açıkça istediğinde buluttan sil
-    if (deleteFromCloud) {
-      CloudService.deleteGame(gameId).catchError((_) {});
     }
   }
 

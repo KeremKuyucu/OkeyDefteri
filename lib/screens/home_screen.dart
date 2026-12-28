@@ -177,6 +177,9 @@ class _HomeScreenState extends State<HomeScreen> {
         );
         await _loadData();
       }
+    } catch (e) {
+      debugPrint('Restore from cloud error: $e');
+      _showSnackBar(Localization.t('cloud.restore_failed'), isError: true);
     } finally {
       if (mounted) setState(() => _isSyncing = false);
     }
@@ -188,9 +191,20 @@ class _HomeScreenState extends State<HomeScreen> {
     try {
       final games = await StorageService.getSavedGames();
       final count = await CloudService.pushLocalGames(games);
-      if (mounted) {
+      final failed = games.length - count;
+      if (failed == 0) {
         _showSnackBar(
           Localization.t('cloud.push_success', args: [count.toString()]),
+        );
+      } else {
+        _showSnackBar(
+          count == 0
+              ? Localization.t('cloud.push_failed')
+              : Localization.t(
+                  'cloud.push_partial',
+                  args: [count.toString(), failed.toString()],
+                ),
+          isError: true,
         );
       }
     } finally {

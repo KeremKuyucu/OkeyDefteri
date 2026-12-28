@@ -9,10 +9,10 @@ class CloudService {
   static final _supabase = Supabase.instance.client;
   static const _table = 'okey_games';
 
-  /// Tek oyunu buluta kaydet / guncelle
-  static Future<void> syncGame(Game game) async {
-    if (!AuthService.isSignedIn) return;
+  /// Tek oyunu buluta kaydet / guncelle. Donus: buluta yazildi mi
+  static Future<bool> syncGame(Game game) async {
     try {
+      if (!AuthService.isSignedIn) return false;
       await _supabase.from(_table).upsert({
         'id': game.id,
         'user_id': AuthService.currentUser!.id,
@@ -23,53 +23,56 @@ class CloudService {
         'ended_at': game.endedAt?.toIso8601String(),
         'synced_at': DateTime.now().toIso8601String(),
       });
+      return true;
     } catch (e) {
       debugPrint('CloudService.syncGame hatasi: $e');
+      return false;
     }
   }
 
-  /// Tüm oyunlari buluttan indir
+  /// Tüm oyunlari buluttan indir. Buluta ulasilamazsa hata firlatir;
+  /// okunamayan tek bir kayit digerlerini engellemez.
   static Future<List<Game>> fetchAllGames() async {
     if (!AuthService.isSignedIn) return [];
-    try {
-      final response = await _supabase
-          .from(_table)
-          .select('data')
-          .eq('user_id', AuthService.currentUser!.id)
-          .order('created_at', ascending: false);
+    final response = await _supabase
+        .from(_table)
+        .select('data')
+        .eq('user_id', AuthService.currentUser!.id)
+        .order('created_at', ascending: false);
 
-      return response
-          .map<Game>((row) => Game.fromJson(row['data'] as Map<String, dynamic>))
-          .toList();
-    } catch (e) {
-      debugPrint('CloudService.fetchAllGames hatasi: $e');
-      return [];
+    final games = <Game>[];
+    for (final row in response) {
+      try {
+        games.add(Game.fromJson(row['data'] as Map<String, dynamic>));
+      } catch (e) {
+        debugPrint('CloudService.fetchAllGames okunamayan kayit: $e');
+      }
     }
+    return games;
   }
 
-  /// Oyunu buluttan sil
-  static Future<void> deleteGame(String gameId) async {
-    if (!AuthService.isSignedIn) return;
+  /// Oyunu buluttan sil. Donus: silindi mi
+  static Future<bool> deleteGame(String gameId) async {
     try {
+      if (!AuthService.isSignedIn) return false;
       await _supabase
           .from(_table)
           .delete()
           .eq('id', gameId)
           .eq('user_id', AuthService.currentUser!.id);
+      return true;
     } catch (e) {
       debugPrint('CloudService.deleteGame hatasi: $e');
+      return false;
     }
   }
 
-  /// Yerel oyunlari toplu olarak buluta yukle
+  /// Yerel oyunlari toplu olarak buluta yukle. Donus: yuklenen oyun sayisi
   static Future<int> pushLocalGames(List<Game> games) async {
     if (!AuthService.isSignedIn || games.isEmpty) return 0;
     int count = 0;
     for (final game in games) {
-      try {
-        await syncGame(game);
-        count++;
-      } catch (_) {}
+      if (await syncGame(game)) count++;
     }
     return count;
   }

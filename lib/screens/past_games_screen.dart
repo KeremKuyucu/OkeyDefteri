@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/game_models.dart';
 import '../services/auth_service.dart';
+import '../services/cloud_service.dart';
 import '../services/localization_service.dart';
 import '../services/share_service.dart';
 import '../services/storage_service.dart';
@@ -89,7 +90,7 @@ class _PastGamesScreenState extends State<PastGamesScreen> {
       );
 
       if (confirm == true) {
-        await StorageService.deleteGame(game.id, deleteFromCloud: false);
+        await StorageService.deleteGame(game.id);
         _loadGames();
       }
       return;
@@ -123,11 +124,18 @@ class _PastGamesScreenState extends State<PastGamesScreen> {
     );
 
     if (choice == 'device_only') {
-      await StorageService.deleteGame(game.id, deleteFromCloud: false);
+      await StorageService.deleteGame(game.id);
       _loadGames();
     } else if (choice == 'everywhere') {
-      await StorageService.deleteGame(game.id, deleteFromCloud: true);
+      await StorageService.deleteGame(game.id);
       _loadGames();
+      if (await CloudService.deleteGame(game.id) || !mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(Localization.t('past_games.delete_cloud_failed')),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
     }
   }
 
