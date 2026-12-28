@@ -30,7 +30,9 @@ class AmericanoGameScreen extends StatefulWidget {
 
 class _AmericanoGameScreenState extends State<AmericanoGameScreen> {
   late Game _game;
-  final GlobalKey _shareKey = GlobalKey();
+
+  /// Reklam kapanana kadar ikinci dokunuş bir tur daha atlatmasın
+  bool _isAdvancing = false;
 
   @override
   void initState() {
@@ -263,6 +265,8 @@ class _AmericanoGameScreenState extends State<AmericanoGameScreen> {
   }
 
   void _advanceRound() {
+    _isAdvancing = false;
+    if (!mounted) return;
     setState(() {
       _game.currentRound++;
     });
@@ -280,7 +284,7 @@ class _AmericanoGameScreenState extends State<AmericanoGameScreen> {
   }
 
   void _nextRound() {
-    if (_game.isFinished) return;
+    if (_game.isFinished || _isAdvancing) return;
     if (_game.currentRound >= 12) {
       _endGame();
       return;
@@ -288,6 +292,7 @@ class _AmericanoGameScreenState extends State<AmericanoGameScreen> {
     AudioVibrationService.playClickSound();
     AudioVibrationService.vibrateHeavy();
 
+    _isAdvancing = true;
     AdService.showInterstitialAd(onDismissed: _advanceRound);
   }
 
@@ -312,13 +317,11 @@ class _AmericanoGameScreenState extends State<AmericanoGameScreen> {
                 backgroundColor: colorScheme.errorContainer,
                 foregroundColor: colorScheme.onErrorContainer,
               ),
-              onPressed: () {
-                setState(() {
-                  _game.isFinished = true;
-                  _game.endedAt = DateTime.now();
-                });
-                _saveGame();
-                StorageService.clearActiveGame();
+              onPressed: () async {
+                if (_game.isFinished) return;
+                // Ana ekran dönüşte kaydı okuduğundan önce yazılması beklenir
+                await StorageService.finishGame(_game);
+                if (!mounted || !ctx.mounted) return;
                 Navigator.pop(ctx);
                 Navigator.pop(context);
               },
@@ -334,7 +337,19 @@ class _AmericanoGameScreenState extends State<AmericanoGameScreen> {
     AmericanoRulesDialog.show(context, currentRound: _game.currentRound);
   }
 
+  Future<void> _openHistory() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute<void>(
+        builder: (ctx) => ScoreHistoryScreen(game: _game),
+      ),
+    );
+    // Geçmişten puan silinmiş olabilir
+    if (mounted) setState(() {});
+  }
+
   Future<void> _shareGame() async {
+    final shareKey = GlobalKey();
     final overlayState = Overlay.of(context);
     late OverlayEntry entry;
     entry = OverlayEntry(
@@ -344,7 +359,7 @@ class _AmericanoGameScreenState extends State<AmericanoGameScreen> {
         child: Material(
           color: Colors.transparent,
           child: RepaintBoundary(
-            key: _shareKey,
+            key: shareKey,
             child: GameShareCard(game: _game),
           ),
         ),
@@ -352,7 +367,7 @@ class _AmericanoGameScreenState extends State<AmericanoGameScreen> {
     );
     overlayState.insert(entry);
     await Future.delayed(const Duration(milliseconds: 200));
-    await ShareService.shareGameCard(repaintKey: _shareKey, game: _game);
+    await ShareService.shareGameCard(repaintKey: shareKey, game: _game);
     entry.remove();
   }
 
@@ -423,12 +438,7 @@ class _AmericanoGameScreenState extends State<AmericanoGameScreen> {
             onSelected: (value) {
               switch (value) {
                 case 'history':
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (ctx) => ScoreHistoryScreen(game: _game),
-                    ),
-                  );
+                  _openHistory();
                 case 'stats':
                   Navigator.push(
                     context,
@@ -703,12 +713,7 @@ class _AmericanoGameScreenState extends State<AmericanoGameScreen> {
           IconButton.filledTonal(
             tooltip: Localization.t('game.history'),
             icon: const Icon(Icons.history_rounded),
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (ctx) => ScoreHistoryScreen(game: _game),
-              ),
-            ),
+            onPressed: _openHistory,
           ),
           const SizedBox(width: 6),
           IconButton.filledTonal(

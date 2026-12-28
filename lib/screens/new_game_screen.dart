@@ -9,7 +9,11 @@ import 'americano_game_screen.dart';
 import 'game_screen.dart';
 
 class NewGameScreen extends StatefulWidget {
-  const NewGameScreen({super.key});
+  /// Başlatılan oyunun ekranı kapanınca çağrılır. Bu ekran oyun başlarken
+  /// yerini oyuna bıraktığından, açan ekran dönüşü kendi rotasından öğrenemez.
+  final VoidCallback? onGameClosed;
+
+  const NewGameScreen({super.key, this.onGameClosed});
 
   @override
   State<NewGameScreen> createState() => _NewGameScreenState();
@@ -93,20 +97,15 @@ class _NewGameScreenState extends State<NewGameScreen> {
       ),
     );
 
-    if (_selectedMode == GameMode.americano ||
-        _selectedMode == GameMode.americanoSolo) {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (context) => AmericanoGameScreen(game: game),
-        ),
-      );
-    } else {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (context) => GameScreen(game: game)),
-      );
-    }
+    final onGameClosed = widget.onGameClosed;
+    Navigator.pushReplacement<void, void>(
+      context,
+      MaterialPageRoute(
+        builder: (context) => game.isAmericano
+            ? AmericanoGameScreen(game: game)
+            : GameScreen(game: game),
+      ),
+    ).then((_) => onGameClosed?.call());
   }
 
   @override

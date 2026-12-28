@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/game_models.dart';
 import '../services/localization_service.dart';
+import '../services/storage_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/text_utils.dart';
 
@@ -47,6 +48,7 @@ class _ScoreHistoryScreenState extends State<ScoreHistoryScreen> {
               setState(() {
                 player.scores.removeWhere((s) => s.id == score.id);
               });
+              StorageService.saveActiveGame(widget.game);
               Navigator.pop(ctx);
             },
             child: Text(Localization.t('common.delete')),

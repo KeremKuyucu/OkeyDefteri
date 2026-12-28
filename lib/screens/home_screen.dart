@@ -303,9 +303,10 @@ class _HomeScreenState extends State<HomeScreen> {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => const NewGameScreen(),
+                      builder: (context) =>
+                          NewGameScreen(onGameClosed: _loadData),
                     ),
-                  ).then((_) => _loadData());
+                  );
                 },
               ),
               const SizedBox(height: 12),

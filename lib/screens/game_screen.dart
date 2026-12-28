@@ -31,7 +31,9 @@ class GameScreen extends StatefulWidget {
 
 class _GameScreenState extends State<GameScreen> {
   late Game _game;
-  final GlobalKey _shareKey = GlobalKey();
+
+  /// Reklam kapanana kadar ikinci dokunuş bir tur daha atlatmasın
+  bool _isAdvancing = false;
 
   @override
   void initState() {
@@ -457,6 +459,8 @@ class _GameScreenState extends State<GameScreen> {
   }
 
   void _advanceRound() {
+    _isAdvancing = false;
+    if (!mounted) return;
     setState(() {
       _game.currentRound++;
       if (_game.rules.isKatlamali) _game.resetKatlamaliThreshold();
@@ -471,10 +475,11 @@ class _GameScreenState extends State<GameScreen> {
   }
 
   void _nextRound() {
-    if (_game.isFinished) return;
+    if (_game.isFinished || _isAdvancing) return;
     AudioVibrationService.playClickSound();
     AudioVibrationService.vibrateHeavy();
 
+    _isAdvancing = true;
     AdService.showInterstitialAd(onDismissed: _advanceRound);
   }
 
@@ -555,13 +560,11 @@ class _GameScreenState extends State<GameScreen> {
                 backgroundColor: colorScheme.errorContainer,
                 foregroundColor: colorScheme.onErrorContainer,
               ),
-              onPressed: () {
-                setState(() {
-                  _game.isFinished = true;
-                  _game.endedAt = DateTime.now();
-                });
-                _saveGame();
-                StorageService.clearActiveGame();
+              onPressed: () async {
+                if (_game.isFinished) return;
+                // Ana ekran dönüşte kaydı okuduğundan önce yazılması beklenir
+                await StorageService.finishGame(_game);
+                if (!mounted || !ctx.mounted) return;
                 Navigator.pop(ctx);
                 Navigator.pop(context);
               },
@@ -573,7 +576,19 @@ class _GameScreenState extends State<GameScreen> {
     );
   }
 
+  Future<void> _openHistory() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute<void>(
+        builder: (ctx) => ScoreHistoryScreen(game: _game),
+      ),
+    );
+    // Geçmişten puan silinmiş olabilir
+    if (mounted) setState(() {});
+  }
+
   Future<void> _shareGame() async {
+    final shareKey = GlobalKey();
     final overlayState = Overlay.of(context);
     late OverlayEntry entry;
     entry = OverlayEntry(
@@ -583,7 +598,7 @@ class _GameScreenState extends State<GameScreen> {
         child: Material(
           color: Colors.transparent,
           child: RepaintBoundary(
-            key: _shareKey,
+            key: shareKey,
             child: GameShareCard(game: _game),
           ),
         ),
@@ -591,7 +606,7 @@ class _GameScreenState extends State<GameScreen> {
     );
     overlayState.insert(entry);
     await Future.delayed(const Duration(milliseconds: 200));
-    await ShareService.shareGameCard(repaintKey: _shareKey, game: _game);
+    await ShareService.shareGameCard(repaintKey: shareKey, game: _game);
     entry.remove();
   }
 
@@ -661,12 +676,7 @@ class _GameScreenState extends State<GameScreen> {
             onSelected: (value) {
               switch (value) {
                 case 'history':
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (ctx) => ScoreHistoryScreen(game: _game),
-                    ),
-                  );
+                  _openHistory();
                 case 'stats':
                   Navigator.push(
                     context,
@@ -947,12 +957,7 @@ class _GameScreenState extends State<GameScreen> {
           IconButton.filledTonal(
             tooltip: Localization.t('game.history'),
             icon: const Icon(Icons.history_rounded),
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (ctx) => ScoreHistoryScreen(game: _game),
-              ),
-            ),
+            onPressed: _openHistory,
           ),
           const SizedBox(width: 6),
           IconButton.filledTonal(

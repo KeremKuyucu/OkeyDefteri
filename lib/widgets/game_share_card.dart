@@ -14,8 +14,13 @@ class GameShareCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final winTeam = game.leadingTeam;
-    final winPlayer = game.isAmericanoSolo ? game.leadingPlayer : null;
+    // Süren oyunda önde olan henüz kazanmış değildir
+    final winTeam = game.isFinished && !game.isAmericanoSolo
+        ? game.leadingTeam
+        : null;
+    final winPlayer = game.isFinished && game.isAmericanoSolo
+        ? game.leadingPlayer
+        : null;
     final duration = game.endedAt != null
         ? game.endedAt!.difference(game.createdAt)
         : DateTime.now().difference(game.createdAt);

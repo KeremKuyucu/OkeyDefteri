@@ -57,6 +57,11 @@ class AdService {
     }
   }
 
+  /// Testte gerçek reklam yerine geçer; verilen geri çağrı reklamın kapanmasıdır.
+  @visibleForTesting
+  static void Function(VoidCallback onDismissed)?
+  interstitialPresenterForTesting;
+
   static InterstitialAd? _interstitialAd;
   static bool _isLoadingInterstitial = false;
   static bool _isMobileAdsInitialized = false;
@@ -217,6 +222,8 @@ class AdService {
   /// Geçiş reklamını gösterir.
   /// Reklam kapatıldığında, gösterilemediğinde veya desteklenmediğinde [onDismissed] tetiklenir.
   static void showInterstitialAd({required VoidCallback onDismissed}) {
+    final presenter = interstitialPresenterForTesting;
+    if (presenter != null) return presenter(onDismissed);
     if (!isSupported || isAdsDisabled || _interstitialAd == null) {
       onDismissed();
       loadInterstitialAd();

@@ -45,6 +45,18 @@ class StorageService {
     CloudService.syncGame(game).catchError((_) {});
   }
 
+  /// Biten oyunu kaydeder. Ana ekrandaki devam eden oyun yalnızca biten
+  /// oyunun kendisiyse kaldırılır; eski bir oyun bitirilince yerinde kalır.
+  static Future<void> finishGame(Game game) async {
+    game
+      ..isFinished = true
+      ..endedAt = DateTime.now();
+    final activeGame = await getActiveGame();
+    if (activeGame?.id == game.id) await clearActiveGame();
+    await saveGame(game);
+    CloudService.syncGame(game).catchError((_) {});
+  }
+
   /// Aktif oyunu getir
   static Future<Game?> getActiveGame() async {
     final prefs = await SharedPreferences.getInstance();

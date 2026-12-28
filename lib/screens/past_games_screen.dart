@@ -20,7 +20,6 @@ class PastGamesScreen extends StatefulWidget {
 class _PastGamesScreenState extends State<PastGamesScreen> {
   List<Game> _games = [];
   bool _loading = true;
-  final Map<String, GlobalKey> _shareKeys = {};
   final Set<String> _expandedGameIds = {};
 
   @override
@@ -38,11 +37,8 @@ class _PastGamesScreenState extends State<PastGamesScreen> {
     });
   }
 
-  GlobalKey _keyForGame(Game game) =>
-      _shareKeys.putIfAbsent(game.id, () => GlobalKey());
-
   Future<void> _shareGame(Game game) async {
-    final key = _keyForGame(game);
+    final key = GlobalKey();
     final overlayState = Overlay.of(context);
     late OverlayEntry entry;
     entry = OverlayEntry(
