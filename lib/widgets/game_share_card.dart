@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/game_models.dart';
 import '../services/localization_service.dart';
 import '../theme/app_theme.dart';
+import '../utils/text_utils.dart';
 
 /// Paylaşım için render edilen Material 3 oyun sonuç kartı.
 class GameShareCard extends StatelessWidget {
@@ -543,9 +544,7 @@ class GameShareCard extends StatelessWidget {
                     backgroundColor: colorScheme.primaryContainer,
                     foregroundColor: colorScheme.onPrimaryContainer,
                     child: Text(
-                      player.name.isNotEmpty
-                          ? player.name[0].toUpperCase()
-                          : '?',
+                      initialOf(player.name),
                       style: const TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w800,

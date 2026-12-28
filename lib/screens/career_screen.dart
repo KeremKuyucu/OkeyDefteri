@@ -4,6 +4,7 @@ import '../models/player_profile_models.dart';
 import '../services/career_service.dart';
 import '../services/localization_service.dart';
 import '../theme/app_theme.dart';
+import '../utils/text_utils.dart';
 
 class CareerScreen extends StatefulWidget {
   const CareerScreen({super.key});
@@ -37,8 +38,7 @@ class _CareerScreenState extends State<CareerScreen> {
 
   List<PlayerProfile> get _filteredProfiles {
     final list = _profiles.where((p) {
-      if (_searchQuery.trim().isEmpty) return true;
-      return p.name.toLowerCase().contains(_searchQuery.toLowerCase().trim());
+      return searchKey(p.name).contains(searchKey(_searchQuery));
     }).toList();
 
     switch (_selectedFilterIndex) {
@@ -47,7 +47,7 @@ class _CareerScreenState extends State<CareerScreen> {
       case 1:
         list.sort((a, b) => b.winRate.compareTo(a.winRate));
       case 2:
-        list.sort((a, b) => a.averageScore.compareTo(b.averageScore));
+        list.sort((a, b) => a.penaltiesPerGame.compareTo(b.penaltiesPerGame));
     }
     return list;
   }
@@ -498,9 +498,7 @@ class _CareerScreenState extends State<CareerScreen> {
                     backgroundColor: colorScheme.primaryContainer,
                     foregroundColor: colorScheme.onPrimaryContainer,
                     child: Text(
-                      player.name.isNotEmpty
-                          ? player.name[0].toUpperCase()
-                          : '?',
+                      initialOf(player.name),
                       style: const TextStyle(fontWeight: FontWeight.w800),
                     ),
                   ),

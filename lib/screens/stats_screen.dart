@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/game_models.dart';
 import '../services/localization_service.dart';
 import '../theme/app_theme.dart';
+import '../utils/text_utils.dart';
 import '../widgets/score_trend_chart.dart';
 
 class StatsScreen extends StatelessWidget {
@@ -326,9 +327,7 @@ class StatsScreen extends StatelessWidget {
                     backgroundColor: colorScheme.primaryContainer,
                     foregroundColor: colorScheme.onPrimaryContainer,
                     child: Text(
-                      player.name.isNotEmpty
-                          ? player.name[0].toUpperCase()
-                          : '?',
+                      initialOf(player.name),
                       style: const TextStyle(fontWeight: FontWeight.w800),
                     ),
                   ),
@@ -450,13 +449,22 @@ class StatsScreen extends StatelessWidget {
     final colorScheme = theme.colorScheme;
     final scoreColors = OkeyScoreColors.of(context);
 
-    final errorTypes = [
-      ScoreType.islekAtti,
-      ScoreType.okeyAtti,
-      ScoreType.okeyiniAldilar,
-      ScoreType.yanlisElActi,
-      ScoreType.acamadi,
-    ];
+    final errorTypes = game.isAmericano
+        ? const [
+            ScoreType.americanoIslek,
+            ScoreType.americanoHile,
+            ScoreType.americanoOkeyAtti,
+            ScoreType.americanoYanlisElActi,
+            ScoreType.americanoIslekAtarakBitti,
+            ScoreType.americanoYanlisBitti,
+          ]
+        : const [
+            ScoreType.islekAtti,
+            ScoreType.okeyAtti,
+            ScoreType.okeyiniAldilar,
+            ScoreType.yanlisElActi,
+            ScoreType.acamadi,
+          ];
 
     return Card.filled(
       color: colorScheme.surfaceContainerLow,

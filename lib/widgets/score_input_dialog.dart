@@ -6,6 +6,7 @@ import '../screens/tile_scanner_screen.dart';
 import '../services/localization_service.dart';
 import '../services/settings_service.dart';
 import '../theme/app_theme.dart';
+import '../utils/text_utils.dart';
 import 'beta_badge.dart';
 
 class CalculatorDialog extends StatefulWidget {
@@ -481,7 +482,8 @@ class _ScoreInputDialogState extends State<ScoreInputDialog> {
       (p) => p.scores.any(
         (s) =>
             s.roundNumber == widget.currentRound &&
-            s.type == ScoreType.okeyAtarakBitti,
+            (s.type == ScoreType.okeyAtarakBitti ||
+                s.type == ScoreType.okeyAtarakEldenBitti),
       ),
     );
     _isEldenFinish = widget.allPlayers.any(
@@ -493,6 +495,12 @@ class _ScoreInputDialogState extends State<ScoreInputDialog> {
     );
   }
 
+  /// Çiftli gidenin elde kalan taşları ve bitiş ödülü iki katı yazılır;
+  /// el sonu penceresi de aynı kuralı uygular.
+  bool _isDoubled(ScoreType type) =>
+      widget.player.isCiftliGidiyor &&
+      (type == ScoreType.eldeKalanTaslar || type.isFinishType);
+
   void _addScore(
     ScoreType type, {
     int? manualPoints,
@@ -500,8 +508,7 @@ class _ScoreInputDialogState extends State<ScoreInputDialog> {
     bool isCauserCiftli = false,
   }) {
     final points = manualPoints ?? type.defaultPoints;
-    final isCiftli =
-        type == ScoreType.eldeKalanTaslar && widget.player.isCiftliGidiyor;
+    final isCiftli = _isDoubled(type);
     final isOkey = !type.isFinishType &&
         type != ScoreType.okeyiniAldilar &&
         (_isOkeyFinish || _isEldenFinish);
@@ -573,7 +580,7 @@ class _ScoreInputDialogState extends State<ScoreInputDialog> {
                         backgroundColor: colorScheme.primaryContainer,
                         foregroundColor: colorScheme.onPrimaryContainer,
                         child: Text(
-                          p.name.isNotEmpty ? p.name[0].toUpperCase() : '?',
+                          initialOf(p.name),
                           style: const TextStyle(fontWeight: FontWeight.w800),
                         ),
                       ),
@@ -941,9 +948,7 @@ class _ScoreInputDialogState extends State<ScoreInputDialog> {
                   backgroundColor: colorScheme.primaryContainer,
                   foregroundColor: colorScheme.onPrimaryContainer,
                   child: Text(
-                    widget.player.name.isNotEmpty
-                        ? widget.player.name[0].toUpperCase()
-                        : '?',
+                    initialOf(widget.player.name),
                     style: theme.textTheme.titleMedium?.copyWith(
                       color: colorScheme.onPrimaryContainer,
                       fontWeight: FontWeight.w800,
@@ -1196,7 +1201,8 @@ class _ScoreInputDialogState extends State<ScoreInputDialog> {
     bool isManual = false,
   }) {
     final theme = Theme.of(context);
-    final isNegative = type.defaultPoints < 0;
+    final points = type.defaultPoints * (_isDoubled(type) ? 2 : 1);
+    final isNegative = points < 0;
     final isFinish = type.isFinishType;
     final unit = Localization.t('common.points_unit');
 
@@ -1275,8 +1281,8 @@ class _ScoreInputDialogState extends State<ScoreInputDialog> {
                               ? Localization.t('game.manual_remaining_hint')
                               : Localization.t('game.manual_direct_hint'))
                           : (isFinish
-                              ? '${isNegative ? "" : "+"}${type.defaultPoints} $unit • ${Localization.t('game.points_with_win')}'
-                              : '${isNegative ? "" : "+"}${type.defaultPoints} $unit'),
+                              ? '${isNegative ? "" : "+"}$points $unit • ${Localization.t('game.points_with_win')}'
+                              : '${isNegative ? "" : "+"}$points $unit'),
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: onContainerColor.withValues(alpha: 0.78),
                         fontFeatures: AppTheme.tabularFigures,

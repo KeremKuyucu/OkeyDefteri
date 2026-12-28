@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../services/auth_service.dart';
 import '../services/localization_service.dart';
 import '../theme/app_theme.dart';
+import '../utils/text_utils.dart';
 
 class CloudBackupSheet extends StatelessWidget {
   final VoidCallback onRestore;
@@ -69,7 +70,7 @@ class CloudBackupSheet extends StatelessWidget {
                       avatarUrl != null ? NetworkImage(avatarUrl) : null,
                   child: avatarUrl == null
                       ? Text(
-                          name.isNotEmpty ? name[0].toUpperCase() : 'U',
+                          name.isNotEmpty ? initialOf(name) : 'U',
                           style: theme.textTheme.titleLarge?.copyWith(
                             color: colorScheme.onPrimaryContainer,
                             fontWeight: FontWeight.w700,

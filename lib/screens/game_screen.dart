@@ -330,8 +330,9 @@ class _GameScreenState extends State<GameScreen> {
     AudioVibrationService.vibrateHeavy();
 
     final lastScore = player.scores.last;
+    final points = lastScore.effectivePoints;
     final scoreStr =
-        '${lastScore.points > 0 ? "+${lastScore.points}" : "${lastScore.points}"} (${lastScore.type.label})';
+        '${points > 0 ? "+" : ""}$points (${lastScore.type.label})';
 
     showDialog<void>(
       context: context,
@@ -381,10 +382,10 @@ class _GameScreenState extends State<GameScreen> {
                       ),
                     ),
                     Text(
-                      '${lastScore.points > 0 ? "+" : ""}${lastScore.points}',
+                      '${points > 0 ? "+" : ""}$points',
                       style: theme.textTheme.titleSmall?.copyWith(
                         color: scoreColors.forScore(
-                          lastScore.points,
+                          points,
                           colorScheme,
                           isHigherBetter: _game.isNormalOkey,
                         ),

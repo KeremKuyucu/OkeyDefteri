@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/game_models.dart';
 import '../services/localization_service.dart';
 import '../theme/app_theme.dart';
+import '../utils/text_utils.dart';
 
 class ScoreHistoryScreen extends StatefulWidget {
   final Game game;
@@ -233,7 +234,7 @@ class _ScoreHistoryScreenState extends State<ScoreHistoryScreen> {
                   backgroundColor: colorScheme.secondaryContainer,
                   foregroundColor: colorScheme.onSecondaryContainer,
                   child: Text(
-                    player.name.isNotEmpty ? player.name[0].toUpperCase() : '?',
+                    initialOf(player.name),
                     style: const TextStyle(fontWeight: FontWeight.w800),
                   ),
                 ),

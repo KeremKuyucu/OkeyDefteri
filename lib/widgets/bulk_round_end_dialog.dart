@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../models/game_models.dart';
 import '../services/localization_service.dart';
 import '../theme/app_theme.dart';
+import '../utils/text_utils.dart';
 import 'score_input_dialog.dart';
 
 /// Toplu tur sonu puan giriş bottom sheet'i
@@ -304,9 +305,7 @@ class _BulkRoundEndDialogState extends State<BulkRoundEndDialog> {
                             child: isWinner
                                 ? const Icon(Icons.emoji_events_rounded, size: 18)
                                 : Text(
-                                    p.name.isNotEmpty
-                                        ? p.name[0].toUpperCase()
-                                        : '?',
+                                    initialOf(p.name),
                                     style: const TextStyle(
                                       fontWeight: FontWeight.w700,
                                     ),

@@ -28,9 +28,15 @@ class Player {
   int get totalScore =>
       scores.fold(0, (sum, entry) => sum + entry.effectivePoints);
 
-  int get penaltyCount => scores.where((s) => s.effectivePoints > 0).length;
+  /// Klasik okeyde artı puan kazançtır, ceza sayılmaz.
+  int get penaltyCount => scores
+      .where((s) => s.effectivePoints > 0 && !s.type.isNormalOkey)
+      .length;
 
-  int get winCount => scores.where((s) => s.type.isFinishType).length;
+  /// Ceza yazılan bitişler (yanlış ya da işlek atarak) galibiyet değildir.
+  int get winCount => scores
+      .where((s) => s.type.isFinishType && !s.type.isAmericanoPenalty)
+      .length;
 
   Map<ScoreType, int> get scoreBreakdown {
     final breakdown = <ScoreType, int>{};

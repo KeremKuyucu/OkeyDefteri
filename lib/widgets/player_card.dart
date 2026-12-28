@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/game_models.dart';
 import '../theme/app_theme.dart';
+import '../utils/text_utils.dart';
 
 class PlayerCard extends StatelessWidget {
   final Player player;
@@ -299,7 +300,7 @@ class PlayerCard extends StatelessWidget {
       ),
       child: Center(
         child: Text(
-          player.name.isNotEmpty ? player.name[0].toUpperCase() : '?',
+          initialOf(player.name),
           style: TextStyle(
             color: fgColor,
             fontSize: size * 0.48,
