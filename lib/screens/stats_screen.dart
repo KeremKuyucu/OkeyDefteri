@@ -168,27 +168,33 @@ class StatsScreen extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Row(
-              children: [
-                if (isLeading)
-                  Padding(
-                    padding: const EdgeInsets.only(right: 6),
-                    child: Icon(
-                      Icons.emoji_events_rounded,
-                      color: colorScheme.primary,
-                      size: 18,
+            Expanded(
+              child: Row(
+                children: [
+                  if (isLeading)
+                    Padding(
+                      padding: const EdgeInsets.only(right: 6),
+                      child: Icon(
+                        Icons.emoji_events_rounded,
+                        color: colorScheme.primary,
+                        size: 18,
+                      ),
+                    ),
+                  Flexible(
+                    child: Text(
+                      team.name,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        color: isLeading
+                            ? colorScheme.primary
+                            : colorScheme.onSurface,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
-                Text(
-                  team.name,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    color:
-                        isLeading ? colorScheme.primary : colorScheme.onSurface,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
+            const SizedBox(width: 8),
             Text(
               '$score',
               style: theme.textTheme.titleLarge?.copyWith(

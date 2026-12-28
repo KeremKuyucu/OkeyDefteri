@@ -200,25 +200,29 @@ class PlayerCard extends StatelessWidget {
         const SizedBox(height: 5),
         _buildScorePill(context, fontSize: 16, horizontalPad: 10),
         const SizedBox(height: 5),
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            _miniStat(
-              Icons.emoji_events_outlined,
-              '${player.winCount}',
-              subtitleColor,
-            ),
-            const SizedBox(width: 4),
-            _miniStat(
-              Icons.warning_amber_rounded,
-              '${player.penaltyCount}',
-              subtitleColor,
-            ),
-            if (!hideCiftliToggle) ...[
+        // Dar ekranda üç haneli sayaçlarla ×2 düğmesi yan yana sığmayabilir
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _miniStat(
+                Icons.emoji_events_outlined,
+                '${player.winCount}',
+                subtitleColor,
+              ),
               const SizedBox(width: 4),
-              _buildCiftliToggle(context, small: true),
+              _miniStat(
+                Icons.warning_amber_rounded,
+                '${player.penaltyCount}',
+                subtitleColor,
+              ),
+              if (!hideCiftliToggle) ...[
+                const SizedBox(width: 4),
+                _buildCiftliToggle(context, small: true),
+              ],
             ],
-          ],
+          ),
         ),
       ],
     );

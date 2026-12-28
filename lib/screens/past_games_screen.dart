@@ -246,40 +246,45 @@ class _PastGamesScreenState extends State<PastGamesScreen> {
               // Üst satır: Durum / Mod / Tur + Aksiyonlar
               Row(
                 children: [
-                  _badge(
-                    context,
-                    label: game.isFinished
-                        ? Localization.t('common.finished')
-                        : Localization.t('common.ongoing'),
-                    bgColor: game.isFinished
-                        ? colorScheme.surfaceContainerHighest
-                        : colorScheme.tertiaryContainer,
-                    fgColor: game.isFinished
-                        ? colorScheme.onSurfaceVariant
-                        : colorScheme.onTertiaryContainer,
-                  ),
-                  const SizedBox(width: 6),
-                  _badge(
-                    context,
-                    label: modeBadgeLabel,
-                    bgColor: game.isAmericano
-                        ? colorScheme.secondaryContainer
-                        : colorScheme.primaryContainer,
-                    fgColor: game.isAmericano
-                        ? colorScheme.onSecondaryContainer
-                        : colorScheme.onPrimaryContainer,
-                  ),
-                  const SizedBox(width: 6),
-                  _badge(
-                    context,
-                    label: Localization.t(
-                      'past_games.round',
-                      args: [game.currentRound.toString()],
+                  Expanded(
+                    child: Wrap(
+                      spacing: 6,
+                      runSpacing: 4,
+                      children: [
+                        _badge(
+                          context,
+                          label: game.isFinished
+                              ? Localization.t('common.finished')
+                              : Localization.t('common.ongoing'),
+                          bgColor: game.isFinished
+                              ? colorScheme.surfaceContainerHighest
+                              : colorScheme.tertiaryContainer,
+                          fgColor: game.isFinished
+                              ? colorScheme.onSurfaceVariant
+                              : colorScheme.onTertiaryContainer,
+                        ),
+                        _badge(
+                          context,
+                          label: modeBadgeLabel,
+                          bgColor: game.isAmericano
+                              ? colorScheme.secondaryContainer
+                              : colorScheme.primaryContainer,
+                          fgColor: game.isAmericano
+                              ? colorScheme.onSecondaryContainer
+                              : colorScheme.onPrimaryContainer,
+                        ),
+                        _badge(
+                          context,
+                          label: Localization.t(
+                            'past_games.round',
+                            args: [game.currentRound.toString()],
+                          ),
+                          bgColor: colorScheme.surfaceContainerHigh,
+                          fgColor: colorScheme.onSurfaceVariant,
+                        ),
+                      ],
                     ),
-                    bgColor: colorScheme.surfaceContainerHigh,
-                    fgColor: colorScheme.onSurfaceVariant,
                   ),
-                  const Spacer(),
                   IconButton(
                     tooltip: Localization.t('common.share'),
                     visualDensity: VisualDensity.compact,
@@ -330,11 +335,13 @@ class _PastGamesScreenState extends State<PastGamesScreen> {
                               size: 12,
                             ),
                             const SizedBox(width: 4),
-                            Text(
-                              _formatDate(game.createdAt),
-                              style: theme.textTheme.labelSmall?.copyWith(
-                                color: colorScheme.onSurfaceVariant,
-                                fontFeatures: AppTheme.tabularFigures,
+                            Flexible(
+                              child: Text(
+                                _formatDate(game.createdAt),
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  color: colorScheme.onSurfaceVariant,
+                                  fontFeatures: AppTheme.tabularFigures,
+                                ),
                               ),
                             ),
                           ],
@@ -348,11 +355,13 @@ class _PastGamesScreenState extends State<PastGamesScreen> {
                               size: 12,
                             ),
                             const SizedBox(width: 4),
-                            Text(
-                              _formatDuration(duration),
-                              style: theme.textTheme.labelSmall?.copyWith(
-                                color: colorScheme.onSurfaceVariant,
-                                fontFeatures: AppTheme.tabularFigures,
+                            Flexible(
+                              child: Text(
+                                _formatDuration(duration),
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  color: colorScheme.onSurfaceVariant,
+                                  fontFeatures: AppTheme.tabularFigures,
+                                ),
                               ),
                             ),
                           ],
@@ -668,12 +677,15 @@ class _PastGamesScreenState extends State<PastGamesScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      player.name,
-                      style: theme.textTheme.labelLarge?.copyWith(
-                        fontWeight: FontWeight.w700,
+                    Expanded(
+                      child: Text(
+                        player.name,
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
+                    const SizedBox(width: 8),
                     Text(
                       '${score > 0 ? "+" : ""}$score',
                       style: theme.textTheme.labelLarge?.copyWith(

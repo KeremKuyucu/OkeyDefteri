@@ -742,14 +742,20 @@ class _AmericanoGameScreenState extends State<AmericanoGameScreen> {
               onPressed: _endGame,
             ),
           ],
-          const Spacer(),
+          const SizedBox(width: 6),
           if (!_game.isFinished)
-            FloatingActionButton.extended(
-              elevation: 0,
-              highlightElevation: 0,
-              onPressed: _nextRound,
-              icon: const Icon(Icons.skip_next_rounded),
-              label: Text(Localization.t('game.next_round')),
+            Expanded(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerEnd,
+                child: FloatingActionButton.extended(
+                  elevation: 0,
+                  highlightElevation: 0,
+                  onPressed: _nextRound,
+                  icon: const Icon(Icons.skip_next_rounded),
+                  label: Text(Localization.t('game.next_round')),
+                ),
+              ),
             ),
         ],
       ),
