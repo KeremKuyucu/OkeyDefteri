@@ -17,8 +17,8 @@ class CareerService {
     final profileData = <String, _PlayerAccumulator>{};
 
     for (final game in games) {
-      final isFinished = game.isFinished;
-      final winningTeam = isFinished ? game.leadingTeam : null;
+      if (!game.isFinished) continue; // Yarım oyun maç sayılmaz
+      final winningTeam = game.leadingTeam;
 
       for (final player in game.allPlayers) {
         final canonicalName = player.name.trim();
@@ -51,17 +51,15 @@ class CareerService {
 
         // Kazandı mı?
         bool wonGame = false;
-        if (isFinished) {
-          if (game.isAmericanoSolo) {
-            final leader = game.leadingPlayer;
-            if (leader != null && leader.id == player.id) {
-              wonGame = true;
-            }
-          } else if (winningTeam != null) {
-            final team = game.getTeamForPlayer(player);
-            if (team.id == winningTeam.id) {
-              wonGame = true;
-            }
+        if (game.isAmericanoSolo) {
+          final leader = game.leadingPlayer;
+          if (leader != null && leader.id == player.id) {
+            wonGame = true;
+          }
+        } else if (winningTeam != null) {
+          final team = game.getTeamForPlayer(player);
+          if (team.id == winningTeam.id) {
+            wonGame = true;
           }
         }
         if (wonGame) {
