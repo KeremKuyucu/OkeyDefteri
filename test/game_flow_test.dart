@@ -210,4 +210,30 @@ void main() {
     await show(game..isFinished = true);
     expect(banner, findsOneWidget);
   });
+
+  testWidgets('berabere biten tekli Americano kartında kazanan yazmaz', (
+    tester,
+  ) async {
+    final game = makeGame(mode: GameMode.americanoSolo, isFinished: true);
+    for (final (p, points) in [
+      (game.team1.player1, 85),
+      (game.team2.player1, 85),
+      (game.team1.player2, 90),
+      (game.team2.player2, 120),
+    ]) {
+      p.scores.add(entry(ScoreType.americanoEldeKalan, points: points));
+    }
+    await pumpScreen(
+      tester,
+      SingleChildScrollView(child: GameShareCard(game: game)),
+      size: const Size(400, 1600),
+    );
+    expect(
+      find.text(Localization.t('game_share.winner', args: ['Ayşe'])),
+      findsNothing,
+    );
+    expect(find.text('🥇'), findsNWidgets(2));
+    expect(find.text('🥈'), findsNothing);
+    expect(find.text('🥉'), findsOneWidget);
+  });
 }

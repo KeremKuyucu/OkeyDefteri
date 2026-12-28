@@ -138,13 +138,18 @@ class Game {
     return team2;
   }
 
+  /// Eşitlikte önde olan yoktur, oyun berabere sayılır.
   Player? get leadingPlayer {
-    final sorted = List<Player>.from(allPlayers)
-      ..sort((a, b) => isNormalOkey
-          ? b.totalScore.compareTo(a.totalScore)
-          : a.totalScore.compareTo(b.totalScore));
-    return sorted.isNotEmpty ? sorted.first : null;
+    final leaders = allPlayers.where((p) => rankOf(p) == 0).toList();
+    return leaders.length == 1 ? leaders.first : null;
   }
+
+  /// Oyuncudan iyi durumdakilerin sayısı; eşit puanlılar aynı sırayı paylaşır.
+  int rankOf(Player player) => allPlayers
+      .where((p) => isNormalOkey
+          ? p.totalScore > player.totalScore
+          : p.totalScore < player.totalScore)
+      .length;
 
   Team? get leadingTeam {
     if (isNormalOkey) {

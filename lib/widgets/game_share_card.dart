@@ -371,13 +371,14 @@ class GameShareCard extends StatelessWidget {
       ),
       child: Column(
         children: sorted.asMap().entries.map((e) {
-          final rank = e.key;
+          final index = e.key;
           final player = e.value;
+          final rank = game.rankOf(player);
           final isFirst = rank == 0;
           final score = player.totalScore;
 
           return Container(
-            margin: EdgeInsets.only(bottom: rank < 3 ? 6 : 0),
+            margin: EdgeInsets.only(bottom: index < 3 ? 6 : 0),
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
             decoration: BoxDecoration(
               color: isFirst

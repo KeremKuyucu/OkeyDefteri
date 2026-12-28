@@ -596,14 +596,15 @@ class _PastGamesScreenState extends State<PastGamesScreen> {
       ),
       child: Row(
         children: sorted.asMap().entries.map((e) {
-          final rank = e.key;
+          final index = e.key;
           final player = e.value;
+          final rank = game.rankOf(player);
           final score = player.totalScore;
           final isFirst = rank == 0;
 
           return Expanded(
             child: Container(
-              margin: EdgeInsets.only(right: rank < 3 ? 6 : 0),
+              margin: EdgeInsets.only(right: index < 3 ? 6 : 0),
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
               decoration: BoxDecoration(
                 color: isFirst

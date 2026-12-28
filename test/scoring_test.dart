@@ -269,6 +269,31 @@ void main() {
       expect(CareerService.buildProfilesFromGames([unfinished]), isEmpty);
     });
 
+    test('tekli Americano\'da toplam puan eşitse oyun berabere sayılır', () {
+      final game = makeGame(mode: GameMode.americanoSolo, isFinished: true);
+      final [ayse, mehmet, can, zeynep] = [
+        game.team1.player1,
+        game.team1.player2,
+        game.team2.player1,
+        game.team2.player2,
+      ];
+      ayse.scores.add(entry(ScoreType.americanoEldeKalan, points: 85));
+      can.scores.add(entry(ScoreType.americanoEldeKalan, points: 85));
+      mehmet.scores.add(entry(ScoreType.americanoEldeKalan, points: 90));
+      zeynep.scores.add(entry(ScoreType.americanoEldeKalan, points: 120));
+      int wins() => CareerService.buildProfilesFromGames([
+        game,
+      ]).fold(0, (sum, p) => sum + p.gamesWon);
+
+      expect(game.leadingPlayer, isNull);
+      expect(wins(), 0);
+      expect([ayse, can, mehmet, zeynep].map(game.rankOf), [0, 0, 2, 3]);
+
+      can.scores.add(entry(ScoreType.americanoIslek));
+      expect(game.leadingPlayer, ayse);
+      expect(wins(), 1);
+    });
+
     testWidgets('arama Türkçe büyük İ ve I ile de bulur', (tester) async {
       await openWith(tester, [
         makeGame(

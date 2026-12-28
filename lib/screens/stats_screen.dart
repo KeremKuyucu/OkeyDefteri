@@ -51,10 +51,9 @@ class StatsScreen extends StatelessWidget {
                 ],
                 _buildSectionTitle(context, Localization.t('stats.per_player')),
                 const SizedBox(height: 10),
-                ...sortedPlayers
-                    .asMap()
-                    .entries
-                    .map((e) => _buildPlayerRankCard(context, e.key, e.value)),
+                ...sortedPlayers.map(
+                  (p) => _buildPlayerRankCard(context, game.rankOf(p), p),
+                ),
                 const SizedBox(height: 24),
                 _buildSectionTitle(
                   context,
