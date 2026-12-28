@@ -65,8 +65,9 @@ class SettingsService {
     );
   }
 
-  static String getLanguage() {
-    return _prefs?.getString(_languageKey) ?? 'en';
+  /// Kullanıcı dil seçmediyse null
+  static String? getLanguage() {
+    return _prefs?.getString(_languageKey);
   }
 
   static Future<void> setLanguage(String value) async {

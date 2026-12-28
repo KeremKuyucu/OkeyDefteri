@@ -26,12 +26,21 @@ abstract final class Localization {
 
   static String getDisplayName(String code) => languages[code] ?? code;
 
-  static void init() => _apply(SettingsService.getLanguage());
+  static void init() =>
+      _apply(SettingsService.getLanguage() ?? _deviceLanguage);
 
   static Future<void> changeLanguage(String code) async {
     _apply(code);
     await SettingsService.setLanguage(currentLanguage);
   }
+
+  /// Telefonun dil sıralamasında desteklenen ilk dil
+  static String get _deviceLanguage => WidgetsBinding
+      .instance
+      .platformDispatcher
+      .locales
+      .map((locale) => locale.languageCode)
+      .firstWhere(languages.containsKey, orElse: () => 'en');
 
   static void _apply(String code) {
     final resolved = _legacyCodes[code] ?? code;

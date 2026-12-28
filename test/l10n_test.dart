@@ -53,12 +53,29 @@ void main() {
       ('eng', 'en'),
       ('tr', 'tr'),
       ('xx', 'en'),
-      (null, 'en'),
     ]) {
+      SharedPreferences.setMockInitialValues({'app_language': saved});
+      await SettingsService.init();
+      Localization.init();
+      expect(Localization.currentLanguage, expected, reason: saved);
+    }
+  });
+
+  testWidgets('dil seçilmemişse telefonun dili kullanılır', (tester) async {
+    final device = tester.platformDispatcher;
+    addTearDown(device.clearLocalesTestValue);
+    for (final (phone, saved, expected) in [
+      (const [Locale('tr', 'TR')], null, 'tr'),
+      (const [Locale('en', 'US')], null, 'en'),
+      (const [Locale('de'), Locale('tr')], null, 'tr'),
+      (const [Locale('de')], null, 'en'),
+      (const [Locale('tr', 'TR')], 'eng', 'en'),
+    ]) {
+      device.localesTestValue = phone;
       SharedPreferences.setMockInitialValues({'app_language': ?saved});
       await SettingsService.init();
       Localization.init();
-      expect(Localization.currentLanguage, expected, reason: '$saved');
+      expect(Localization.currentLanguage, expected, reason: '$phone $saved');
     }
   });
 
