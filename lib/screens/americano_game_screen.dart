@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/game_models.dart';
 import '../services/ad_service.dart';
-import '../services/localization_service.dart';
+import '../l10n/l10n.dart';
 import '../services/settings_service.dart';
 import '../services/share_service.dart';
 import '../services/storage_service.dart';
@@ -81,7 +81,7 @@ class _AmericanoGameScreenState extends State<AmericanoGameScreen> {
 
   Future<void> _openPenaltyDialog(Player player) async {
     if (_game.isFinished) {
-      _showSnackBar(Localization.t('game.finished'));
+      _showSnackBar(context.l10n.gameFinished);
       return;
     }
     AudioVibrationService.playClickSound();
@@ -153,11 +153,8 @@ class _AmericanoGameScreenState extends State<AmericanoGameScreen> {
       final scoreColors = OkeyScoreColors.of(context);
       _showSnackBar(
         isOkey
-            ? Localization.t(
-                'americano.round_winner_okey',
-                args: [winner.name],
-              )
-            : Localization.t('americano.round_winner', args: [winner.name]),
+            ? context.l10n.americanoRoundWinnerOkey(winner.name)
+            : context.l10n.americanoRoundWinner(winner.name),
         backgroundColor:
             isOkey ? scoreColors.specialContainer : scoreColors.goodContainer,
         foregroundColor: isOkey
@@ -176,7 +173,7 @@ class _AmericanoGameScreenState extends State<AmericanoGameScreen> {
     final lastScore = player.scores.last;
     final points = lastScore.effectivePoints;
     final scoreStr =
-        '${points > 0 ? "+" : ""}$points (${lastScore.type.label})';
+        '${points > 0 ? "+" : ""}$points (${lastScore.type.label(context.l10n)})';
 
     showDialog<void>(
       context: context,
@@ -187,16 +184,13 @@ class _AmericanoGameScreenState extends State<AmericanoGameScreen> {
 
         return AlertDialog(
           icon: Icon(Icons.undo_rounded, color: colorScheme.error),
-          title: Text(Localization.t('game.undo_score_title')),
+          title: Text(context.l10n.gameUndoScoreTitle),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                Localization.t(
-                  'game.process_cancel',
-                  args: [player.name, scoreStr],
-                ),
+                context.l10n.gameProcessCancel(player.name, scoreStr),
               ),
               const SizedBox(height: 12),
               Container(
@@ -217,7 +211,7 @@ class _AmericanoGameScreenState extends State<AmericanoGameScreen> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        '${lastScore.type.label} • ${Localization.t('game.round', args: [lastScore.roundNumber])}',
+                        '${lastScore.type.label(context.l10n)} • ${context.l10n.gameRound(lastScore.roundNumber)}',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: colorScheme.onSurface,
                           fontWeight: FontWeight.w600,
@@ -244,7 +238,7 @@ class _AmericanoGameScreenState extends State<AmericanoGameScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: Text(Localization.t('common.cancel')),
+              child: Text(context.l10n.commonCancel),
             ),
             FilledButton(
               style: FilledButton.styleFrom(
@@ -256,7 +250,7 @@ class _AmericanoGameScreenState extends State<AmericanoGameScreen> {
                 _saveGame();
                 Navigator.pop(ctx);
               },
-              child: Text(Localization.t('common.undo')),
+              child: Text(context.l10n.commonUndo),
             ),
           ],
         );
@@ -276,8 +270,8 @@ class _AmericanoGameScreenState extends State<AmericanoGameScreen> {
     final colorScheme = Theme.of(context).colorScheme;
     _showSnackBar(
       isLast
-          ? Localization.t('americano.last_round')
-          : Localization.t('americano.round_of', args: [_game.currentRound]),
+          ? context.l10n.americanoLastRound
+          : context.l10n.americanoRoundOf(_game.currentRound),
       backgroundColor: isLast ? colorScheme.tertiaryContainer : null,
       foregroundColor: isLast ? colorScheme.onTertiaryContainer : null,
     );
@@ -305,12 +299,12 @@ class _AmericanoGameScreenState extends State<AmericanoGameScreen> {
         final colorScheme = Theme.of(ctx).colorScheme;
         return AlertDialog(
           icon: Icon(Icons.flag_rounded, color: colorScheme.error),
-          title: Text(Localization.t('game.end_game')),
-          content: Text(Localization.t('game.end_game_confirm')),
+          title: Text(context.l10n.gameEndGame),
+          content: Text(context.l10n.gameEndGameConfirm),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: Text(Localization.t('common.cancel')),
+              child: Text(context.l10n.commonCancel),
             ),
             FilledButton(
               style: FilledButton.styleFrom(
@@ -325,7 +319,7 @@ class _AmericanoGameScreenState extends State<AmericanoGameScreen> {
                 Navigator.pop(ctx);
                 Navigator.pop(context);
               },
-              child: Text(Localization.t('common.yes')),
+              child: Text(context.l10n.commonYes),
             ),
           ],
         );
@@ -382,16 +376,13 @@ class _AmericanoGameScreenState extends State<AmericanoGameScreen> {
         title: Column(
           children: [
             Text(
-              Localization.t('americano.mode_name'),
+              context.l10n.americanoModeName,
               style: theme.textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.w800,
               ),
             ),
             Text(
-              Localization.t(
-                'americano.round_of',
-                args: [_game.currentRound],
-              ),
+              context.l10n.americanoRoundOf(_game.currentRound),
               style: theme.textTheme.labelMedium?.copyWith(
                 color: colorScheme.onSurfaceVariant,
                 fontFeatures: AppTheme.tabularFigures,
@@ -406,32 +397,32 @@ class _AmericanoGameScreenState extends State<AmericanoGameScreen> {
                 ctx,
                 'history',
                 Icons.history_rounded,
-                Localization.t('game.history'),
+                context.l10n.gameHistory,
               ),
               _popupItem(
                 ctx,
                 'stats',
                 Icons.bar_chart_rounded,
-                Localization.t('game.stats'),
+                context.l10n.gameStats,
               ),
               _popupItem(
                 ctx,
                 'rules',
                 Icons.menu_book_rounded,
-                Localization.t('americano.game_rules'),
+                context.l10n.americanoGameRules,
               ),
               _popupItem(
                 ctx,
                 'share',
                 Icons.share_rounded,
-                Localization.t('common.share'),
+                context.l10n.commonShare,
               ),
               if (!_game.isFinished)
                 _popupItem(
                   ctx,
                   'end',
                   Icons.flag_rounded,
-                  Localization.t('game.end_game'),
+                  context.l10n.gameEndGame,
                   isDestructive: true,
                 ),
             ],
@@ -511,10 +502,7 @@ class _AmericanoGameScreenState extends State<AmericanoGameScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        Localization.t(
-                          'americano.round_of',
-                          args: [_game.currentRound],
-                        ),
+                        context.l10n.americanoRoundOf(_game.currentRound),
                         style: theme.textTheme.labelSmall?.copyWith(
                           color: subColor,
                           fontWeight: FontWeight.w600,
@@ -522,7 +510,7 @@ class _AmericanoGameScreenState extends State<AmericanoGameScreen> {
                         ),
                       ),
                       Text(
-                        round.title,
+                        round.title(context.l10n),
                         style: theme.textTheme.titleSmall?.copyWith(
                           color: fgColor,
                           fontWeight: FontWeight.w700,
@@ -650,7 +638,7 @@ class _AmericanoGameScreenState extends State<AmericanoGameScreen> {
                                       ),
                                       const SizedBox(height: 6),
                                       Text(
-                                        Localization.t('americano.round_end'),
+                                        context.l10n.americanoRoundEnd,
                                         style: theme.textTheme.labelMedium
                                             ?.copyWith(
                                           color: _game.isFinished
@@ -711,13 +699,13 @@ class _AmericanoGameScreenState extends State<AmericanoGameScreen> {
       child: Row(
         children: [
           IconButton.filledTonal(
-            tooltip: Localization.t('game.history'),
+            tooltip: context.l10n.gameHistory,
             icon: const Icon(Icons.history_rounded),
             onPressed: _openHistory,
           ),
           const SizedBox(width: 6),
           IconButton.filledTonal(
-            tooltip: Localization.t('game.stats'),
+            tooltip: context.l10n.gameStats,
             icon: const Icon(Icons.bar_chart_rounded),
             onPressed: () => Navigator.push(
               context,
@@ -727,13 +715,13 @@ class _AmericanoGameScreenState extends State<AmericanoGameScreen> {
           if (!_game.isFinished) ...[
             const SizedBox(width: 6),
             IconButton.filledTonal(
-              tooltip: Localization.t('americano.round_end'),
+              tooltip: context.l10n.americanoRoundEnd,
               icon: const Icon(Icons.edit_note_rounded),
               onPressed: _openRoundEndDialog,
             ),
             const SizedBox(width: 6),
             IconButton.filledTonal(
-              tooltip: Localization.t('game.end_game'),
+              tooltip: context.l10n.gameEndGame,
               style: IconButton.styleFrom(
                 backgroundColor: colorScheme.errorContainer,
                 foregroundColor: colorScheme.onErrorContainer,
@@ -753,7 +741,7 @@ class _AmericanoGameScreenState extends State<AmericanoGameScreen> {
                   highlightElevation: 0,
                   onPressed: _nextRound,
                   icon: const Icon(Icons.skip_next_rounded),
-                  label: Text(Localization.t('game.next_round')),
+                  label: Text(context.l10n.gameNextRound),
                 ),
               ),
             ),

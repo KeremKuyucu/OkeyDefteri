@@ -10,6 +10,9 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  intl: any
   shared_preferences: ^2.5.5
   package_info_plus: ^10.2.0
   url_launcher: ^6.3.2
@@ -49,8 +52,8 @@ flutter_launcher_icons:
   adaptive_icon_foreground: "store/icons/logo_adaptive_foreground.png"
 
 flutter:
+  generate: true
   uses-material-design: true
   assets:
     - assets/sounds/
-    - assets/lang/
     - assets/images/

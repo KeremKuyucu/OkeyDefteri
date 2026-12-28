@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../services/localization_service.dart';
+import '../l10n/l10n.dart';
 
 /// Henüz deneme aşamasındaki özelliklerin yanında duran küçük etiket.
 class BetaBadge extends StatelessWidget {
@@ -17,7 +17,7 @@ class BetaBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(8),
       ),
       child: Text(
-        Localization.t('scanner.beta'),
+        context.l10n.scannerBeta,
         style: theme.textTheme.labelSmall?.copyWith(
           color: colorScheme.onTertiary,
           fontWeight: FontWeight.w800,

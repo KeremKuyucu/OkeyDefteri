@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/game_models.dart';
-import '../services/localization_service.dart';
+import '../l10n/l10n.dart';
 import '../services/storage_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/text_utils.dart';
@@ -20,7 +20,7 @@ class _ScoreHistoryScreenState extends State<ScoreHistoryScreen> {
     if (widget.game.isFinished) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(Localization.t('game.finished')),
+          content: Text(context.l10n.gameFinished),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -32,12 +32,12 @@ class _ScoreHistoryScreenState extends State<ScoreHistoryScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         icon: Icon(Icons.delete_outline_rounded, color: colorScheme.error),
-        title: Text(Localization.t('history.delete_score')),
-        content: Text(Localization.t('history.delete_score_confirm')),
+        title: Text(context.l10n.historyDeleteScore),
+        content: Text(context.l10n.historyDeleteScoreConfirm),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text(Localization.t('common.cancel')),
+            child: Text(context.l10n.commonCancel),
           ),
           FilledButton(
             style: FilledButton.styleFrom(
@@ -51,7 +51,7 @@ class _ScoreHistoryScreenState extends State<ScoreHistoryScreen> {
               StorageService.saveActiveGame(widget.game);
               Navigator.pop(ctx);
             },
-            child: Text(Localization.t('common.delete')),
+            child: Text(context.l10n.commonDelete),
           ),
         ],
       ),
@@ -85,7 +85,7 @@ class _ScoreHistoryScreenState extends State<ScoreHistoryScreen> {
       body: CustomScrollView(
         slivers: [
           SliverAppBar.medium(
-            title: Text(Localization.t('history.title')),
+            title: Text(context.l10n.historyTitle),
           ),
           if (allScores.isEmpty)
             SliverFillRemaining(
@@ -109,7 +109,7 @@ class _ScoreHistoryScreenState extends State<ScoreHistoryScreen> {
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      Localization.t('history.no_scores'),
+                      context.l10n.historyNoScores,
                       style: theme.textTheme.titleMedium?.copyWith(
                         color: colorScheme.onSurfaceVariant,
                       ),
@@ -143,7 +143,7 @@ class _ScoreHistoryScreenState extends State<ScoreHistoryScreen> {
                       const SizedBox(width: 8),
                       Flexible(
                         child: Text(
-                          Localization.t('history.hint'),
+                          context.l10n.historyHint,
                           style: theme.textTheme.labelMedium?.copyWith(
                             color: colorScheme.onSecondaryContainer,
                             fontWeight: FontWeight.w600,
@@ -176,10 +176,7 @@ class _ScoreHistoryScreenState extends State<ScoreHistoryScreen> {
                           borderRadius: BorderRadius.circular(14),
                         ),
                         child: Text(
-                          Localization.t(
-                            'history.round',
-                            args: [round.toString()],
-                          ),
+                          context.l10n.historyRound(round.toString()),
                           style: theme.textTheme.labelLarge?.copyWith(
                             color: colorScheme.onPrimaryContainer,
                             fontWeight: FontWeight.w700,
@@ -258,7 +255,7 @@ class _ScoreHistoryScreenState extends State<ScoreHistoryScreen> {
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           Text(
-                            '${score.type.emoji} ${score.type.label}',
+                            '${score.type.emoji} ${score.type.label(context.l10n)}',
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: colorScheme.onSurfaceVariant,
                             ),
@@ -266,24 +263,21 @@ class _ScoreHistoryScreenState extends State<ScoreHistoryScreen> {
                           if (score.isCiftli)
                             _tag(
                               context,
-                              Localization.t('history.badge_ciftli'),
+                              context.l10n.historyBadgeCiftli,
                               scoreColors.warningContainer,
                               scoreColors.onWarningContainer,
                             ),
                           if (score.finishMultiplier > 1)
                             _tag(
                               context,
-                              Localization.t(
-                                'history.badge_finish',
-                                args: [score.finishMultiplier],
-                              ),
+                              context.l10n.historyBadgeFinish(score.finishMultiplier),
                               scoreColors.specialContainer,
                               scoreColors.onSpecialContainer,
                             ),
                           if (score.isCauserCiftli)
                             _tag(
                               context,
-                              Localization.t('history.badge_causer_ciftli'),
+                              context.l10n.historyBadgeCauserCiftli,
                               scoreColors.warningContainer,
                               scoreColors.onWarningContainer,
                             ),
@@ -301,10 +295,7 @@ class _ScoreHistoryScreenState extends State<ScoreHistoryScreen> {
                             return Padding(
                               padding: const EdgeInsets.only(top: 3),
                               child: Text(
-                                Localization.t(
-                                  'history.round_caused_by',
-                                  args: [causedBy.name],
-                                ),
+                                context.l10n.historyRoundCausedBy(causedBy.name),
                                 style: theme.textTheme.labelSmall?.copyWith(
                                   color: scoreColors.warning,
                                   fontWeight: FontWeight.w600,

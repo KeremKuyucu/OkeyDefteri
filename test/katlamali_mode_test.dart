@@ -52,13 +52,13 @@ Future<void> _pump(
   await tester.pumpAndSettle();
 }
 
-Finder _button(String key) => find.ancestor(
-  of: find.byTooltip(Localization.t(key)),
+Finder _button(String label) => find.ancestor(
+  of: find.byTooltip(label),
   matching: find.byType(IconButton),
 );
 
-bool _enabled(WidgetTester tester, String key) =>
-    tester.widget<IconButton>(_button(key)).onPressed != null;
+bool _enabled(WidgetTester tester, String label) =>
+    tester.widget<IconButton>(_button(label)).onPressed != null;
 
 int _shownThreshold(WidgetTester tester) => tester
     .widget<KatlamaliThresholdBar>(find.byType(KatlamaliThresholdBar))
@@ -74,7 +74,7 @@ void main() {
       'app_language': 'tur',
     });
     await SettingsService.init();
-    await Localization.init();
+    Localization.init();
   });
 
   group('GameRules', () {
@@ -132,23 +132,6 @@ void main() {
     });
   });
 
-  test('her iki dilde de aynı çeviri anahtarları var', () async {
-    Future<Set<String>> keysOf(String lang) async {
-      await Localization.changeLanguage(lang);
-      return {
-        for (final k in [
-          'mode_title', 'mode_desc', 'threshold_label', 'increase', //
-          'decrease', 'reset', 'enter_opened', 'dialog_title', 'dialog_desc',
-          'opened_points', 'error_required', 'error_too_low',
-        ])
-          if (Localization.t('katlamali.$k') != 'katlamali.$k') k,
-      };
-    }
-
-    expect((await keysOf('tur')).length, 12);
-    expect((await keysOf('eng')).length, 12);
-  });
-
   group('NewGameScreen', () {
     Future<Game> startGame(WidgetTester tester) async {
       final fields = find.byType(TextField);
@@ -156,7 +139,7 @@ void main() {
         await tester.ensureVisible(fields.at(i));
         await tester.enterText(fields.at(i), 'Ad $i');
       }
-      final start = find.text(Localization.t('new_game.start_game'));
+      final start = find.text(Localization.current.newGameStartGame);
       await tester.ensureVisible(start);
       await tester.tap(start);
       await tester.pumpAndSettle();
@@ -170,11 +153,11 @@ void main() {
       final toggle = find.byType(SwitchListTile);
       expect(tester.widget<SwitchListTile>(toggle).value, isFalse);
 
-      await tester.tap(find.text(Localization.t('americano.mode_name')));
+      await tester.tap(find.text(Localization.current.americanoModeName));
       await tester.pumpAndSettle();
       expect(toggle, findsNothing);
 
-      await tester.tap(find.text(Localization.t('americano.mode_101')));
+      await tester.tap(find.text(Localization.current.americanoMode101));
       await tester.pumpAndSettle();
       await tester.tap(toggle);
       await tester.pumpAndSettle();
@@ -189,7 +172,7 @@ void main() {
     ) async {
       await _pump(tester, const NewGameScreen());
       await tester.tap(find.byType(SwitchListTile));
-      await tester.tap(find.text(Localization.t('normal_okey.mode_name')));
+      await tester.tap(find.text(Localization.current.normalOkeyModeName));
       await tester.pumpAndSettle();
 
       final game = await startGame(tester);
@@ -230,20 +213,20 @@ void main() {
 
     testWidgets('+1, -1 ve sıfırla barajı değiştirip kaydeder', (tester) async {
       await _pump(tester, GameScreen(game: _game()));
-      expect(_enabled(tester, 'katlamali.reset'), isFalse);
-      expect(_enabled(tester, 'katlamali.decrease'), isFalse);
+      expect(_enabled(tester, Localization.current.katlamaliReset), isFalse);
+      expect(_enabled(tester, Localization.current.katlamaliDecrease), isFalse);
 
-      await tester.tap(_button('katlamali.increase'));
+      await tester.tap(_button(Localization.current.katlamaliIncrease));
       await tester.pumpAndSettle();
-      await tester.tap(_button('katlamali.increase'));
+      await tester.tap(_button(Localization.current.katlamaliIncrease));
       await tester.pumpAndSettle();
-      await tester.tap(_button('katlamali.decrease'));
+      await tester.tap(_button(Localization.current.katlamaliDecrease));
       await tester.pumpAndSettle();
       expect(_shownThreshold(tester), 102);
       final saved = await StorageService.getActiveGame();
       expect(saved!.rules.currentKatlamaliThreshold, 102);
 
-      await tester.tap(_button('katlamali.reset'));
+      await tester.tap(_button(Localization.current.katlamaliReset));
       await tester.pumpAndSettle();
       expect(_shownThreshold(tester), 101);
     }, variant: _noAds);
@@ -254,7 +237,7 @@ void main() {
       await _pump(tester, GameScreen(game: _game()));
       Future<void> enter(String value) async {
         await tester.enterText(find.byType(TextField), value);
-        await tester.tap(find.text(Localization.t('common.save')));
+        await tester.tap(find.text(Localization.current.commonSave));
         await tester.pumpAndSettle();
       }
 
@@ -267,7 +250,7 @@ void main() {
       await tester.pumpAndSettle();
       await enter('104');
       expect(
-        find.text(Localization.t('katlamali.error_too_low', args: [105])),
+        find.text(Localization.current.katlamaliErrorTooLow(105)),
         findsOneWidget,
       );
       expect(_shownThreshold(tester), 105);
@@ -280,7 +263,7 @@ void main() {
     testWidgets('sonraki tur barajı sıfırlar', (tester) async {
       final game = _game(threshold: 120);
       await _pump(tester, GameScreen(game: game));
-      await tester.tap(find.text(Localization.t('game.next_round')));
+      await tester.tap(find.text(Localization.current.gameNextRound));
       await tester.pumpAndSettle();
       expect(game.currentRound, 2);
       expect(_shownThreshold(tester), 101);
@@ -289,9 +272,9 @@ void main() {
     testWidgets('turu geri almak barajı sıfırlar', (tester) async {
       final game = _game(threshold: 120, currentRound: 2);
       await _pump(tester, GameScreen(game: game));
-      await tester.longPress(find.text(Localization.t('game.next_round')));
+      await tester.longPress(find.text(Localization.current.gameNextRound));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(Localization.t('game.prev_round_undo')));
+      await tester.tap(find.text(Localization.current.gamePrevRoundUndo));
       await tester.pumpAndSettle();
       expect(game.currentRound, 1);
       expect(_shownThreshold(tester), 101);
@@ -303,8 +286,12 @@ void main() {
         GameScreen(game: _game(threshold: 120, isFinished: true)),
       );
       expect(_shownThreshold(tester), 120);
-      for (final key in ['increase', 'decrease', 'reset']) {
-        expect(_enabled(tester, 'katlamali.$key'), isFalse);
+      for (final label in [
+        Localization.current.katlamaliIncrease,
+        Localization.current.katlamaliDecrease,
+        Localization.current.katlamaliReset,
+      ]) {
+        expect(_enabled(tester, label), isFalse);
       }
       await tester.tap(find.text('120'));
       await tester.pumpAndSettle();

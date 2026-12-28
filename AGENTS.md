@@ -5,7 +5,7 @@ Flutter score-keeping app for 101 Okey, Classic Okey and Americano (Android and 
 ## Code
 
 - Import `package:material_ui/material_ui.dart` instead of `flutter/material.dart`.
-- UI text goes in both `assets/lang/tur.json` and `eng.json`, read with `Localization.t('section.key')`. Colors come from the theme and `OkeyScoreColors`.
+- UI text goes in every `lib/l10n/app_*.arb`, read with `context.l10n.sectionKey` (`Localization.current` where there is no context). `flutter gen-l10n` rebuilds the generated code, which is not in git. Colors come from the theme and `OkeyScoreColors`.
 - Games are saved as JSON: new fields need a default in `fromJson`.
 - Ads, purchases and the camera are Android only; check `isSupported`.
 - Pro (`okey_defteri_pro`) is a one-time purchase that only removes ads. Camera scanning is free for everyone and marked Beta.

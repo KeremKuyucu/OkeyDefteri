@@ -2,7 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/game_models.dart';
-import '../services/localization_service.dart';
+import '../l10n/l10n.dart';
 import '../theme/app_theme.dart';
 
 /// Katlamalı modda güncel açma barajını gösteren ve yöneten kompakt şerit.
@@ -49,7 +49,7 @@ class KatlamaliThresholdBar extends StatelessWidget {
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  Localization.t('katlamali.threshold_label'),
+                  context.l10n.katlamaliThresholdLabel,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.labelLarge?.copyWith(
@@ -60,18 +60,18 @@ class KatlamaliThresholdBar extends StatelessWidget {
               ),
               _button(
                 icon: Icons.restart_alt_rounded,
-                tooltip: Localization.t('katlamali.reset'),
+                tooltip: context.l10n.katlamaliReset,
                 onPressed: isRaised ? onReset : null,
               ),
               _button(
                 icon: Icons.remove_rounded,
-                tooltip: Localization.t('katlamali.decrease'),
+                tooltip: context.l10n.katlamaliDecrease,
                 onPressed: isRaised ? onDecrement : null,
               ),
               _buildValue(context),
               _button(
                 icon: Icons.add_rounded,
-                tooltip: Localization.t('katlamali.increase'),
+                tooltip: context.l10n.katlamaliIncrease,
                 onPressed: onIncrement,
               ),
             ],
@@ -89,7 +89,7 @@ class KatlamaliThresholdBar extends StatelessWidget {
         : colorScheme.onPrimaryContainer;
 
     return Tooltip(
-      message: Localization.t('katlamali.enter_opened'),
+      message: context.l10n.katlamaliEnterOpened,
       child: Material(
         color: isReadOnly
             ? colorScheme.surfaceContainerHighest
@@ -164,14 +164,13 @@ class _KatlamaliOpenedHandDialogState extends State<KatlamaliOpenedHandDialog> {
   void _submit() {
     final entered = int.tryParse(_controller.text);
     if (entered == null) {
-      setState(() => _errorText = Localization.t('katlamali.error_required'));
+      setState(() => _errorText = context.l10n.katlamaliErrorRequired);
       return;
     }
     if (entered < widget.currentThreshold) {
       setState(
-        () => _errorText = Localization.t(
-          'katlamali.error_too_low',
-          args: [widget.currentThreshold],
+        () => _errorText = context.l10n.katlamaliErrorTooLow(
+          widget.currentThreshold,
         ),
       );
       return;
@@ -183,12 +182,12 @@ class _KatlamaliOpenedHandDialogState extends State<KatlamaliOpenedHandDialog> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return AlertDialog(
-      title: Text(Localization.t('katlamali.dialog_title')),
+      title: Text(context.l10n.katlamaliDialogTitle),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(Localization.t('katlamali.dialog_desc')),
+          Text(context.l10n.katlamaliDialogDesc),
           const SizedBox(height: 14),
           TextField(
             controller: _controller,
@@ -203,9 +202,9 @@ class _KatlamaliOpenedHandDialogState extends State<KatlamaliOpenedHandDialog> {
               fontFeatures: AppTheme.tabularFigures,
             ),
             decoration: InputDecoration(
-              labelText: Localization.t('katlamali.opened_points'),
+              labelText: context.l10n.katlamaliOpenedPoints,
               hintText: '${widget.currentThreshold}',
-              suffixText: Localization.t('common.points_unit'),
+              suffixText: context.l10n.commonPointsUnit,
               errorText: _errorText,
               errorMaxLines: 2,
             ),
@@ -219,12 +218,9 @@ class _KatlamaliOpenedHandDialogState extends State<KatlamaliOpenedHandDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: Text(Localization.t('common.cancel')),
+          child: Text(context.l10n.commonCancel),
         ),
-        FilledButton(
-          onPressed: _submit,
-          child: Text(Localization.t('common.save')),
-        ),
+        FilledButton(onPressed: _submit, child: Text(context.l10n.commonSave)),
       ],
     );
   }

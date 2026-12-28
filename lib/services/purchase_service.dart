@@ -53,7 +53,7 @@ class PurchaseService {
 
   /// Mağazanın yerel fiyatı; çekilemediyse fiyatın Play Store'da görüneceği notu
   static String get proPriceLabel =>
-      productNotifier.value?.price ?? Localization.t('pro.price_unavailable');
+      productNotifier.value?.price ?? Localization.current.proPriceUnavailable;
 
   /// Önbellekteki yetkiyi hemen yükler. Mağaza bağlantısı ve satın alma
   /// doğrulaması uygulama açılışını bekletmemek için arka planda yürür.

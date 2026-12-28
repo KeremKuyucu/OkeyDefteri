@@ -341,7 +341,7 @@ void main() {
         'vibration_enabled': false,
       });
       await SettingsService.init();
-      await Localization.init();
+      Localization.init();
     });
 
     Future<List<int?>> open(WidgetTester tester, List<int>? numbers) async {
@@ -387,9 +387,7 @@ void main() {
       expect(find.text('Σ 18'), findsOneWidget);
       expect(numbers, [3, 10, 13], reason: 'çağıranın listesi değişmemeli');
 
-      await tester.tap(
-        find.text(Localization.t('game.calc_confirm', args: [18])),
-      );
+      await tester.tap(find.text(Localization.current.gameCalcConfirm(18)));
       await tester.pumpAndSettle();
       expect(results, [18]);
     });

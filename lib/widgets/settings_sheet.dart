@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../main.dart';
 import '../services/ad_service.dart';
+import '../l10n/l10n.dart';
 import '../services/localization_service.dart';
 import '../services/purchase_service.dart';
 import '../services/settings_service.dart';
@@ -29,7 +29,7 @@ class SettingsSheet extends StatefulWidget {
 
 class _SettingsSheetState extends State<SettingsSheet> {
   Future<void> _openPrivacyPolicy() async {
-    final lang = Localization.currentLanguage == 'tur' ? 'tr' : 'en';
+    final lang = Localization.currentLanguage;
     final url = Uri.parse('https://kuyucu.dev/auth/$lang/privacy');
     if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {
       debugPrint('Gizlilik politikası açılamadı: $url');
@@ -58,12 +58,12 @@ class _SettingsSheetState extends State<SettingsSheet> {
             Icons.security_rounded,
             color: colorScheme.error,
           ),
-          title: Text(Localization.t('settings.telemetry_dialog_title')),
-          content: Text(Localization.t('settings.telemetry_message')),
+          title: Text(context.l10n.settingsTelemetryDialogTitle),
+          content: Text(context.l10n.settingsTelemetryMessage),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: Text(Localization.t('settings.keep_enabled')),
+              child: Text(context.l10n.settingsKeepEnabled),
             ),
             FilledButton(
               style: FilledButton.styleFrom(
@@ -71,7 +71,7 @@ class _SettingsSheetState extends State<SettingsSheet> {
                 foregroundColor: colorScheme.onErrorContainer,
               ),
               onPressed: () => Navigator.pop(ctx, true),
-              child: Text(Localization.t('settings.disable_anyway')),
+              child: Text(context.l10n.settingsDisableAnyway),
             ),
           ],
         ),
@@ -111,7 +111,7 @@ class _SettingsSheetState extends State<SettingsSheet> {
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 4),
                   child: Text(
-                    Localization.t('settings.title'),
+                    context.l10n.settingsTitle,
                     style: theme.textTheme.headlineSmall?.copyWith(
                       fontWeight: FontWeight.w700,
                       color: colorScheme.onSurface,
@@ -127,7 +127,7 @@ class _SettingsSheetState extends State<SettingsSheet> {
                 ],
 
                 // ── Görünüm / Tema Bölümü ──
-                _SectionLabel(label: Localization.t('settings.appearance')),
+                _SectionLabel(label: context.l10n.settingsAppearance),
                 const SizedBox(height: 8),
                 Card.filled(
                   color: colorScheme.surfaceContainerHigh,
@@ -140,7 +140,7 @@ class _SettingsSheetState extends State<SettingsSheet> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          Localization.t('settings.theme_mode'),
+                          context.l10n.settingsThemeMode,
                           style: theme.textTheme.labelLarge?.copyWith(
                             color: colorScheme.onSurfaceVariant,
                             fontWeight: FontWeight.w600,
@@ -159,7 +159,7 @@ class _SettingsSheetState extends State<SettingsSheet> {
                                   size: 18,
                                 ),
                                 label: Text(
-                                  Localization.t('settings.theme_system'),
+                                  context.l10n.settingsThemeSystem,
                                   overflow: TextOverflow.ellipsis,
                                 ),
                               ),
@@ -170,7 +170,7 @@ class _SettingsSheetState extends State<SettingsSheet> {
                                   size: 18,
                                 ),
                                 label: Text(
-                                  Localization.t('settings.theme_light'),
+                                  context.l10n.settingsThemeLight,
                                   overflow: TextOverflow.ellipsis,
                                 ),
                               ),
@@ -181,7 +181,7 @@ class _SettingsSheetState extends State<SettingsSheet> {
                                   size: 18,
                                 ),
                                 label: Text(
-                                  Localization.t('settings.theme_dark'),
+                                  context.l10n.settingsThemeDark,
                                   overflow: TextOverflow.ellipsis,
                                 ),
                               ),
@@ -200,13 +200,13 @@ class _SettingsSheetState extends State<SettingsSheet> {
                             color: colorScheme.primary,
                           ),
                           title: Text(
-                            Localization.t('settings.dynamic_color'),
+                            context.l10n.settingsDynamicColor,
                             style: theme.textTheme.bodyLarge?.copyWith(
                               fontWeight: FontWeight.w600,
                             ),
                           ),
                           subtitle: Text(
-                            Localization.t('settings.dynamic_color_subtitle'),
+                            context.l10n.settingsDynamicColorSubtitle,
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: colorScheme.onSurfaceVariant,
                             ),
@@ -226,7 +226,7 @@ class _SettingsSheetState extends State<SettingsSheet> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  Localization.t('settings.color_palette'),
+                                  context.l10n.settingsColorPalette,
                                   style: theme.textTheme.labelLarge?.copyWith(
                                     color: colorScheme.onSurfaceVariant,
                                     fontWeight: FontWeight.w600,
@@ -252,7 +252,7 @@ class _SettingsSheetState extends State<SettingsSheet> {
                 const SizedBox(height: 20),
 
                 // ── Genel Ayarlar ──
-                _SectionLabel(label: Localization.t('settings.general')),
+                _SectionLabel(label: context.l10n.settingsGeneral),
                 const SizedBox(height: 8),
                 Card.filled(
                   color: colorScheme.surfaceContainerHigh,
@@ -267,7 +267,7 @@ class _SettingsSheetState extends State<SettingsSheet> {
                           Icons.language_rounded,
                           color: colorScheme.primary,
                         ),
-                        title: Text(Localization.t('settings.language')),
+                        title: Text(context.l10n.settingsLanguage),
                         trailing: DropdownButton<String>(
                           value: Localization.currentLanguage,
                           dropdownColor: colorScheme.surfaceContainerHighest,
@@ -290,12 +290,8 @@ class _SettingsSheetState extends State<SettingsSheet> {
                           onChanged: (newValue) async {
                             if (newValue != null &&
                                 newValue != Localization.currentLanguage) {
-                              await SettingsService.setLanguage(newValue);
                               await Localization.changeLanguage(newValue);
-                              if (context.mounted) {
-                                Navigator.pop(context);
-                                OkeyDefteriApp.restartApp(context);
-                              }
+                              if (context.mounted) Navigator.pop(context);
                             }
                           },
                         ),
@@ -306,7 +302,7 @@ class _SettingsSheetState extends State<SettingsSheet> {
                           Icons.vibration_rounded,
                           color: colorScheme.primary,
                         ),
-                        title: Text(Localization.t('settings.vibration')),
+                        title: Text(context.l10n.settingsVibration),
                         value: _isVibrationEnabled,
                         onChanged: (v) async {
                           await SettingsService.setVibrationEnabled(v);
@@ -322,7 +318,7 @@ class _SettingsSheetState extends State<SettingsSheet> {
                           Icons.volume_up_rounded,
                           color: colorScheme.primary,
                         ),
-                        title: Text(Localization.t('settings.sound_effects')),
+                        title: Text(context.l10n.settingsSoundEffects),
                         value: _isSoundEnabled,
                         onChanged: (v) async {
                           await SettingsService.setSoundEnabled(v);
@@ -338,7 +334,7 @@ class _SettingsSheetState extends State<SettingsSheet> {
                           Icons.security_rounded,
                           color: colorScheme.primary,
                         ),
-                        title: Text(Localization.t('settings.telemetry')),
+                        title: Text(context.l10n.settingsTelemetry),
                         value: _isTelemetryEnabled,
                         onChanged: _handleTelemetryChange,
                       ),
@@ -350,9 +346,9 @@ class _SettingsSheetState extends State<SettingsSheet> {
                             Icons.ads_click_rounded,
                             color: colorScheme.primary,
                           ),
-                          title: Text(Localization.t('settings.ad_preferences')),
+                          title: Text(context.l10n.settingsAdPreferences),
                           subtitle: Text(
-                            Localization.t('settings.ad_preferences_desc'),
+                            context.l10n.settingsAdPreferencesDesc,
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: colorScheme.onSurfaceVariant,
                             ),
@@ -372,7 +368,7 @@ class _SettingsSheetState extends State<SettingsSheet> {
                           Icons.privacy_tip_outlined,
                           color: colorScheme.primary,
                         ),
-                        title: Text(Localization.t('settings.privacy_policy')),
+                        title: Text(context.l10n.settingsPrivacyPolicy),
                         trailing: Icon(
                           Icons.open_in_new_rounded,
                           color: colorScheme.onSurfaceVariant,
@@ -385,7 +381,7 @@ class _SettingsSheetState extends State<SettingsSheet> {
                           Icons.info_outline_rounded,
                           color: colorScheme.primary,
                         ),
-                        title: Text(Localization.t('settings.about')),
+                        title: Text(context.l10n.settingsAbout),
                         trailing: Icon(
                           Icons.chevron_right_rounded,
                           color: colorScheme.onSurfaceVariant,
@@ -427,13 +423,13 @@ class _ProCardState extends State<_ProCard> {
     if (!mounted) return;
     setState(() {
       _isRestoring = false;
-      _restoreMessage = Localization.t(switch (result) {
-        ProRestoreResult.restored => 'pro.restore_found',
-        ProRestoreResult.pending => 'pro.purchase_pending',
-        ProRestoreResult.notFound => 'pro.restore_not_found',
-        ProRestoreResult.unavailable => 'pro.store_unavailable',
-        ProRestoreResult.error => 'pro.restore_error',
-      });
+      _restoreMessage = switch (result) {
+        ProRestoreResult.restored => context.l10n.proRestoreFound,
+        ProRestoreResult.pending => context.l10n.proPurchasePending,
+        ProRestoreResult.notFound => context.l10n.proRestoreNotFound,
+        ProRestoreResult.unavailable => context.l10n.proStoreUnavailable,
+        ProRestoreResult.error => context.l10n.proRestoreError,
+      };
     });
   }
 
@@ -458,16 +454,16 @@ class _ProCardState extends State<_ProCard> {
                 color: colorScheme.onPrimaryContainer,
               ),
               title: Text(
-                Localization.t('pro.title'),
+                context.l10n.proTitle,
                 style: theme.textTheme.titleMedium?.copyWith(
                   color: colorScheme.onPrimaryContainer,
                   fontWeight: FontWeight.w700,
                 ),
               ),
               subtitle: Text(
-                Localization.t(
-                  isPro ? 'pro.active_desc' : 'pro.settings_subtitle',
-                ),
+                isPro
+? context.l10n.proActiveDesc
+: context.l10n.proSettingsSubtitle,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: colorScheme.onPrimaryContainer.withValues(alpha: 0.8),
                 ),
@@ -490,7 +486,7 @@ class _ProCardState extends State<_ProCard> {
                   color: colorScheme.onPrimaryContainer,
                 ),
                 title: Text(
-                  Localization.t('pro.restore'),
+                  context.l10n.proRestore,
                   style: TextStyle(color: colorScheme.onPrimaryContainer),
                 ),
                 subtitle: _restoreMessage == null
@@ -600,7 +596,7 @@ class _SeedPalettePicker extends StatelessWidget {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      Localization.t(palette.labelKey),
+                      palette.label(context.l10n),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.labelLarge?.copyWith(
@@ -644,7 +640,7 @@ class _ThemeLivePreview extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                Localization.t('settings.theme_preview_title'),
+                context.l10n.settingsThemePreviewTitle,
                 style: theme.textTheme.labelLarge?.copyWith(
                   color: colorScheme.onSurface,
                   fontWeight: FontWeight.w700,
@@ -657,7 +653,7 @@ class _ThemeLivePreview extends StatelessWidget {
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
-                  Localization.t('game.round', args: [3]),
+                  context.l10n.gameRound(3),
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: colorScheme.onPrimaryContainer,
                     fontWeight: FontWeight.w700,
@@ -681,7 +677,7 @@ class _ThemeLivePreview extends StatelessWidget {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
-                    Localization.t('settings.theme_preview_good'),
+                    context.l10n.settingsThemePreviewGood,
                     textAlign: TextAlign.center,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -705,7 +701,7 @@ class _ThemeLivePreview extends StatelessWidget {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
-                    Localization.t('settings.theme_preview_penalty'),
+                    context.l10n.settingsThemePreviewPenalty,
                     textAlign: TextAlign.center,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,

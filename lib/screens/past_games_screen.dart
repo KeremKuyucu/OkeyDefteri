@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/game_models.dart';
 import '../services/auth_service.dart';
 import '../services/cloud_service.dart';
-import '../services/localization_service.dart';
+import '../l10n/l10n.dart';
 import '../services/share_service.dart';
 import '../services/storage_service.dart';
 import '../theme/app_theme.dart';
@@ -70,12 +70,12 @@ class _PastGamesScreenState extends State<PastGamesScreen> {
         context: context,
         builder: (ctx) => AlertDialog(
           icon: Icon(Icons.delete_outline_rounded, color: colorScheme.error),
-          title: Text(Localization.t('past_games.delete_game')),
-          content: Text(Localization.t('past_games.delete_game_confirm')),
+          title: Text(context.l10n.pastGamesDeleteGame),
+          content: Text(context.l10n.pastGamesDeleteGameConfirm),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: Text(Localization.t('common.cancel')),
+              child: Text(context.l10n.commonCancel),
             ),
             FilledButton(
               style: FilledButton.styleFrom(
@@ -83,7 +83,7 @@ class _PastGamesScreenState extends State<PastGamesScreen> {
                 foregroundColor: colorScheme.onErrorContainer,
               ),
               onPressed: () => Navigator.pop(ctx, true),
-              child: Text(Localization.t('common.delete')),
+              child: Text(context.l10n.commonDelete),
             ),
           ],
         ),
@@ -100,16 +100,16 @@ class _PastGamesScreenState extends State<PastGamesScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         icon: Icon(Icons.delete_outline_rounded, color: colorScheme.error),
-        title: Text(Localization.t('past_games.delete_game')),
-        content: Text(Localization.t('past_games.delete_cloud_confirm')),
+        title: Text(context.l10n.pastGamesDeleteGame),
+        content: Text(context.l10n.pastGamesDeleteCloudConfirm),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text(Localization.t('common.cancel')),
+            child: Text(context.l10n.commonCancel),
           ),
           FilledButton.tonal(
             onPressed: () => Navigator.pop(ctx, 'device_only'),
-            child: Text(Localization.t('past_games.delete_from_device_only')),
+            child: Text(context.l10n.pastGamesDeleteFromDeviceOnly),
           ),
           FilledButton(
             style: FilledButton.styleFrom(
@@ -117,7 +117,7 @@ class _PastGamesScreenState extends State<PastGamesScreen> {
               foregroundColor: colorScheme.onErrorContainer,
             ),
             onPressed: () => Navigator.pop(ctx, 'everywhere'),
-            child: Text(Localization.t('past_games.delete_everywhere')),
+            child: Text(context.l10n.pastGamesDeleteEverywhere),
           ),
         ],
       ),
@@ -132,7 +132,7 @@ class _PastGamesScreenState extends State<PastGamesScreen> {
       if (await CloudService.deleteGame(game.id) || !mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(Localization.t('past_games.delete_cloud_failed')),
+          content: Text(context.l10n.pastGamesDeleteCloudFailed),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -148,7 +148,7 @@ class _PastGamesScreenState extends State<PastGamesScreen> {
       body: CustomScrollView(
         slivers: [
           SliverAppBar.medium(
-            title: Text(Localization.t('past_games.title')),
+            title: Text(context.l10n.pastGamesTitle),
           ),
           if (_loading)
             SliverFillRemaining(
@@ -181,7 +181,7 @@ class _PastGamesScreenState extends State<PastGamesScreen> {
                       ),
                       const SizedBox(height: 16),
                       Text(
-                        Localization.t('past_games.no_games'),
+                        context.l10n.pastGamesNoGames,
                         style: theme.textTheme.titleMedium?.copyWith(
                           color: colorScheme.onSurfaceVariant,
                         ),
@@ -218,7 +218,7 @@ class _PastGamesScreenState extends State<PastGamesScreen> {
     final modeBadgeLabel = game.isAmericano
         ? '🃏 AMR'
         : game.isNormalOkey
-            ? '🎴 ${Localization.t('game_modes.normal_okey')}'
+            ? '🎴 ${context.l10n.gameModesNormalOkey}'
             : '🀄 101';
 
     return Card.filled(
@@ -254,8 +254,8 @@ class _PastGamesScreenState extends State<PastGamesScreen> {
                         _badge(
                           context,
                           label: game.isFinished
-                              ? Localization.t('common.finished')
-                              : Localization.t('common.ongoing'),
+                              ? context.l10n.commonFinished
+                              : context.l10n.commonOngoing,
                           bgColor: game.isFinished
                               ? colorScheme.surfaceContainerHighest
                               : colorScheme.tertiaryContainer,
@@ -275,10 +275,7 @@ class _PastGamesScreenState extends State<PastGamesScreen> {
                         ),
                         _badge(
                           context,
-                          label: Localization.t(
-                            'past_games.round',
-                            args: [game.currentRound.toString()],
-                          ),
+                          label: context.l10n.pastGamesRound(game.currentRound.toString()),
                           bgColor: colorScheme.surfaceContainerHigh,
                           fgColor: colorScheme.onSurfaceVariant,
                         ),
@@ -286,7 +283,7 @@ class _PastGamesScreenState extends State<PastGamesScreen> {
                     ),
                   ),
                   IconButton(
-                    tooltip: Localization.t('common.share'),
+                    tooltip: context.l10n.commonShare,
                     visualDensity: VisualDensity.compact,
                     icon: Icon(
                       Icons.share_rounded,
@@ -296,7 +293,7 @@ class _PastGamesScreenState extends State<PastGamesScreen> {
                     onPressed: () => _shareGame(game),
                   ),
                   IconButton(
-                    tooltip: Localization.t('past_games.delete_game'),
+                    tooltip: context.l10n.pastGamesDeleteGame,
                     visualDensity: VisualDensity.compact,
                     icon: Icon(
                       Icons.delete_outline_rounded,
@@ -396,8 +393,8 @@ class _PastGamesScreenState extends State<PastGamesScreen> {
                     ),
                     label: Text(
                       isExpanded
-                          ? Localization.t('past_games.hide_breakdown')
-                          : Localization.t('past_games.show_breakdown'),
+                          ? context.l10n.pastGamesHideBreakdown
+                          : context.l10n.pastGamesShowBreakdown,
                       style: const TextStyle(fontSize: 12),
                     ),
                   ),
@@ -654,7 +651,7 @@ class _PastGamesScreenState extends State<PastGamesScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          Localization.t('stats.detailed_score_breakdown'),
+          context.l10n.statsDetailedScoreBreakdown,
           style: theme.textTheme.labelLarge?.copyWith(
             color: colorScheme.primary,
             fontWeight: FontWeight.w700,
@@ -726,7 +723,7 @@ class _PastGamesScreenState extends State<PastGamesScreen> {
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
-                          '${type.emoji} ${type.label}${count > 1 ? " ×$count" : ""}: ${total > 0 ? "+" : ""}$total',
+                          '${type.emoji} ${type.label(context.l10n)}${count > 1 ? " ×$count" : ""}: ${total > 0 ? "+" : ""}$total',
                           style: theme.textTheme.labelSmall?.copyWith(
                             color: scoreColors.onContainerForScore(
                               total,
@@ -743,7 +740,7 @@ class _PastGamesScreenState extends State<PastGamesScreen> {
                 ] else ...[
                   const SizedBox(height: 2),
                   Text(
-                    Localization.t('stats.no_scores'),
+                    context.l10n.statsNoScores,
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: colorScheme.onSurfaceVariant,
                       fontStyle: FontStyle.italic,
@@ -766,11 +763,8 @@ class _PastGamesScreenState extends State<PastGamesScreen> {
     final hours = duration.inHours;
     final minutes = duration.inMinutes % 60;
     if (hours > 0) {
-      return Localization.t(
-        'past_games.hour_minute',
-        args: [hours.toString(), minutes.toString()],
-      );
+      return context.l10n.pastGamesHourMinute(hours.toString(), minutes.toString());
     }
-    return Localization.t('past_games.minute', args: [minutes.toString()]);
+    return context.l10n.pastGamesMinute(minutes.toString());
   }
 }

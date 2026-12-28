@@ -1,0 +1,616 @@
+{
+  "@@locale": "en",
+  "appName": "Okey Scoreboard",
+  "commonSave": "Save",
+  "commonCancel": "Cancel",
+  "commonYes": "Yes",
+  "commonClose": "Close",
+  "commonUndo": "Undo",
+  "commonContinue": "Continue",
+  "commonDelete": "Delete",
+  "commonFinished": "Finished",
+  "commonOngoing": "Ongoing",
+  "commonShare": "Share",
+  "commonPointsUnit": "pts",
+  "commonClear": "Clear",
+  "commonDismiss": "Dismiss",
+  "settingsTitle": "Settings",
+  "settingsLanguage": "Selected Language: ",
+  "settingsVibration": "Vibration",
+  "settingsSoundEffects": "Sound Effects",
+  "settingsTelemetry": "Send User Data",
+  "settingsAdPreferences": "Ad & Privacy Preferences",
+  "settingsAdPreferencesDesc": "Manage targeted ads and data consent",
+  "settingsPrivacyPolicy": "Privacy Policy",
+  "settingsAbout": "About App",
+  "settingsTelemetryDialogTitle": "Disable Usage Data",
+  "settingsDisableAnyway": "Disable",
+  "settingsKeepEnabled": "Cancel",
+  "settingsTelemetryMessage": "When this setting is disabled, diagnostic reports and usage statistics will not be sent to the developer. Are you sure you want to disable it?",
+  "settingsAppearance": "Appearance",
+  "settingsGeneral": "General",
+  "settingsThemeMode": "Theme Mode",
+  "settingsThemeSystem": "System",
+  "settingsThemeLight": "Light",
+  "settingsThemeDark": "Dark",
+  "settingsDynamicColor": "Use system color (Material You)",
+  "settingsDynamicColorSubtitle": "Generate colors automatically from your Android 12+ wallpaper",
+  "settingsColorPalette": "Color Palette",
+  "settingsPaletteFeltGreen": "Felt Green",
+  "settingsPaletteLavender": "Lavender",
+  "settingsPaletteOceanBlue": "Ocean Blue",
+  "settingsPaletteTerracotta": "Terracotta",
+  "settingsThemePreviewTitle": "Live Preview",
+  "settingsThemePreviewGood": "Finish (-101)",
+  "settingsThemePreviewPenalty": "Penalty (+101)",
+  "cloudTitle": "Cloud Backup",
+  "cloudDesc": "Back up your games and restore them when switching devices.",
+  "cloudActive": "Cloud backup active ✅",
+  "cloudRestore": "Restore Backup",
+  "cloudRestoreSubtitle": "Download cloud games to device",
+  "cloudPushAll": "Upload All",
+  "cloudPushAllSubtitle": "Send all local games to cloud",
+  "cloudSignOut": "Sign Out",
+  "cloudSignInGoogle": "Sign In with Google",
+  "cloudRestoreSuccess": "{count} games restored!",
+  "@cloudRestoreSuccess": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "cloudUpToDate": "Backup is up to date, no new games found.",
+  "cloudPushSuccess": "{count} games uploaded to cloud.",
+  "@cloudPushSuccess": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "cloudPushPartial": "{uploaded} games uploaded, {failed} could not be uploaded. Check your connection and try again.",
+  "@cloudPushPartial": {
+    "placeholders": {
+      "uploaded": {},
+      "failed": {}
+    }
+  },
+  "cloudPushFailed": "Games could not be uploaded. Check your connection and try again.",
+  "cloudRestoreFailed": "Could not reach the cloud. Check your connection and try again.",
+  "cloudSignInError": "Sign in failed: {error}",
+  "@cloudSignInError": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "cloudFailed": "Sign in failed.",
+  "cloudSignedOut": "Signed out successfully.",
+  "cloudAutoSyncSuccess": "Signed in. {count} games synced from cloud.",
+  "@cloudAutoSyncSuccess": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "aboutTitle": "About",
+  "aboutAppName": "Okey Scoreboard",
+  "aboutAppVersion": "Version: {version}",
+  "@aboutAppVersion": {
+    "placeholders": {
+      "version": {}
+    }
+  },
+  "aboutDeveloper": "Developer",
+  "aboutSourceCode": "Source Code",
+  "aboutContact": "Contact",
+  "aboutDescription": "Take your 101 experience to the next level! Calculate scores instantly with this smart assistant that eliminates the hassle of pen and paper, track your match history with detailed statistics, and enjoy.\n\nYou just focus on your game, leave the rest to the scoreboard.",
+  "aboutLicenses": "Licenses",
+  "homeNewGame": "New Game",
+  "homeNewGameSubtitle": "Create New Game",
+  "homePastGames": "Past Games",
+  "homePastGamesInfo": "{count} games saved",
+  "@homePastGamesInfo": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "homeCareer": "Player Profiles",
+  "homeCareerSubtitle": "Duo Synergy & Records",
+  "homeRules": "Game Rules",
+  "homeRulesSubtitle": "101, Americano & Classic Okey Guide",
+  "homeActiveGame": "Active Game",
+  "homeActiveGameDesc": "Round {round}",
+  "@homeActiveGameDesc": {
+    "placeholders": {
+      "round": {}
+    }
+  },
+  "homeOkeyDefteri": "OKEY SCOREBOARD",
+  "homeQuickTips": "Quick Tips",
+  "homeQuickTips1": "Tap player to add score",
+  "homeQuickTips2": "Long press to undo last score",
+  "homeQuickTips3": "Use calculator for remaining tiles",
+  "homeQuickTips4": "Players sitting opposite are teammates",
+  "gameTitle": "Okey Scoreboard",
+  "gameRound": "Round {round}",
+  "@gameRound": {
+    "placeholders": {
+      "round": {}
+    }
+  },
+  "gameEndGame": "End Game",
+  "gameHistory": "Score History",
+  "gameStats": "Statistics",
+  "gameNextRound": "Next Round",
+  "gamePrevRound": "Undo Round",
+  "gameFinished": "This game has ended. No changes can be made.",
+  "gameProcessCancel": "Are you sure you want to undo the last score ({points}) for {player}?",
+  "@gameProcessCancel": {
+    "placeholders": {
+      "player": {},
+      "points": {}
+    }
+  },
+  "gameTourStartInfo": "Round {round} started!",
+  "@gameTourStartInfo": {
+    "placeholders": {
+      "round": {}
+    }
+  },
+  "gameEndGameConfirm": "Are you sure you want to end the game? Scores will be saved.",
+  "gamePrevRoundConfirmTitle": "Undo Round",
+  "gamePrevRoundConfirm": "Are you sure you want to go back to round {round}? All scores for the current round will be deleted.",
+  "@gamePrevRoundConfirm": {
+    "placeholders": {
+      "round": {}
+    }
+  },
+  "gamePrevRoundUndo": "Undo",
+  "gameForgotRoundTitle": "Did You Forget to Advance the Round?",
+  "gameForgotRoundMessage": "It looks like penalties or a finish score were already entered for this round. Did you forget to advance the round? Are you sure you want to continue?",
+  "gameForgotRoundContinue": "Yes, Continue",
+  "gameUndoScoreTitle": "Undo Last Score",
+  "gameRoundWinnerMode": "Winner",
+  "gameRoundNoWinnerMode": "Nobody Finished",
+  "gameWhoFinished": "Who Finished?",
+  "gameHowFinished": "How Finished?",
+  "gameNoWinnerDesc": "Tiles ran out, nobody could finish. Everyone enters their remaining tile points.",
+  "gameNoWinnerDescClassic": "Tiles ran out, nobody could finish. Everyone enters their remaining tile points.",
+  "gameNoWinnerSaved": "Nobody finished — Remaining tile scores saved.",
+  "gamePointsWithWin": "+1 🏆 Win",
+  "gameTeammateBadge": "Partner",
+  "gameEnterRoundEnd": "Enter Round End",
+  "gameScoreLabel": "Score: {score}",
+  "@gameScoreLabel": {
+    "placeholders": {
+      "score": {}
+    }
+  },
+  "gameCiftliBanner": "Going Pairs — Tile points ×2 will apply",
+  "gameSectionFinish": "FINISH",
+  "gameSectionPenalty": "PENALTY",
+  "gameSectionManual": "MANUAL ENTRY",
+  "gameOpponentOkeyX2": "Opponent Okey Finish (×2)",
+  "gameOpponentEldenX2": "Opponent Hand Finish (×2)",
+  "gameOpponentCiftliX2": "Opponent Pairs Finish (×2)",
+  "gameManualRemainingHint": "Calculator or direct entry",
+  "gameManualDirectHint": "Enter points manually",
+  "gameCalcMethodTitle": "Tile Calculation Method",
+  "gameCalcMethodCalculator": "Tile Calculator",
+  "gameCalcMethodCalculatorDesc": "Tap tiles to sum automatically",
+  "gameCalcMethodDirect": "Direct Entry",
+  "gameCalcMethodDirectDesc": "Type total points directly",
+  "gameCalcTitle": "Calculate Remaining Tiles",
+  "gameCalcEmptyHint": "Tap tiles to build the total",
+  "gameCalcConfirm": "Confirm ({points} pts)",
+  "@gameCalcConfirm": {
+    "placeholders": {
+      "points": {}
+    }
+  },
+  "gameCalcOkeyBonus": "Okey (+30)",
+  "gameCalcJokerBonus": "Joker (+50)",
+  "gameCalcCantOpen": "Couldn't Open ({points})",
+  "@gameCalcCantOpen": {
+    "placeholders": {
+      "points": {}
+    }
+  },
+  "gameEnterPointsHint": "Enter points",
+  "gameSelectTakenTile": "Select taken tile (1–13)",
+  "gameTileTakenPreview": "{tile} × 10 = +{points} pts",
+  "@gameTileTakenPreview": {
+    "placeholders": {
+      "tile": {},
+      "points": {}
+    }
+  },
+  "gameDoubleX2Badge": "Double (×2)",
+  "newGameTitle": "New Game",
+  "newGameTableLayout": "Table Layout",
+  "newGameTableLayoutInfo": "Players sitting opposite each other are teammates.\nPlayer 1 (Top) ↔ Player 3 (Bottom) = Team 1\nPlayer 2 (Right) ↔ Player 4 (Left) = Team 2",
+  "newGameTeam1": "Team 1",
+  "newGameTeam2": "Team 2",
+  "newGamePlayerNameRequired": "Please enter all player names!",
+  "newGamePlayer1": "Player 1",
+  "newGamePlayer2": "Player 2",
+  "newGamePlayer3": "Player 3",
+  "newGamePlayer4": "Player 4",
+  "newGamePlayer1Top": "Player 1 (Top)",
+  "newGamePlayer2Right": "Player 2 (Right)",
+  "newGamePlayer3Bottom": "Player 3 (Bottom)",
+  "newGamePlayer4Left": "Player 4 (Left)",
+  "newGameStartGame": "START GAME",
+  "newGameTeamName": "Team Name",
+  "newGameAmericanoMode": "Americano Mode",
+  "newGameModeTeam": "Team",
+  "newGameModeTeamDesc": "2 teams • Individual scores",
+  "newGameModeSolo": "Solo",
+  "newGameModeSoloDesc": "4 individual • No teams",
+  "newGameDescAmericano": "12 rounds • Individual",
+  "newGameDesc101": "Classic • Team",
+  "newGameDescNormalOkey": "Classic",
+  "newGameQuickSelectPlayers": "Quick Select Players",
+  "katlamaliModeTitle": "Progressive Opening",
+  "katlamaliModeDesc": "After each opened hand, the opening threshold rises to 1 above it (open with 104 and it becomes 105). Resets to 101 every round.",
+  "katlamaliThresholdLabel": "Opening Threshold",
+  "katlamaliIncrease": "Raise threshold by 1",
+  "katlamaliDecrease": "Lower threshold by 1",
+  "katlamaliReset": "Reset threshold to 101",
+  "katlamaliEnterOpened": "Enter opened hand points",
+  "katlamaliDialogTitle": "Enter Opened Hand Points",
+  "katlamaliDialogDesc": "The new threshold will be 1 above the points you enter.",
+  "katlamaliOpenedPoints": "Opened hand points",
+  "katlamaliErrorRequired": "Enter a valid number of points",
+  "katlamaliErrorTooLow": "The current threshold is {threshold}. Enter at least {threshold}.",
+  "@katlamaliErrorTooLow": {
+    "placeholders": {
+      "threshold": {}
+    }
+  },
+  "proTitle": "Okey Scoreboard Pro",
+  "proSettingsSubtitle": "Removes all ads with a one-time payment",
+  "proOneTimeNote": "One-time payment. No subscription.",
+  "proActive": "Active",
+  "proActiveDesc": "Your Pro package is active. Thank you for your support!",
+  "proBenefitNoAds": "No Ads",
+  "proBenefitNoAdsDesc": "Removes all banner and full-screen ads",
+  "proBuy": "Go Pro",
+  "proBuyWithPrice": "Go Pro • {price}",
+  "@proBuyWithPrice": {
+    "placeholders": {
+      "price": {}
+    }
+  },
+  "proPriceUnavailable": "The price is shown on the Google Play screen",
+  "proRestore": "Restore Purchases",
+  "proPurchaseSuccess": "Pro is now active!",
+  "proPurchasePending": "Your payment is awaiting approval. Pro unlocks automatically once it is approved.",
+  "proPurchaseCanceled": "Purchase canceled.",
+  "proPurchaseError": "The purchase could not be completed. Please try again.",
+  "proProductUnavailable": "Pro is not available for purchase right now. Please try again later.",
+  "proStoreUnavailable": "Can't reach Google Play. Check your connection and try again.",
+  "proRestoreFound": "Purchase found. Pro is now active.",
+  "proRestoreNotFound": "No Pro purchase was found on this Google account.",
+  "proRestoreError": "Purchases could not be checked. Please try again.",
+  "scannerTitle": "Scan Tiles",
+  "scannerBeta": "Beta",
+  "scannerScanButton": "Scan with Camera",
+  "scannerMethodDesc": "Recognize remaining tiles automatically",
+  "scannerHint": "Frame the tiles upright and in good light. Tap a misread tile to remove it.",
+  "scannerFreeze": "Freeze",
+  "scannerTransfer": "Send to Calculator",
+  "scannerRetry": "Try Again",
+  "scannerTorchOn": "Turn flash on",
+  "scannerTorchOff": "Turn flash off",
+  "scannerTorchUnavailable": "Flash is not available on this device.",
+  "scannerUnsupported": "This feature is only available with the camera on Android devices.",
+  "scannerErrorPermission": "Camera permission is needed to scan tiles. If no prompt appears, allow the camera in your device settings.",
+  "scannerErrorNoCamera": "No usable camera was found on this device.",
+  "scannerErrorCamera": "The camera could not be started. Another app may be using it.",
+  "pastGamesTitle": "Past Games",
+  "pastGamesDeleteGame": "Delete Game",
+  "pastGamesDeleteGameConfirm": "Are you sure you want to delete this game record?",
+  "pastGamesDeleteFromDeviceOnly": "Delete from Device Only",
+  "pastGamesDeleteEverywhere": "Delete Everywhere (Cloud too)",
+  "pastGamesDeleteCloudConfirm": "How would you like to delete this game record?\nGames not deleted from cloud can be restored later.",
+  "pastGamesDeleteCloudFailed": "The game was deleted from this device but not from the cloud.",
+  "pastGamesNoGames": "No saved games yet",
+  "pastGamesRound": "{count} rounds",
+  "@pastGamesRound": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "pastGamesHourMinute": "{hours} hours {minutes} minutes",
+  "@pastGamesHourMinute": {
+    "placeholders": {
+      "hours": {},
+      "minutes": {}
+    }
+  },
+  "pastGamesMinute": "{minutes} minutes",
+  "@pastGamesMinute": {
+    "placeholders": {
+      "minutes": {}
+    }
+  },
+  "pastGamesShowBreakdown": "Score Breakdown",
+  "pastGamesHideBreakdown": "Hide Breakdown",
+  "gameModesOkey101": "101 Okey",
+  "gameModesAmericano": "Americano",
+  "gameModesNormalOkey": "Classic Okey",
+  "gameShareWinner": "{name} Won!",
+  "@gameShareWinner": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "gameShareTotalFinishes": "Total Finishes",
+  "gameShareTotalPenalties": "Total Penalties",
+  "gameShareRoundCount": "Round Count",
+  "gameShareWinAbbr": "W",
+  "gameSharePenaltyAbbr": "P",
+  "historyTitle": "Game History",
+  "historyDeleteScore": "Delete Score",
+  "historyDeleteScoreConfirm": "Are you sure you want to delete this score?",
+  "historyHint": "Long press on the action you want to delete",
+  "historyNoScores": "No scores entered yet",
+  "historyRound": "Round: {round}",
+  "@historyRound": {
+    "placeholders": {
+      "round": {}
+    }
+  },
+  "historyRoundCausedBy": "⚔️ Caused by: {player}",
+  "@historyRoundCausedBy": {
+    "placeholders": {
+      "player": {}
+    }
+  },
+  "historyBadgeCiftli": "×2 PAIRS",
+  "historyBadgeFinish": "×{multiplier} FINISH",
+  "@historyBadgeFinish": {
+    "placeholders": {
+      "multiplier": {}
+    }
+  },
+  "historyBadgeCauserCiftli": "×2 OPP. PAIRS",
+  "statsTitle": "Statistics",
+  "statsTeamComparison": "Team Comparison",
+  "statsPerPlayer": "Per Player",
+  "statsWins": "Wins",
+  "statsPenalties": "Penalties",
+  "statsDetailedScoreBreakdown": "Detailed Score Breakdown",
+  "statsErrorAnalysis": "Error Analysis",
+  "statsTotal": "Total",
+  "statsNoScores": "No scores entered yet",
+  "statsErrorType": "Error Type",
+  "statsWinWithEmoji": "🏆 Win",
+  "statsScoreTrend": "Round-by-Round Score Trend",
+  "statsRoundShort": "R{round}",
+  "@statsRoundShort": {
+    "placeholders": {
+      "round": {}
+    }
+  },
+  "scoreTypesIslekAtti": "Threw Islek",
+  "scoreTypesOkeyAtti": "Threw Okey",
+  "scoreTypesOkeyiniAldilar": "Okey Taken",
+  "scoreTypesYanlisElActi": "Wrong Hand Opened",
+  "scoreTypesNormalBitti": "Finished Normal",
+  "scoreTypesEldenBitti": "Finished From Hand",
+  "scoreTypesOkeyAtarakBitti": "Finished by Throwing Okey",
+  "scoreTypesOkeyAtarakEldenBitti": "Finished by Throwing Okey From Hand",
+  "scoreTypesAcamadi": "Couldn't Open",
+  "scoreTypesAttigiTasiAldilar": "Thrown Tile Taken",
+  "scoreTypesEldeKalanTaslar": "Tiles Left in Hand",
+  "scoreTypesCausedByOkeyiniAldilar": "Who took their Okey?",
+  "scoreTypesCausedByAttigiTasiAldilar": "Who took the thrown tile?",
+  "scoreTypesAmericanoEldeKalan": "Remaining Card Value",
+  "scoreTypesAmericanoIslek": "Misplay",
+  "scoreTypesAmericanoHile": "Caught Cheating",
+  "scoreTypesAmericanoKazandi": "Won the Round (-30)",
+  "scoreTypesAmericanoOkeyElindeKaldi": "Caught with Okey (+30)",
+  "scoreTypesAmericanoTakimYokOkeyAldi": "Took Okey Without a Team",
+  "scoreTypesAmericanoOkeyAtti": "Discarded Okey",
+  "scoreTypesAmericanoYanlisElActi": "Wrong Hand Open",
+  "scoreTypesAmericanoIslekAtarakBitti": "Finish with Misplay",
+  "scoreTypesAmericanoOkeyAtarakBitti": "Finished with Okey",
+  "scoreTypesAmericanoYanlisBitti": "Wrong Finish",
+  "scoreTypesNormalOkeyBitti": "Normal Finish",
+  "scoreTypesNormalOkeyOkeyAtti": "Okey Finish",
+  "scoreTypesNormalOkeyCiftBitti": "Pairs Finish",
+  "scoreTypesNormalOkeyCiftVeOkeyBitti": "Pairs & Okey Finish",
+  "americanoModeName": "Americano",
+  "americanoMode101": "101 (Okey)",
+  "americanoSelectMode": "Select Game Mode",
+  "americanoRoundRule": "Opening Rule",
+  "americanoRoundOf": "Round {round} / 12",
+  "@americanoRoundOf": {
+    "placeholders": {
+      "round": {}
+    }
+  },
+  "americanoRound1": "1 Three-Card Set",
+  "americanoRound2": "1 Three-Card Run",
+  "americanoRound3": "2 Three-Card Sets",
+  "americanoRound4": "2 Three-Card Runs",
+  "americanoRound5": "1 Three-Card Set + 1 Three-Card Run",
+  "americanoRound6": "1 Four-Card Set (Square)",
+  "americanoRound7": "1 Four-Card Run",
+  "americanoRound8": "2 Four-Card Sets",
+  "americanoRound9": "2 Four-Card Runs",
+  "americanoRound10": "1 Four-Card Set + 1 Four-Card Run",
+  "americanoRound11": "1 Five-Card Run",
+  "americanoRound12": "Finish from Hand",
+  "americanoRoundEndTitle": "Round {round} Over!",
+  "@americanoRoundEndTitle": {
+    "placeholders": {
+      "round": {}
+    }
+  },
+  "americanoWhoFinished": "Who finished this round?",
+  "americanoRemainingCards": "Remaining Card Value",
+  "americanoRemainingCardsHint": "Sum card numbers",
+  "americanoOkeyHandHelper": "💡 If holding an Okey, add +30 points to the total.",
+  "americanoAddPenalty": "Add Penalty",
+  "americanoIslek": "Misplay (+50)",
+  "americanoHile": "Caught Cheating (+50)",
+  "americanoOkeyAtti": "Discarded Okey (+50)",
+  "americanoYanlisElActi": "Wrong Hand Open (+50)",
+  "americanoIslekAtarakBitti": "Finish with Misplay (+100)",
+  "americanoSaveRound": "Save Round",
+  "americanoRoundEnd": "Round Over!",
+  "americanoRoundWinner": "🏆 {player} won this round! (-30)",
+  "@americanoRoundWinner": {
+    "placeholders": {
+      "player": {}
+    }
+  },
+  "americanoRoundWinnerOkey": "🃏🏆 {player} won this round by throwing Okey! (-100)",
+  "@americanoRoundWinnerOkey": {
+    "placeholders": {
+      "player": {}
+    }
+  },
+  "americanoFinishNormal": "Normal Finish (-30)",
+  "americanoFinishOkey": "Okey Finish (-100)",
+  "americanoFinishWrong": "Wrong Finish (+100)",
+  "americanoTeammateBadge": "Partner",
+  "americanoTeammateNoPenalty": "Teammate receives no penalty",
+  "americanoLastRound": "Final round! 👑",
+  "americanoGameRules": "Americano Rules",
+  "americanoRulesText": "Each round requires opening a specific combination.\n\nGround card: You may take the top discard on your turn. Other players may draw a penalty card to take it (max 3 times).\n\nJoker = 50 pts • Misplay = 50 pts • Cheating = 50 pts",
+  "americanoJokerInfo": "Joker = 50 pts",
+  "americanoPointsValue": "{points} pts",
+  "@americanoPointsValue": {
+    "placeholders": {
+      "points": {}
+    }
+  },
+  "normalOkeyTitle": "Classic Okey",
+  "normalOkeyModeName": "Classic Okey",
+  "normalOkeyFinishOptions": "Finish Options",
+  "normalOkeyOkeyFinish": "Discard Okey (2 Pts)",
+  "normalOkeyCiftFinish": "Pairs Finish (2 Pts)",
+  "normalOkeyBothMultiplier": "Multiplied: Okey + Pairs (4 Pts)",
+  "normalOkeyBasePoint": "Normal Finish (1 Pt)",
+  "normalOkeyPointsPreview": "{player} receives {points} Points",
+  "@normalOkeyPointsPreview": {
+    "placeholders": {
+      "player": {},
+      "points": {}
+    }
+  },
+  "careerTitle": "Player Profiles",
+  "careerHallOfFame": "Records & Hall of Fame",
+  "careerMvp": "MOST WINS",
+  "careerOkeyMaster": "OKEY MASTER",
+  "careerPunishedKing": "PENALTY KING",
+  "careerBestPartners": "Top Duos (Synergy)",
+  "careerPlayerList": "Player Statistics",
+  "careerSearchHint": "Search player...",
+  "careerFilterWins": "Wins",
+  "careerFilterRate": "Win Rate %",
+  "careerFilterLeastPenalty": "Least Penalty",
+  "careerNoDataTitle": "No Profiles Yet",
+  "careerNoDataDesc": "As matches are completed, player statistics and duo synergies will appear here.",
+  "careerNoDuoYet": "No team match data recorded yet.",
+  "careerMatchesSummary": "{matches} Matches • {wins} Wins ({percent}%)",
+  "@careerMatchesSummary": {
+    "placeholders": {
+      "matches": {},
+      "wins": {},
+      "percent": {}
+    }
+  },
+  "careerAvgScore": "Avg. {points} pts",
+  "@careerAvgScore": {
+    "placeholders": {
+      "points": {}
+    }
+  },
+  "careerStatIslek": "🎯 Misplay",
+  "careerStatOkey": "🃏 Okey",
+  "careerBestPartnerPrefix": "Best partner: ",
+  "rulesTab101": "🀄 101 Okey",
+  "rulesTabAmericano": "🃏 Americano",
+  "rulesTabClassic": "🎴 Classic Okey",
+  "rulesSecOpening": "Hand Opening Rules",
+  "rulesSecGroundAndMeld": "Drawing Ground Tiles & Melding",
+  "rulesSecFinishes": "Finish Types & Scores",
+  "rulesSecPenalties": "Penalties",
+  "rulesSecScoringRules": "Scoring & Game Rules",
+  "rulesSecAmericanoRounds": "11 Rounds Opening Requirements",
+  "rulesSecClassicRules": "Game Rules",
+  "rulesSecClassicScores": "Point Reduction Values",
+  "rulesOkey101ObjectiveTitle": "Objective & Setup",
+  "rulesOkey101ObjectiveDesc": "Played with 106 tiles and 4 players. Dealer receives 22 tiles, others receive 21 tiles. The goal is to meld valid runs and sets on the table, lay off tiles onto existing sets, and get rid of all tiles.",
+  "rulesOkey101SerialTitle": "Opening Runs & Sets (101 Threshold)",
+  "rulesOkey101SerialBadge": "At least 101 Points",
+  "rulesOkey101SerialDesc": "Must consist of at least 3 sets/runs with total numeric value of at least 101.\n• Same color consecutive run: Min 3 tiles (e.g. Blue 4-5-6)\n• Different colors same number set: Min 3 tiles (e.g. Red 7, Black 7, Blue 7)\n• 12-13-1 and 13-1-2 are not valid runs.",
+  "rulesOkey101PairsTitle": "Opening with Pairs",
+  "rulesOkey101PairsBadge": "5 Pairs",
+  "rulesOkey101PairsDesc": "2 identical tiles of same color and number form a pair. A player can open hand by collecting at least 5 pairs. A player who opens pairs cannot open runs, but may lay off up to 2 tiles at a time onto open runs.",
+  "rulesOkey101FoldTitle": "Fold (Multiplier) Mode (Optional)",
+  "rulesOkey101FoldBadge": "Exceed Required",
+  "rulesOkey101FoldDesc": "Once a player opens, subsequent players must exceed the highest opened total by at least 1 point. For pairs, if 5 pairs are opened, the next player must open at least 6 pairs.",
+  "rulesOkey101GroundTitle": "Drawing from Discard Pile",
+  "rulesOkey101GroundBadge": "Must Open Immediately",
+  "rulesOkey101GroundDesc": "You may take the discard only if you can immediately open your hand using that tile. You cannot take the discard into your rack without opening.",
+  "rulesOkey101MeldTitle": "Laying Off Tiles (Melding)",
+  "rulesOkey101MeldBadge": "Islek",
+  "rulesOkey101MeldDesc": "Players who have opened can add fitting tiles onto their own or opponents' open sets. Discarding a tile that could be added to an open set is called 'Islek' and incurs a penalty.",
+  "rulesScoreNormalFinish": "Normal Finish (All tiles played)",
+  "rulesScoreHandFinish": "Finish From Hand (Single turn without prior open)",
+  "rulesScoreOkeyFinish": "Finish by Discarding Okey",
+  "rulesScoreOkeyHandFinish": "Finish with Okey From Hand",
+  "rulesScoreCantOpen": "Could Not Open (No open before round end)",
+  "rulesScoreIslekPenalty": "Discarded Playable Tile (Islek)",
+  "rulesScoreOkeyPenalty": "Discarded Okey Tile",
+  "rulesScoreWrongHand": "Opened Invalid Hand (Under 101)",
+  "rulesScoreRemainingTiles": "Remaining Tiles in Hand",
+  "rulesPtsRemainingSum": "Sum of Remaining Tiles",
+  "rulesPtsMinus101": "-101 Points",
+  "rulesPtsMinus202": "-202 Points",
+  "rulesPtsMinus404": "-404 Points",
+  "rulesPtsPlus202": "+202 Points",
+  "rulesPtsPlus101": "+101 Points",
+  "rulesAmericanoAboutTitle": "What is Americano?",
+  "rulesAmericanoAboutDesc": "Americano is an 11-round strategy game where each round requires a different specific opening combination. Players complete combinations, open hands, and discard remaining cards.",
+  "rulesAmericanoFinishTitle": "Finish Points",
+  "rulesAmericanoFinishBadge": "Normal: -30 Points",
+  "rulesAmericanoFinishDesc": "• Normal Finish: The player who finishes receives -30 points.\n• Discarding Okey Finish: Receives -100 points.\n• False Finish: Declaring finish incorrectly gives a +100 penalty.",
+  "rulesAmericanoTeamTitle": "Team Americano",
+  "rulesAmericanoTeamBadge": "Partner Benefit",
+  "rulesAmericanoTeamDesc": "In team mode, when a player finishes, their teammate receives 0 penalty points regardless of cards held. Only opponent players count remaining cards.",
+  "rulesAmericanoOkeyHandTitle": "Holding Okey at Round End (+30)",
+  "rulesAmericanoOkeyHandBadge": "Okey = +30",
+  "rulesAmericanoOkeyHandDesc": "When someone finishes, other players count their cards. If holding an Okey (Joker), +30 points are added to the hand total.",
+  "rulesAmericanoGroundTitle": "Ground Card Out of Turn",
+  "rulesAmericanoGroundBadge": "Max 3 Times",
+  "rulesAmericanoGroundDesc": "Even out of turn, you can take the top discard by drawing an extra penalty card from the deck. Each player can use this right at most 3 times per game.",
+  "rulesScoreAmericanoOkeyHand": "Holding Okey in Hand",
+  "rulesScoreAmericanoIslek": "Misplay (Discarding Playable)",
+  "rulesScoreAmericanoCheat": "Caught Cheating",
+  "rulesScoreAmericanoWrongHand": "Opened Invalid Hand",
+  "rulesScoreAmericanoOkeyThrow": "Discarded Okey",
+  "rulesScoreAmericanoIslekFinish": "Finished with Misplay",
+  "rulesPtsPlus30Hand": "+30 Points (Added to Hand)",
+  "rulesPtsPlus50": "+50 Points",
+  "rulesPtsPlus100": "+100 Points",
+  "rulesClassicAboutTitle": "Classic Okey Overview",
+  "rulesClassicAboutDesc": "Played with traditional countdown points. Players start with a point pool (e.g. 20) and subtract points on win until reaching 0.",
+  "rulesClassicDealTitle": "Tile Deal & Sets",
+  "rulesClassicDealBadge": "14 Tiles",
+  "rulesClassicDealDesc": "Dealer receives 15, others 14 tiles. An indicator tile is revealed; 1 above indicator is Okey. Players build 3+ tile sets/runs and discard the 15th tile to finish.",
+  "rulesClassicPairsTitle": "Finishing with Pairs",
+  "rulesClassicPairsBadge": "7 Pairs",
+  "rulesClassicPairsDesc": "Instead of sets, a player can collect 7 identical pairs to win, deducting double points.",
+  "rulesScoreClassicNormal": "Normal Finish",
+  "rulesScoreClassicOkey": "Finish with Okey",
+  "rulesScoreClassicPairs": "Finish with Pairs",
+  "rulesScoreClassicBoth": "Finish with Pairs & Okey",
+  "rulesScoreClassicDraw": "Draw (No Tiles Left)",
+  "rulesPtsMinus1": "-1 Point",
+  "rulesPtsMinus2": "-2 Points",
+  "rulesPtsMinus4": "-4 Points",
+  "rulesPtsZeroUnchanged": "0 Points (Unchanged)"
+}

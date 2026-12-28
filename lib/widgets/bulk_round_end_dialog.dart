@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../models/game_models.dart';
-import '../services/localization_service.dart';
+import '../l10n/l10n.dart';
 import '../theme/app_theme.dart';
 import '../utils/text_utils.dart';
 import 'score_input_dialog.dart';
@@ -152,7 +152,7 @@ class _BulkRoundEndDialogState extends State<BulkRoundEndDialog> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    '${Localization.t('game.round', args: [widget.game.currentRound])} — ${Localization.t('game.end_game')}',
+                    '${context.l10n.gameRound(widget.game.currentRound)} — ${context.l10n.gameEndGame}',
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w700,
                       fontFeatures: AppTheme.tabularFigures,
@@ -174,12 +174,12 @@ class _BulkRoundEndDialogState extends State<BulkRoundEndDialog> {
                 ButtonSegment<bool>(
                   value: false,
                   icon: const Icon(Icons.emoji_events_outlined, size: 18),
-                  label: Text(Localization.t('game.round_winner_mode')),
+                  label: Text(context.l10n.gameRoundWinnerMode),
                 ),
                 ButtonSegment<bool>(
                   value: true,
                   icon: const Icon(Icons.block_rounded, size: 18),
-                  label: Text(Localization.t('game.round_no_winner_mode')),
+                  label: Text(context.l10n.gameRoundNoWinnerMode),
                 ),
               ],
               selected: {_noWinner},
@@ -194,7 +194,7 @@ class _BulkRoundEndDialogState extends State<BulkRoundEndDialog> {
 
             if (!_noWinner) ...[
               Text(
-                Localization.t('game.how_finished'),
+                context.l10n.gameHowFinished,
                 style: theme.textTheme.labelLarge?.copyWith(
                   color: colorScheme.onSurfaceVariant,
                   fontWeight: FontWeight.w700,
@@ -210,7 +210,7 @@ class _BulkRoundEndDialogState extends State<BulkRoundEndDialog> {
                   return FilterChip(
                     selected: selected,
                     label: Text(
-                      '${type.emoji} ${type.label} ($points)',
+                      '${type.emoji} ${type.label(context.l10n)} ($points)',
                       style: const TextStyle(
                         fontFeatures: AppTheme.tabularFigures,
                       ),
@@ -221,7 +221,7 @@ class _BulkRoundEndDialogState extends State<BulkRoundEndDialog> {
               ),
               const SizedBox(height: 16),
               Text(
-                Localization.t('game.who_finished'),
+                context.l10n.gameWhoFinished,
                 style: theme.textTheme.labelLarge?.copyWith(
                   color: colorScheme.onSurfaceVariant,
                   fontWeight: FontWeight.w700,
@@ -246,7 +246,7 @@ class _BulkRoundEndDialogState extends State<BulkRoundEndDialog> {
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
-                          Localization.t('game.no_winner_desc'),
+                          context.l10n.gameNoWinnerDesc,
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: scoreColors.onWarningContainer,
                           ),
@@ -360,7 +360,7 @@ class _BulkRoundEndDialogState extends State<BulkRoundEndDialog> {
                                       borderRadius: BorderRadius.circular(6),
                                     ),
                                     child: Text(
-                                      Localization.t('game.teammate_badge'),
+                                      context.l10n.gameTeammateBadge,
                                       style: theme.textTheme.labelSmall?.copyWith(
                                         color: scoreColors.onGoodContainer,
                                         fontWeight: FontWeight.w700,
@@ -459,7 +459,7 @@ class _BulkRoundEndDialogState extends State<BulkRoundEndDialog> {
                             const SizedBox(width: 6),
                             IconButton.filledTonal(
                               tooltip:
-                                  Localization.t('game.calc_method_calculator'),
+                                  context.l10n.gameCalcMethodCalculator,
                               visualDensity: VisualDensity.compact,
                               icon: const Icon(
                                 Icons.calculate_outlined,
@@ -469,7 +469,7 @@ class _BulkRoundEndDialogState extends State<BulkRoundEndDialog> {
                                 final total = await CalculatorDialog.show(
                                   context,
                                   title:
-                                      '${p.name} — ${Localization.t('game.calc_title')}',
+                                      '${p.name} — ${context.l10n.gameCalcTitle}',
                                   cantOpenPoints: cantOpenPoints,
                                 );
                                 if (total != null && mounted) {
@@ -495,7 +495,7 @@ class _BulkRoundEndDialogState extends State<BulkRoundEndDialog> {
               child: FilledButton.icon(
                 onPressed: _canSave ? _submit : null,
                 icon: const Icon(Icons.check_circle_outline_rounded),
-                label: Text(Localization.t('common.save')),
+                label: Text(context.l10n.commonSave),
               ),
             ),
           ],

@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/game_models.dart';
-import '../services/localization_service.dart';
+import '../l10n/l10n.dart';
 import '../theme/app_theme.dart';
 
 class ActiveGameCard extends StatelessWidget {
@@ -63,7 +63,7 @@ class ActiveGameCard extends StatelessWidget {
                           ),
                           const SizedBox(width: 8),
                           Text(
-                            Localization.t('home.active_game'),
+                            context.l10n.homeActiveGame,
                             style: theme.textTheme.labelLarge?.copyWith(
                               color: colorScheme.onTertiaryContainer,
                               fontWeight: FontWeight.w700,
@@ -83,10 +83,7 @@ class ActiveGameCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        Localization.t(
-                          'home.active_game_desc',
-                          args: [game.currentRound],
-                        ),
+                        context.l10n.homeActiveGameDesc(game.currentRound),
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: colorScheme.onTertiaryContainer
                               .withValues(alpha: 0.8),

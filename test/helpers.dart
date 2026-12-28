@@ -37,7 +37,7 @@ Future<void> initTestApp({String language = 'tur'}) async {
     'app_language': language,
   });
   await SettingsService.init();
-  await Localization.init();
+  Localization.init();
 }
 
 Game makeGame({

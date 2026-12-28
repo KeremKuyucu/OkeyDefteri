@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/game_models.dart';
-import '../services/localization_service.dart';
+import '../l10n/l10n.dart';
 import '../theme/app_theme.dart';
 import '../utils/text_utils.dart';
 import '../widgets/score_trend_chart.dart';
@@ -25,7 +25,7 @@ class StatsScreen extends StatelessWidget {
       body: CustomScrollView(
         slivers: [
           SliverAppBar.medium(
-            title: Text(Localization.t('stats.title')),
+            title: Text(context.l10n.statsTitle),
           ),
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
@@ -34,7 +34,7 @@ class StatsScreen extends StatelessWidget {
                 if (!game.isAmericanoSolo) ...[
                   _buildSectionTitle(
                     context,
-                    Localization.t('stats.team_comparison'),
+                    context.l10n.statsTeamComparison,
                   ),
                   const SizedBox(height: 10),
                   _buildTeamComparison(context),
@@ -43,13 +43,13 @@ class StatsScreen extends StatelessWidget {
                 if (hasAnyScore) ...[
                   _buildSectionTitle(
                     context,
-                    Localization.t('stats.score_trend'),
+                    context.l10n.statsScoreTrend,
                   ),
                   const SizedBox(height: 10),
                   ScoreTrendChart(game: game),
                   const SizedBox(height: 24),
                 ],
-                _buildSectionTitle(context, Localization.t('stats.per_player')),
+                _buildSectionTitle(context, context.l10n.statsPerPlayer),
                 const SizedBox(height: 10),
                 ...sortedPlayers.map(
                   (p) => _buildPlayerRankCard(context, game.rankOf(p), p),
@@ -57,14 +57,14 @@ class StatsScreen extends StatelessWidget {
                 const SizedBox(height: 24),
                 _buildSectionTitle(
                   context,
-                  Localization.t('stats.detailed_score_breakdown'),
+                  context.l10n.statsDetailedScoreBreakdown,
                 ),
                 const SizedBox(height: 10),
                 ...players.map((p) => _buildPlayerBreakdown(context, p)),
                 const SizedBox(height: 24),
                 _buildSectionTitle(
                   context,
-                  Localization.t('stats.error_analysis'),
+                  context.l10n.statsErrorAnalysis,
                 ),
                 const SizedBox(height: 10),
                 _buildErrorAnalysis(context),
@@ -262,7 +262,7 @@ class StatsScreen extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      '${player.winCount} ${Localization.t('stats.wins')} • ${player.penaltyCount} ${Localization.t('stats.penalties')}',
+                      '${player.winCount} ${context.l10n.statsWins} • ${player.penaltyCount} ${context.l10n.statsPenalties}',
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: isFirst
                             ? colorScheme.onSecondaryContainer
@@ -346,7 +346,7 @@ class StatsScreen extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    '${Localization.t('stats.total')}: ${player.totalScore}',
+                    '${context.l10n.statsTotal}: ${player.totalScore}',
                     style: theme.textTheme.titleSmall?.copyWith(
                       color: scoreColors.forScore(
                         player.totalScore,
@@ -362,7 +362,7 @@ class StatsScreen extends StatelessWidget {
               const SizedBox(height: 10),
               if (breakdown.isEmpty)
                 Text(
-                  Localization.t('stats.no_scores'),
+                  context.l10n.statsNoScores,
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: colorScheme.onSurfaceVariant,
                   ),
@@ -405,7 +405,7 @@ class StatsScreen extends StatelessWidget {
                             ),
                             Expanded(
                               child: Text(
-                                '${type.label} (×$count)',
+                                '${type.label(context.l10n)} (×$count)',
                                 style: theme.textTheme.bodySmall?.copyWith(
                                   color: colorScheme.onSurface,
                                 ),
@@ -485,7 +485,7 @@ class StatsScreen extends StatelessWidget {
                 Expanded(
                   flex: 3,
                   child: Text(
-                    Localization.t('stats.error_type'),
+                    context.l10n.statsErrorType,
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: colorScheme.onSurfaceVariant,
                       fontWeight: FontWeight.w700,
@@ -518,7 +518,7 @@ class StatsScreen extends StatelessWidget {
                     Expanded(
                       flex: 3,
                       child: Text(
-                        '${type.emoji} ${type.label}',
+                        '${type.emoji} ${type.label(context.l10n)}',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: colorScheme.onSurfaceVariant,
                         ),
@@ -553,7 +553,7 @@ class StatsScreen extends StatelessWidget {
                 Expanded(
                   flex: 3,
                   child: Text(
-                    Localization.t('stats.win_with_emoji'),
+                    context.l10n.statsWinWithEmoji,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: colorScheme.onSurface,
                       fontWeight: FontWeight.w600,

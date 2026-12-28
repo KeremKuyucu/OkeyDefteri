@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../services/localization_service.dart';
+import '../l10n/l10n.dart';
 
 class DeveloperInfo {
   static Future<void> show(BuildContext context) async {
@@ -24,13 +24,13 @@ class DeveloperInfo {
 
         return AlertDialog(
           icon: Icon(Icons.info_outline_rounded, color: colorScheme.primary),
-          title: Text(Localization.t('about.title')),
+          title: Text(context.l10n.aboutTitle),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  Localization.t('about.app_name'),
+                  context.l10n.aboutAppName,
                   style: theme.textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.w800,
                     color: colorScheme.primary,
@@ -39,7 +39,7 @@ class DeveloperInfo {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  Localization.t('about.app_version', args: [localVersion]),
+                  context.l10n.aboutAppVersion(localVersion),
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: colorScheme.onSurfaceVariant,
                   ),
@@ -48,27 +48,27 @@ class DeveloperInfo {
                 _buildInfoTile(
                   context: dialogContext,
                   icon: Icons.person_outline_rounded,
-                  title: Localization.t('about.developer'),
+                  title: context.l10n.aboutDeveloper,
                   subtitle: 'Kerem Kuyucu',
                   url: 'https://github.com/keremkuyucu',
                 ),
                 _buildInfoTile(
                   context: dialogContext,
                   icon: Icons.code_rounded,
-                  title: Localization.t('about.source_code'),
+                  title: context.l10n.aboutSourceCode,
                   subtitle: 'github.com/keremkuyucu/okeydefteri',
                   url: 'https://github.com/KeremKuyucu/OkeyDefteri',
                 ),
                 _buildInfoTile(
                   context: dialogContext,
                   icon: Icons.email_outlined,
-                  title: Localization.t('about.contact'),
+                  title: context.l10n.aboutContact,
                   subtitle: 'contact@kuyucu.dev',
                   url: 'mailto:contact@kuyucu.dev',
                 ),
                 const Divider(height: 24),
                 Text(
-                  Localization.t('about.description'),
+                  context.l10n.aboutDescription,
                   style: theme.textTheme.bodySmall?.copyWith(
                     height: 1.5,
                     color: colorScheme.onSurfaceVariant,
@@ -83,16 +83,16 @@ class DeveloperInfo {
               onPressed: () {
                 showLicensePage(
                   context: dialogContext,
-                  applicationName: Localization.t('about.app_name'),
+                  applicationName: context.l10n.aboutAppName,
                   applicationVersion: localVersion,
                   applicationLegalese: '© 2026 Kerem Kuyucu',
                 );
               },
-              child: Text(Localization.t('about.licenses')),
+              child: Text(context.l10n.aboutLicenses),
             ),
             FilledButton.tonal(
               onPressed: () => Navigator.of(dialogContext).pop(),
-              child: Text(Localization.t('common.close')),
+              child: Text(context.l10n.commonClose),
             ),
           ],
         );

@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../services/localization_service.dart';
+import '../l10n/l10n.dart';
 
 class QuickPlayerChips extends StatelessWidget {
   final List<String> knownPlayers;
@@ -42,7 +42,7 @@ class QuickPlayerChips extends StatelessWidget {
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    Localization.t('new_game.quick_select_players'),
+                    context.l10n.newGameQuickSelectPlayers,
                     style: theme.textTheme.titleSmall?.copyWith(
                       color: colorScheme.primary,
                       fontWeight: FontWeight.w700,

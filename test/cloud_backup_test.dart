@@ -77,11 +77,11 @@ void main() {
   http.Response offline(http.Request r) =>
       _json(r, {'message': 'kapalı', 'code': '500'}, 500);
 
-  Future<void> choose(WidgetTester tester, String key) async {
+  Future<void> choose(WidgetTester tester, String label) async {
     await pumpScreen(tester, const HomeScreen(), size: const Size(540, 1800));
-    await tester.tap(find.byTooltip(Localization.t('cloud.title')));
+    await tester.tap(find.byTooltip(Localization.current.cloudTitle));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(Localization.t(key)));
+    await tester.tap(find.text(label));
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 200));
     }
@@ -91,30 +91,27 @@ void main() {
     await StorageService.saveGame(makeGame(id: 'a'));
     await StorageService.saveGame(makeGame(id: 'b'));
     _server = offline;
-    await choose(tester, 'cloud.push_all');
-    expect(
-      find.text(Localization.t('cloud.push_success', args: ['2'])),
-      findsNothing,
-    );
-    expect(find.text(Localization.t('cloud.push_failed')), findsOneWidget);
+    await choose(tester, Localization.current.cloudPushAll);
+    expect(find.text(Localization.current.cloudPushSuccess('2')), findsNothing);
+    expect(find.text(Localization.current.cloudPushFailed), findsOneWidget);
   }, variant: noAds);
 
   testWidgets('bir kısmı yüklenemezse sayılar doğru yazılır', (tester) async {
     await StorageService.saveGame(makeGame(id: 'a'));
     await StorageService.saveGame(makeGame(id: 'b'));
     _server = (r) => r.body.contains('"id":"a"') ? _json(r, []) : offline(r);
-    await choose(tester, 'cloud.push_all');
+    await choose(tester, Localization.current.cloudPushAll);
     expect(
-      find.text(Localization.t('cloud.push_partial', args: ['1', '1'])),
+      find.text(Localization.current.cloudPushPartial('1', '1')),
       findsOneWidget,
     );
   }, variant: noAds);
 
   testWidgets('buluta ulaşılamazsa "yedek güncel" denmez', (tester) async {
     _server = offline;
-    await choose(tester, 'cloud.restore');
-    expect(find.text(Localization.t('cloud.up_to_date')), findsNothing);
-    expect(find.text(Localization.t('cloud.restore_failed')), findsOneWidget);
+    await choose(tester, Localization.current.cloudRestore);
+    expect(find.text(Localization.current.cloudUpToDate), findsNothing);
+    expect(find.text(Localization.current.cloudRestoreFailed), findsOneWidget);
   }, variant: noAds);
 
   testWidgets('bozuk bir bulut kaydı diğer oyunları engellemez', (
@@ -126,10 +123,10 @@ void main() {
       },
       {'data': makeGame(id: 'saglam').toJson()},
     ]);
-    await choose(tester, 'cloud.restore');
+    await choose(tester, Localization.current.cloudRestore);
     expect((await StorageService.getSavedGames()).map((g) => g.id), ['saglam']);
     expect(
-      find.text(Localization.t('cloud.restore_success', args: ['1'])),
+      find.text(Localization.current.cloudRestoreSuccess('1')),
       findsOneWidget,
     );
   }, variant: noAds);
@@ -138,15 +135,15 @@ void main() {
     await StorageService.saveGame(makeGame());
     _server = offline;
     await pumpScreen(tester, const PastGamesScreen());
-    await tester.tap(find.byTooltip(Localization.t('past_games.delete_game')));
+    await tester.tap(find.byTooltip(Localization.current.pastGamesDeleteGame));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(Localization.t('past_games.delete_everywhere')));
+    await tester.tap(find.text(Localization.current.pastGamesDeleteEverywhere));
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 200));
     }
     expect(await StorageService.getSavedGames(), isEmpty);
     expect(
-      find.text(Localization.t('past_games.delete_cloud_failed')),
+      find.text(Localization.current.pastGamesDeleteCloudFailed),
       findsOneWidget,
     );
   }, variant: noAds);

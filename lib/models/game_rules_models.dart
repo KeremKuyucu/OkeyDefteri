@@ -1,4 +1,4 @@
-import '../services/localization_service.dart';
+import '../l10n/l10n.dart';
 import 'score_models.dart';
 
 /// Oyun modu
@@ -7,56 +7,23 @@ enum GameMode { okey101, americano, americanoSolo, normalOkey }
 /// Americano tur kuralı modeli
 class AmericanoRound {
   final int roundNumber;
-  final String titleKey; // Localization anahtarı
   final String emoji;
 
-  const AmericanoRound({
-    required this.roundNumber,
-    required this.titleKey,
-    required this.emoji,
-  });
+  const AmericanoRound({required this.roundNumber, required this.emoji});
 
   static const List<AmericanoRound> rounds = [
-    AmericanoRound(roundNumber: 1, titleKey: 'americano.round_1', emoji: '🃏'),
-    AmericanoRound(roundNumber: 2, titleKey: 'americano.round_2', emoji: '🎴'),
-    AmericanoRound(
-      roundNumber: 3,
-      titleKey: 'americano.round_3',
-      emoji: '🃏🃏',
-    ),
-    AmericanoRound(
-      roundNumber: 4,
-      titleKey: 'americano.round_4',
-      emoji: '🎴🎴',
-    ),
-    AmericanoRound(
-      roundNumber: 5,
-      titleKey: 'americano.round_5',
-      emoji: '🃏🎴',
-    ),
-    AmericanoRound(roundNumber: 6, titleKey: 'americano.round_6', emoji: '⬛'),
-    AmericanoRound(roundNumber: 7, titleKey: 'americano.round_7', emoji: '📏'),
-    AmericanoRound(roundNumber: 8, titleKey: 'americano.round_8', emoji: '⬛⬛'),
-    AmericanoRound(
-      roundNumber: 9,
-      titleKey: 'americano.round_9',
-      emoji: '📏📏',
-    ),
-    AmericanoRound(
-      roundNumber: 10,
-      titleKey: 'americano.round_10',
-      emoji: '⬛📏',
-    ),
-    AmericanoRound(
-      roundNumber: 11,
-      titleKey: 'americano.round_11',
-      emoji: '📏✨',
-    ),
-    AmericanoRound(
-      roundNumber: 12,
-      titleKey: 'americano.round_12',
-      emoji: '👑',
-    ),
+    AmericanoRound(roundNumber: 1, emoji: '🃏'),
+    AmericanoRound(roundNumber: 2, emoji: '🎴'),
+    AmericanoRound(roundNumber: 3, emoji: '🃏🃏'),
+    AmericanoRound(roundNumber: 4, emoji: '🎴🎴'),
+    AmericanoRound(roundNumber: 5, emoji: '🃏🎴'),
+    AmericanoRound(roundNumber: 6, emoji: '⬛'),
+    AmericanoRound(roundNumber: 7, emoji: '📏'),
+    AmericanoRound(roundNumber: 8, emoji: '⬛⬛'),
+    AmericanoRound(roundNumber: 9, emoji: '📏📏'),
+    AmericanoRound(roundNumber: 10, emoji: '⬛📏'),
+    AmericanoRound(roundNumber: 11, emoji: '📏✨'),
+    AmericanoRound(roundNumber: 12, emoji: '👑'),
   ];
 
   static AmericanoRound? forRound(int round) {
@@ -64,7 +31,20 @@ class AmericanoRound {
     return rounds[round - 1];
   }
 
-  String get title => Localization.t(titleKey);
+  String title(AppLocalizations l10n) => switch (roundNumber) {
+    1 => l10n.americanoRound1,
+    2 => l10n.americanoRound2,
+    3 => l10n.americanoRound3,
+    4 => l10n.americanoRound4,
+    5 => l10n.americanoRound5,
+    6 => l10n.americanoRound6,
+    7 => l10n.americanoRound7,
+    8 => l10n.americanoRound8,
+    9 => l10n.americanoRound9,
+    10 => l10n.americanoRound10,
+    11 => l10n.americanoRound11,
+    _ => l10n.americanoRound12,
+  };
 }
 
 /// Masa kuralları ve puan çarpanları
@@ -76,7 +56,8 @@ class GameRules {
   final int penaltyPoints; // Standart 101
   final int cantOpenPoints; // Standart 202
   final int finishPoints; // Standart -101
-  int currentKatlamaliThreshold; // Katlamalı için güncel baraj puanı (başlangıç 101)
+  int
+  currentKatlamaliThreshold; // Katlamalı için güncel baraj puanı (başlangıç 101)
   final int? targetScore; // İsteğe bağlı hedef puan limiti
 
   GameRules({

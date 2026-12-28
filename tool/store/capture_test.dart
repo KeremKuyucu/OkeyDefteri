@@ -492,7 +492,7 @@ Future<void> _table(WidgetTester t) async {
   await _shoot(t, 'americano', {
     'round': find
         .ancestor(
-          of: find.text(AmericanoRound.forRound(6)!.title),
+          of: find.text(AmericanoRound.forRound(6)!.title(Localization.current)),
           matching: find.byType(Card),
         )
         .first,
@@ -517,7 +517,7 @@ Future<void> _input(WidgetTester t) async {
   await _show(t, GameScreen(game: _match()));
   unawaited(CalculatorDialog.show(
     _context(t),
-    title: Localization.t('game.calc_title'),
+    title: Localization.current.gameCalcTitle,
     cantOpenPoints: 202,
     initialNumbers: [for (final (v, _) in _Camera.tiles) v],
   ));
@@ -622,7 +622,7 @@ void main() {
 
     for (_lang in _langs.split(',')) {
       await t.runAsync(
-          () => Localization.changeLanguage(_lang == 'tr' ? 'tur' : 'eng'));
+          () => Localization.changeLanguage(_lang));
       final scenes = {
         'table': _table,
         'input': _input,

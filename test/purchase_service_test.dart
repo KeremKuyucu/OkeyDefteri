@@ -1,6 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
-import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -289,7 +287,7 @@ void main() {
     setUp(() async {
       await start({'app_language': 'tur'});
       await SettingsService.init();
-      await Localization.init();
+      Localization.init();
     });
 
     Future<void> open(WidgetTester tester) async {
@@ -312,7 +310,7 @@ void main() {
     ) async {
       await open(tester);
       expect(
-        find.text(Localization.t('pro.buy_with_price', args: ['₺79,99'])),
+        find.text(Localization.current.proBuyWithPrice('₺79,99')),
         findsOneWidget,
       );
       expect(find.byIcon(Icons.photo_camera_rounded), findsNothing);
@@ -324,16 +322,5 @@ void main() {
       expect(find.byType(ProActiveBadge), findsOneWidget);
       expect(find.byType(FilledButton), findsNothing);
     });
-  });
-
-  test('Pro metinleri her iki dilde de eksiksiz', () {
-    Set<String> keys(String lang) {
-      final json = jsonDecode(
-        File('assets/lang/$lang.json').readAsStringSync(),
-      );
-      return (json['pro'] as Map<String, dynamic>).keys.toSet();
-    }
-
-    expect(keys('tur'), keys('eng'));
   });
 }

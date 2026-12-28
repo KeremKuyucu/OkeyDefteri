@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../services/auth_service.dart';
-import '../services/localization_service.dart';
+import '../l10n/l10n.dart';
 import '../theme/app_theme.dart';
 import '../utils/text_utils.dart';
 
@@ -92,7 +92,7 @@ class CloudBackupSheet extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        Localization.t('cloud.active'),
+                        context.l10n.cloudActive,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: scoreColors.good,
                           fontWeight: FontWeight.w600,
@@ -119,8 +119,8 @@ class CloudBackupSheet extends StatelessWidget {
                       Icons.cloud_download_rounded,
                       color: colorScheme.primary,
                     ),
-                    title: Text(Localization.t('cloud.restore')),
-                    subtitle: Text(Localization.t('cloud.restore_subtitle')),
+                    title: Text(context.l10n.cloudRestore),
+                    subtitle: Text(context.l10n.cloudRestoreSubtitle),
                     onTap: () {
                       Navigator.pop(context);
                       onRestore();
@@ -132,8 +132,8 @@ class CloudBackupSheet extends StatelessWidget {
                       Icons.cloud_upload_rounded,
                       color: colorScheme.tertiary,
                     ),
-                    title: Text(Localization.t('cloud.push_all')),
-                    subtitle: Text(Localization.t('cloud.push_all_subtitle')),
+                    title: Text(context.l10n.cloudPushAll),
+                    subtitle: Text(context.l10n.cloudPushAllSubtitle),
                     onTap: () {
                       Navigator.pop(context);
                       onSyncAll();
@@ -155,7 +155,7 @@ class CloudBackupSheet extends StatelessWidget {
                   foregroundColor: colorScheme.onErrorContainer,
                 ),
                 icon: const Icon(Icons.logout_rounded, size: 20),
-                label: Text(Localization.t('cloud.sign_out')),
+                label: Text(context.l10n.cloudSignOut),
               ),
             ),
           ] else ...[
@@ -174,7 +174,7 @@ class CloudBackupSheet extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              Localization.t('cloud.title'),
+              context.l10n.cloudTitle,
               style: theme.textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.w700,
                 color: colorScheme.onSurface,
@@ -182,7 +182,7 @@ class CloudBackupSheet extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              Localization.t('cloud.desc'),
+              context.l10n.cloudDesc,
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: colorScheme.onSurfaceVariant,
@@ -197,7 +197,7 @@ class CloudBackupSheet extends StatelessWidget {
                   onSignInWithGoogle();
                 },
                 icon: const Icon(Icons.login_rounded),
-                label: Text(Localization.t('cloud.sign_in_google')),
+                label: Text(context.l10n.cloudSignInGoogle),
               ),
             ),
           ],

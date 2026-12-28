@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../models/game_models.dart';
-import '../services/localization_service.dart';
+import '../l10n/l10n.dart';
 import '../theme/app_theme.dart';
 
 class ScoreTrendChart extends StatelessWidget {
@@ -79,10 +79,7 @@ class ScoreTrendChart extends StatelessWidget {
                   maxRound: maxRound,
                   gridColor: colorScheme.outlineVariant,
                   labelColor: colorScheme.onSurfaceVariant,
-                  roundLabelBuilder: (r) => Localization.t(
-                    'stats.round_short',
-                    args: [r],
-                  ),
+                  roundLabelBuilder: (r) => context.l10n.statsRoundShort(r),
                 ),
               ),
             ),

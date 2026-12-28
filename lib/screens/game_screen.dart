@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/game_models.dart';
 import '../services/ad_service.dart';
-import '../services/localization_service.dart';
+import '../l10n/l10n.dart';
 import '../services/settings_service.dart';
 import '../services/share_service.dart';
 import '../services/storage_service.dart';
@@ -109,16 +109,16 @@ class _GameScreenState extends State<GameScreen> {
           Icons.warning_amber_rounded,
           color: scoreColors.warning,
         ),
-        title: Text(Localization.t('game.forgot_round_title')),
-        content: Text(Localization.t('game.forgot_round_message')),
+        title: Text(context.l10n.gameForgotRoundTitle),
+        content: Text(context.l10n.gameForgotRoundMessage),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: Text(Localization.t('common.cancel')),
+            child: Text(context.l10n.commonCancel),
           ),
           FilledButton.tonal(
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(Localization.t('game.forgot_round_continue')),
+            child: Text(context.l10n.gameForgotRoundContinue),
           ),
         ],
       ),
@@ -133,7 +133,7 @@ class _GameScreenState extends State<GameScreen> {
 
   Future<void> _openBulkRoundEndDialog() async {
     if (_game.isFinished) {
-      _showSnackBar(Localization.t('game.finished'));
+      _showSnackBar(context.l10n.gameFinished);
       return;
     }
 
@@ -219,14 +219,14 @@ class _GameScreenState extends State<GameScreen> {
     final scoreColors = OkeyScoreColors.of(context);
     if (noWinner || winnerId == null) {
       _showSnackBar(
-        Localization.t('game.no_winner_saved'),
+        context.l10n.gameNoWinnerSaved,
         backgroundColor: scoreColors.warningContainer,
         foregroundColor: scoreColors.onWarningContainer,
       );
     } else {
       final winner = _game.allPlayers.firstWhere((p) => p.id == winnerId);
       _showSnackBar(
-        '${winner.name} ${finishType!.emoji} ${finishType.label}',
+        '${winner.name} ${finishType!.emoji} ${finishType.label(context.l10n)}',
         backgroundColor: scoreColors.goodContainer,
         foregroundColor: scoreColors.onGoodContainer,
       );
@@ -237,7 +237,7 @@ class _GameScreenState extends State<GameScreen> {
     Player? preselectedPlayer,
   ]) async {
     if (_game.isFinished) {
-      _showSnackBar(Localization.t('game.finished'));
+      _showSnackBar(context.l10n.gameFinished);
       return;
     }
 
@@ -284,14 +284,14 @@ class _GameScreenState extends State<GameScreen> {
     final scoreColors = OkeyScoreColors.of(context);
     if (noWinner || winnerId == null) {
       _showSnackBar(
-        Localization.t('game.no_winner_saved'),
+        context.l10n.gameNoWinnerSaved,
         backgroundColor: scoreColors.warningContainer,
         foregroundColor: scoreColors.onWarningContainer,
       );
     } else {
       final winner = _game.allPlayers.firstWhere((p) => p.id == winnerId);
       _showSnackBar(
-        '${winner.name} ${scoreType!.emoji} ${scoreType.label} (+$points)',
+        '${winner.name} ${scoreType!.emoji} ${scoreType.label(context.l10n)} (+$points)',
         backgroundColor: scoreColors.goodContainer,
         foregroundColor: scoreColors.onGoodContainer,
       );
@@ -300,7 +300,7 @@ class _GameScreenState extends State<GameScreen> {
 
   Future<void> _openScoreDialog(Player player) async {
     if (_game.isFinished) {
-      _showSnackBar(Localization.t('game.finished'));
+      _showSnackBar(context.l10n.gameFinished);
       return;
     }
 
@@ -333,7 +333,7 @@ class _GameScreenState extends State<GameScreen> {
 
   void _undoLastScore(Player player) {
     if (_game.isFinished) {
-      _showSnackBar(Localization.t('game.finished'));
+      _showSnackBar(context.l10n.gameFinished);
       return;
     }
     if (player.scores.isEmpty) return;
@@ -343,7 +343,7 @@ class _GameScreenState extends State<GameScreen> {
     final lastScore = player.scores.last;
     final points = lastScore.effectivePoints;
     final scoreStr =
-        '${points > 0 ? "+" : ""}$points (${lastScore.type.label})';
+        '${points > 0 ? "+" : ""}$points (${lastScore.type.label(context.l10n)})';
 
     showDialog<void>(
       context: context,
@@ -354,16 +354,13 @@ class _GameScreenState extends State<GameScreen> {
 
         return AlertDialog(
           icon: Icon(Icons.undo_rounded, color: colorScheme.error),
-          title: Text(Localization.t('game.undo_score_title')),
+          title: Text(context.l10n.gameUndoScoreTitle),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                Localization.t(
-                  'game.process_cancel',
-                  args: [player.name, scoreStr],
-                ),
+                context.l10n.gameProcessCancel(player.name, scoreStr),
               ),
               const SizedBox(height: 12),
               Container(
@@ -384,7 +381,7 @@ class _GameScreenState extends State<GameScreen> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        '${lastScore.type.label} • ${Localization.t('game.round', args: [lastScore.roundNumber])}',
+                        '${lastScore.type.label(context.l10n)} • ${context.l10n.gameRound(lastScore.roundNumber)}',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: colorScheme.onSurface,
                           fontWeight: FontWeight.w600,
@@ -412,7 +409,7 @@ class _GameScreenState extends State<GameScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: Text(Localization.t('common.cancel')),
+              child: Text(context.l10n.commonCancel),
             ),
             FilledButton(
               style: FilledButton.styleFrom(
@@ -426,7 +423,7 @@ class _GameScreenState extends State<GameScreen> {
                 _saveGame();
                 Navigator.pop(ctx);
               },
-              child: Text(Localization.t('common.undo')),
+              child: Text(context.l10n.commonUndo),
             ),
           ],
         );
@@ -479,7 +476,7 @@ class _GameScreenState extends State<GameScreen> {
     });
     _saveGame();
     _showSnackBar(
-      Localization.t('game.tour_start_info', args: [_game.currentRound]),
+      context.l10n.gameTourStartInfo(_game.currentRound),
     );
   }
 
@@ -505,14 +502,14 @@ class _GameScreenState extends State<GameScreen> {
         final colorScheme = Theme.of(ctx).colorScheme;
         return AlertDialog(
           icon: Icon(Icons.replay_rounded, color: colorScheme.error),
-          title: Text(Localization.t('game.prev_round_confirm_title')),
+          title: Text(context.l10n.gamePrevRoundConfirmTitle),
           content: Text(
-            Localization.t('game.prev_round_confirm', args: [prevRound]),
+            context.l10n.gamePrevRoundConfirm(prevRound),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: Text(Localization.t('common.cancel')),
+              child: Text(context.l10n.commonCancel),
             ),
             FilledButton(
               style: FilledButton.styleFrom(
@@ -535,12 +532,12 @@ class _GameScreenState extends State<GameScreen> {
                 _saveGame();
                 Navigator.pop(ctx);
                 _showSnackBar(
-                  Localization.t('game.round', args: [_game.currentRound]),
+                  context.l10n.gameRound(_game.currentRound),
                   backgroundColor: colorScheme.errorContainer,
                   foregroundColor: colorScheme.onErrorContainer,
                 );
               },
-              child: Text(Localization.t('game.prev_round_undo')),
+              child: Text(context.l10n.gamePrevRoundUndo),
             ),
           ],
         );
@@ -557,12 +554,12 @@ class _GameScreenState extends State<GameScreen> {
         final colorScheme = Theme.of(ctx).colorScheme;
         return AlertDialog(
           icon: Icon(Icons.flag_rounded, color: colorScheme.error),
-          title: Text(Localization.t('game.end_game')),
-          content: Text(Localization.t('game.end_game_confirm')),
+          title: Text(context.l10n.gameEndGame),
+          content: Text(context.l10n.gameEndGameConfirm),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: Text(Localization.t('common.cancel')),
+              child: Text(context.l10n.commonCancel),
             ),
             FilledButton(
               style: FilledButton.styleFrom(
@@ -577,7 +574,7 @@ class _GameScreenState extends State<GameScreen> {
                 Navigator.pop(ctx);
                 Navigator.pop(context);
               },
-              child: Text(Localization.t('common.yes')),
+              child: Text(context.l10n.commonYes),
             ),
           ],
         );
@@ -630,14 +627,14 @@ class _GameScreenState extends State<GameScreen> {
           children: [
             Text(
               _game.isNormalOkey
-                  ? Localization.t('normal_okey.title')
-                  : Localization.t('game.title'),
+                  ? context.l10n.normalOkeyTitle
+                  : context.l10n.gameTitle,
               style: theme.textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.w800,
               ),
             ),
             Text(
-              Localization.t('game.round', args: [_game.currentRound]),
+              context.l10n.gameRound(_game.currentRound),
               style: theme.textTheme.labelMedium?.copyWith(
                 color: colorScheme.onSurfaceVariant,
                 fontFeatures: AppTheme.tabularFigures,
@@ -652,33 +649,33 @@ class _GameScreenState extends State<GameScreen> {
                 ctx,
                 'history',
                 Icons.history_rounded,
-                Localization.t('game.history'),
+                context.l10n.gameHistory,
               ),
               _popupItem(
                 ctx,
                 'stats',
                 Icons.bar_chart_rounded,
-                Localization.t('game.stats'),
+                context.l10n.gameStats,
               ),
               _popupItem(
                 ctx,
                 'share',
                 Icons.share_rounded,
-                Localization.t('common.share'),
+                context.l10n.commonShare,
               ),
               if (!_game.isFinished && _game.currentRound > 1)
                 _popupItem(
                   ctx,
                   'prev_round',
                   Icons.replay_rounded,
-                  Localization.t('game.prev_round'),
+                  context.l10n.gamePrevRound,
                 ),
               if (!_game.isFinished)
                 _popupItem(
                   ctx,
                   'end',
                   Icons.flag_rounded,
-                  Localization.t('game.end_game'),
+                  context.l10n.gameEndGame,
                   isDestructive: true,
                 ),
             ],
@@ -873,10 +870,7 @@ class _GameScreenState extends State<GameScreen> {
                                               BorderRadius.circular(12),
                                         ),
                                         child: Text(
-                                          Localization.t(
-                                            'game.round',
-                                            args: [_game.currentRound],
-                                          ),
+                                          context.l10n.gameRound(_game.currentRound),
                                           style: theme.textTheme.labelMedium
                                               ?.copyWith(
                                             color: _game.isFinished
@@ -892,7 +886,7 @@ class _GameScreenState extends State<GameScreen> {
                                       if (!_game.isFinished) ...[
                                         const SizedBox(height: 4),
                                         Text(
-                                          Localization.t('game.enter_round_end'),
+                                          context.l10n.gameEnterRoundEnd,
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
                                           textAlign: TextAlign.center,
@@ -964,13 +958,13 @@ class _GameScreenState extends State<GameScreen> {
       child: Row(
         children: [
           IconButton.filledTonal(
-            tooltip: Localization.t('game.history'),
+            tooltip: context.l10n.gameHistory,
             icon: const Icon(Icons.history_rounded),
             onPressed: _openHistory,
           ),
           const SizedBox(width: 6),
           IconButton.filledTonal(
-            tooltip: Localization.t('game.stats'),
+            tooltip: context.l10n.gameStats,
             icon: const Icon(Icons.bar_chart_rounded),
             onPressed: () => Navigator.push(
               context,
@@ -980,7 +974,7 @@ class _GameScreenState extends State<GameScreen> {
           if (!_game.isFinished) ...[
             const SizedBox(width: 6),
             IconButton.filledTonal(
-              tooltip: Localization.t('game.end_game'),
+              tooltip: context.l10n.gameEndGame,
               style: IconButton.styleFrom(
                 backgroundColor: colorScheme.errorContainer,
                 foregroundColor: colorScheme.onErrorContainer,
@@ -998,7 +992,7 @@ class _GameScreenState extends State<GameScreen> {
                 highlightElevation: 0,
                 onPressed: _nextRound,
                 icon: const Icon(Icons.skip_next_rounded),
-                label: Text(Localization.t('game.next_round')),
+                label: Text(context.l10n.gameNextRound),
               ),
             ),
         ],

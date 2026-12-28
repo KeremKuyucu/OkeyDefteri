@@ -184,7 +184,7 @@ void main() {
             if (scrollable.evaluate().isEmpty) continue;
             if (key == 'eski oyunlar') {
               await tester.tap(
-                find.text(Localization.t('past_games.show_breakdown')).first,
+                find.text(Localization.current.pastGamesShowBreakdown).first,
               );
               await tester.pumpAndSettle();
             }

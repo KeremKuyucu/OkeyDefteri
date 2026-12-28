@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'l10n/l10n.dart';
 import 'screens/home_screen.dart';
 import 'services/ad_service.dart';
 import 'services/localization_service.dart';
@@ -46,37 +47,20 @@ void main() async {
     publishableKey: 'sb_publishable_dYkNlqj0PL3jZsq2Kt0Yyg_pi1gyIdl',
   );
   await TelemetryService.init();
-  await Localization.init();
+  Localization.init();
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   runApp(const OkeyDefteriApp());
 }
 
-class OkeyDefteriApp extends StatefulWidget {
+class OkeyDefteriApp extends StatelessWidget {
   const OkeyDefteriApp({super.key});
-
-  static void restartApp(BuildContext context) {
-    context.findAncestorStateOfType<_OkeyDefteriAppState>()?.restartApp();
-  }
-
-  @override
-  State<OkeyDefteriApp> createState() => _OkeyDefteriAppState();
-}
-
-class _OkeyDefteriAppState extends State<OkeyDefteriApp> {
-  Key key = UniqueKey();
-
-  void restartApp() {
-    setState(() {
-      key = UniqueKey();
-    });
-  }
 
   @override
   Widget build(BuildContext context) {
-    return KeyedSubtree(
-      key: key,
-      child: ValueListenableBuilder<AppThemePreferences>(
+    return ValueListenableBuilder<Locale>(
+      valueListenable: Localization.localeNotifier,
+      builder: (context, locale, _) => ValueListenableBuilder<AppThemePreferences>(
         valueListenable: SettingsService.themeNotifier,
         builder: (context, themePrefs, _) {
           return DynamicColorBuilder(
@@ -95,7 +79,13 @@ class _OkeyDefteriAppState extends State<OkeyDefteriApp> {
               );
 
               return MaterialApp(
-                title: Localization.t('app.name'),
+                onGenerateTitle: (context) => context.l10n.appName,
+                locale: locale,
+                localizationsDelegates: const [
+                  AppLocalizations.delegate,
+                  ...GlobalMaterialLocalizations.delegates,
+                ],
+                supportedLocales: AppLocalizations.supportedLocales,
                 debugShowCheckedModeBanner: false,
                 themeMode: themePrefs.themeMode,
                 theme: AppTheme.buildTheme(lightScheme),

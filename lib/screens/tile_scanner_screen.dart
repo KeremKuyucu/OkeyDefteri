@@ -6,7 +6,7 @@ import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart
 import 'package:material_ui/material_ui.dart';
 
 import '../models/detected_tile.dart';
-import '../services/localization_service.dart';
+import '../l10n/l10n.dart';
 import '../services/mlkit_tile_detector.dart';
 import '../services/settings_service.dart';
 import '../services/tile_detector.dart';
@@ -49,7 +49,7 @@ class _TileScannerScreenState extends State<TileScannerScreen>
   List<DetectedTile> _tiles = const [];
   Size _uprightSize = Size.zero;
   Size _previewSize = Size.zero;
-  String? _errorKey;
+  L10nSelector? _error;
   bool _isFrozen = false;
   bool _isTorchOn = false;
   bool _isStoppedByLifecycle = false;
@@ -119,14 +119,14 @@ class _TileScannerScreenState extends State<TileScannerScreen>
   Future<void> _startCamera() async {
     final session = ++_session;
     _isStoppedByLifecycle = false;
-    if (_errorKey != null) setState(() => _errorKey = null);
+    if (_error != null) setState(() => _error = null);
 
     CameraController? controller;
     try {
       final cameras = await availableCameras();
       if (session != _session) return;
       if (cameras.isEmpty) {
-        setState(() => _errorKey = 'scanner.error_no_camera');
+        setState(() => _error = (l10n) => l10n.scannerErrorNoCamera);
         return;
       }
       final camera = cameras.firstWhere(
@@ -163,9 +163,9 @@ class _TileScannerScreenState extends State<TileScannerScreen>
       final isDenied =
           e is CameraException && e.code.startsWith('CameraAccess');
       setState(
-        () => _errorKey = isDenied
-            ? 'scanner.error_permission'
-            : 'scanner.error_camera',
+        () => _error = isDenied
+            ? (l10n) => l10n.scannerErrorPermission
+            : (l10n) => l10n.scannerErrorCamera,
       );
     }
   }
@@ -232,7 +232,7 @@ class _TileScannerScreenState extends State<TileScannerScreen>
       debugPrint('TileScanner: flaş hatası: $e');
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(Localization.t('scanner.torch_unavailable'))),
+        SnackBar(content: Text(context.l10n.scannerTorchUnavailable)),
       );
     }
   }
@@ -264,12 +264,12 @@ class _TileScannerScreenState extends State<TileScannerScreen>
     if (!TileScannerScreen.isSupported) {
       body = _ScannerMessage(
         icon: Icons.no_photography_rounded,
-        message: Localization.t('scanner.unsupported'),
+        message: context.l10n.scannerUnsupported,
       );
-    } else if (_errorKey != null) {
+    } else if (_error != null) {
       body = _ScannerMessage(
         icon: Icons.no_photography_rounded,
-        message: Localization.t(_errorKey!),
+        message: _error!(context.l10n),
         onRetry: _startCamera,
       );
     } else if (controller == null) {
@@ -290,7 +290,7 @@ class _TileScannerScreenState extends State<TileScannerScreen>
           children: [
             Flexible(
               child: Text(
-                Localization.t('scanner.title'),
+                context.l10n.scannerTitle,
                 overflow: TextOverflow.ellipsis,
               ),
             ),
@@ -301,9 +301,9 @@ class _TileScannerScreenState extends State<TileScannerScreen>
         actions: [
           if (controller != null)
             IconButton(
-              tooltip: Localization.t(
-                _isTorchOn ? 'scanner.torch_off' : 'scanner.torch_on',
-              ),
+              tooltip: _isTorchOn
+                  ? context.l10n.scannerTorchOff
+                  : context.l10n.scannerTorchOn,
               isSelected: _isTorchOn,
               icon: const Icon(Icons.flash_off_rounded),
               selectedIcon: const Icon(Icons.flash_on_rounded),
@@ -373,7 +373,7 @@ class _TileScannerScreenState extends State<TileScannerScreen>
                   Expanded(
                     child: _tiles.isEmpty
                         ? Text(
-                            Localization.t('scanner.hint'),
+                            context.l10n.scannerHint,
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: colorScheme.onSurfaceVariant,
                             ),
@@ -396,9 +396,8 @@ class _TileScannerScreenState extends State<TileScannerScreen>
                                     materialTapTargetSize:
                                         MaterialTapTargetSize.shrinkWrap,
                                     visualDensity: VisualDensity.compact,
-                                    deleteButtonTooltipMessage: Localization.t(
-                                      'common.delete',
-                                    ),
+                                    deleteButtonTooltipMessage:
+                                        context.l10n.commonDelete,
                                     onPressed: () => _removeTile(tile.id),
                                     onDeleted: () => _removeTile(tile.id),
                                   ),
@@ -435,9 +434,9 @@ class _TileScannerScreenState extends State<TileScannerScreen>
                   child: OutlinedButton(
                     onPressed: _toggleFreeze,
                     child: Text(
-                      Localization.t(
-                        _isFrozen ? 'common.continue' : 'scanner.freeze',
-                      ),
+                      _isFrozen
+                          ? context.l10n.commonContinue
+                          : context.l10n.scannerFreeze,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -453,7 +452,7 @@ class _TileScannerScreenState extends State<TileScannerScreen>
                             for (final tile in _tiles) tile.value,
                           ]),
                     child: Text(
-                      Localization.t('scanner.transfer'),
+                      context.l10n.scannerTransfer,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -503,11 +502,11 @@ class _ScannerMessage extends StatelessWidget {
               FilledButton.icon(
                 onPressed: onRetry,
                 icon: const Icon(Icons.refresh_rounded),
-                label: Text(Localization.t('scanner.retry')),
+                label: Text(context.l10n.scannerRetry),
               ),
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: Text(Localization.t('common.close')),
+              child: Text(context.l10n.commonClose),
             ),
           ],
         ),

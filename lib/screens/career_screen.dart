@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/player_profile_models.dart';
 import '../services/career_service.dart';
-import '../services/localization_service.dart';
+import '../l10n/l10n.dart';
 import '../theme/app_theme.dart';
 import '../utils/text_utils.dart';
 
@@ -63,7 +63,7 @@ class _CareerScreenState extends State<CareerScreen> {
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
             SliverAppBar.medium(
-              title: Text(Localization.t('career.title')),
+              title: Text(context.l10n.careerTitle),
             ),
             if (_isLoading)
               SliverFillRemaining(
@@ -84,21 +84,21 @@ class _CareerScreenState extends State<CareerScreen> {
                   delegate: SliverChildListDelegate([
                     _buildSectionTitle(
                       context,
-                      Localization.t('career.hall_of_fame'),
+                      context.l10n.careerHallOfFame,
                     ),
                     const SizedBox(height: 10),
                     _buildHallOfFame(context),
                     const SizedBox(height: 24),
                     _buildSectionTitle(
                       context,
-                      Localization.t('career.best_partners'),
+                      context.l10n.careerBestPartners,
                     ),
                     const SizedBox(height: 10),
                     _buildTopDuos(context),
                     const SizedBox(height: 24),
                     _buildSectionTitle(
                       context,
-                      Localization.t('career.player_list'),
+                      context.l10n.careerPlayerList,
                     ),
                     const SizedBox(height: 10),
                     _buildSearchAndFilters(context),
@@ -162,14 +162,14 @@ class _CareerScreenState extends State<CareerScreen> {
             ),
             const SizedBox(height: 20),
             Text(
-              Localization.t('career.no_data_title'),
+              context.l10n.careerNoDataTitle,
               style: theme.textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.w700,
               ),
             ),
             const SizedBox(height: 8),
             Text(
-              Localization.t('career.no_data_desc'),
+              context.l10n.careerNoDataDesc,
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: colorScheme.onSurfaceVariant,
@@ -212,9 +212,9 @@ class _CareerScreenState extends State<CareerScreen> {
             child: _buildFameCard(
               context,
               emoji: '👑',
-              badge: Localization.t('career.mvp'),
+              badge: context.l10n.careerMvp,
               name: topWinner.name,
-              value: '${topWinner.gamesWon} ${Localization.t('stats.wins')}',
+              value: '${topWinner.gamesWon} ${context.l10n.statsWins}',
               containerColor: colorScheme.primaryContainer,
               onContainerColor: colorScheme.onPrimaryContainer,
             ),
@@ -226,7 +226,7 @@ class _CareerScreenState extends State<CareerScreen> {
             child: _buildFameCard(
               context,
               emoji: '🃏',
-              badge: Localization.t('career.okey_master'),
+              badge: context.l10n.careerOkeyMaster,
               name: topOkey.name,
               value: '${topOkey.totalOkeyFinishes} Okey',
               containerColor: scoreColors.specialContainer,
@@ -239,10 +239,10 @@ class _CareerScreenState extends State<CareerScreen> {
             child: _buildFameCard(
               context,
               emoji: '💣',
-              badge: Localization.t('career.punished_king'),
+              badge: context.l10n.careerPunishedKing,
               name: topPenalty.name,
               value:
-                  '${topPenalty.totalPenalties} ${Localization.t('stats.penalties')}',
+                  '${topPenalty.totalPenalties} ${context.l10n.statsPenalties}',
               containerColor: colorScheme.errorContainer,
               onContainerColor: colorScheme.onErrorContainer,
             ),
@@ -346,7 +346,7 @@ class _CareerScreenState extends State<CareerScreen> {
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Text(
-            Localization.t('career.no_duo_yet'),
+            context.l10n.careerNoDuoYet,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: colorScheme.onSurfaceVariant,
             ),
@@ -410,7 +410,7 @@ class _CareerScreenState extends State<CareerScreen> {
                           ),
                         ),
                         Text(
-                          '${duo.winsTogether}/${duo.gamesTogether} ${Localization.t('stats.wins')}',
+                          '${duo.winsTogether}/${duo.gamesTogether} ${context.l10n.statsWins}',
                           style: theme.textTheme.labelSmall?.copyWith(
                             color: colorScheme.onSecondaryContainer
                                 .withValues(alpha: 0.8),
@@ -435,7 +435,7 @@ class _CareerScreenState extends State<CareerScreen> {
       children: [
         TextField(
           decoration: InputDecoration(
-            hintText: Localization.t('career.search_hint'),
+            hintText: context.l10n.careerSearchHint,
             prefixIcon: const Icon(Icons.search_rounded),
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 16,
@@ -451,19 +451,19 @@ class _CareerScreenState extends State<CareerScreen> {
             children: [
               FilterChip(
                 selected: _selectedFilterIndex == 0,
-                label: Text(Localization.t('career.filter_wins')),
+                label: Text(context.l10n.careerFilterWins),
                 onSelected: (_) => setState(() => _selectedFilterIndex = 0),
               ),
               const SizedBox(width: 8),
               FilterChip(
                 selected: _selectedFilterIndex == 1,
-                label: Text(Localization.t('career.filter_rate')),
+                label: Text(context.l10n.careerFilterRate),
                 onSelected: (_) => setState(() => _selectedFilterIndex = 1),
               ),
               const SizedBox(width: 8),
               FilterChip(
                 selected: _selectedFilterIndex == 2,
-                label: Text(Localization.t('career.filter_least_penalty')),
+                label: Text(context.l10n.careerFilterLeastPenalty),
                 onSelected: (_) => setState(() => _selectedFilterIndex = 2),
               ),
             ],
@@ -514,14 +514,7 @@ class _CareerScreenState extends State<CareerScreen> {
                           ),
                         ),
                         Text(
-                          Localization.t(
-                            'career.matches_summary',
-                            args: [
-                              player.gamesPlayed,
-                              player.gamesWon,
-                              player.winRate.toStringAsFixed(0),
-                            ],
-                          ),
+                          context.l10n.careerMatchesSummary(player.gamesPlayed, player.gamesWon, player.winRate.toStringAsFixed(0)),
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: colorScheme.onSurfaceVariant,
                             fontFeatures: AppTheme.tabularFigures,
@@ -540,10 +533,7 @@ class _CareerScreenState extends State<CareerScreen> {
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(
-                      Localization.t(
-                        'career.avg_score',
-                        args: [player.averageScore.toStringAsFixed(0)],
-                      ),
+                      context.l10n.careerAvgScore(player.averageScore.toStringAsFixed(0)),
                       style: theme.textTheme.labelMedium?.copyWith(
                         color: scoreColors.onGoodContainer,
                         fontWeight: FontWeight.w800,
@@ -561,19 +551,19 @@ class _CareerScreenState extends State<CareerScreen> {
                 children: [
                   _statMiniBadge(
                     context,
-                    Localization.t('career.stat_islek'),
+                    context.l10n.careerStatIslek,
                     '${player.totalIslekAtti}',
                     scoreColors.warning,
                   ),
                   _statMiniBadge(
                     context,
-                    Localization.t('career.stat_okey'),
+                    context.l10n.careerStatOkey,
                     '${player.totalOkeyFinishes}',
                     scoreColors.special,
                   ),
                   _statMiniBadge(
                     context,
-                    '💣 ${Localization.t('stats.penalties')}',
+                    '💣 ${context.l10n.statsPenalties}',
                     '${player.totalPenalties}',
                     scoreColors.penalty,
                   ),
@@ -595,7 +585,7 @@ class _CareerScreenState extends State<CareerScreen> {
                       const Text('🤝', style: TextStyle(fontSize: 13)),
                       const SizedBox(width: 6),
                       Text(
-                        Localization.t('career.best_partner_prefix'),
+                        context.l10n.careerBestPartnerPrefix,
                         style: theme.textTheme.labelSmall?.copyWith(
                           color: colorScheme.onSurfaceVariant,
                         ),

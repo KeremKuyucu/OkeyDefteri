@@ -34,14 +34,14 @@ class AuthService {
           'prompt': 'select_account',
         },
       );
-      if (!success) return Localization.t('cloud.failed');
+      if (!success) return Localization.current.cloudFailed;
       return null;
     } on AuthException catch (e) {
       debugPrint('AuthException: ${e.message}');
       return e.message;
     } catch (e) {
       debugPrint('Google Sign-In hatasi: $e');
-      return Localization.t('cloud.sign_in_error', args: [e.toString()]);
+      return Localization.current.cloudSignInError(e.toString());
     }
   }
 

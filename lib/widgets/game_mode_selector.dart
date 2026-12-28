@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/game_models.dart';
-import '../services/localization_service.dart';
+import '../l10n/l10n.dart';
 
 class GameModeSelector extends StatelessWidget {
   final GameMode selectedMode;
@@ -26,7 +26,7 @@ class GameModeSelector extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4),
           child: Text(
-            Localization.t('americano.select_mode'),
+            context.l10n.americanoSelectMode,
             style: theme.textTheme.titleSmall?.copyWith(
               color: colorScheme.onSurfaceVariant,
               fontWeight: FontWeight.w700,
@@ -56,7 +56,7 @@ class GameModeSelector extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    Localization.t('new_game.americano_mode'),
+                    context.l10n.newGameAmericanoMode,
                     style: theme.textTheme.labelLarge?.copyWith(
                       color: colorScheme.primary,
                       fontWeight: FontWeight.w700,
@@ -70,12 +70,12 @@ class GameModeSelector extends StatelessWidget {
                         ButtonSegment<GameMode>(
                           value: GameMode.americano,
                           icon: const Icon(Icons.groups_rounded, size: 18),
-                          label: Text(Localization.t('new_game.mode_team')),
+                          label: Text(context.l10n.newGameModeTeam),
                         ),
                         ButtonSegment<GameMode>(
                           value: GameMode.americanoSolo,
                           icon: const Icon(Icons.person_rounded, size: 18),
-                          label: Text(Localization.t('new_game.mode_solo')),
+                          label: Text(context.l10n.newGameModeSolo),
                         ),
                       ],
                       selected: {selectedMode},
@@ -87,8 +87,8 @@ class GameModeSelector extends StatelessWidget {
                   const SizedBox(height: 8),
                   Text(
                     selectedMode == GameMode.americano
-                        ? Localization.t('new_game.mode_team_desc')
-                        : Localization.t('new_game.mode_solo_desc'),
+                        ? context.l10n.newGameModeTeamDesc
+                        : context.l10n.newGameModeSoloDesc,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: colorScheme.onSurfaceVariant,
                     ),
@@ -117,17 +117,17 @@ class GameModeSelector extends StatelessWidget {
     final String desc;
 
     if (isAmericano) {
-      label = Localization.t('americano.mode_name');
+      label = context.l10n.americanoModeName;
       emoji = '🃏';
-      desc = Localization.t('new_game.desc_americano');
+      desc = context.l10n.newGameDescAmericano;
     } else if (isNormalOkey) {
-      label = Localization.t('normal_okey.mode_name');
+      label = context.l10n.normalOkeyModeName;
       emoji = '🎴';
-      desc = Localization.t('new_game.desc_normal_okey');
+      desc = context.l10n.newGameDescNormalOkey;
     } else {
-      label = Localization.t('americano.mode_101');
+      label = context.l10n.americanoMode101;
       emoji = '🀄';
-      desc = Localization.t('new_game.desc_101');
+      desc = context.l10n.newGameDesc101;
     }
 
     final bgColor = isSelected

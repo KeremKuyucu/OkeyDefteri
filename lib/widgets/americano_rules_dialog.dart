@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/game_models.dart';
-import '../services/localization_service.dart';
+import '../l10n/l10n.dart';
 import '../theme/app_theme.dart';
 
 class AmericanoRulesDialog extends StatelessWidget {
@@ -26,14 +26,14 @@ class AmericanoRulesDialog extends StatelessWidget {
 
     return AlertDialog(
       icon: Icon(Icons.menu_book_rounded, color: colorScheme.primary),
-      title: Text(Localization.t('americano.game_rules')),
+      title: Text(context.l10n.americanoGameRules),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              Localization.t('americano.rules_text'),
+              context.l10n.americanoRulesText,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: colorScheme.onSurfaceVariant,
                 height: 1.5,
@@ -72,7 +72,7 @@ class AmericanoRulesDialog extends StatelessWidget {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        r.title,
+                        r.title(context.l10n),
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: isCurrent
                               ? colorScheme.onSurface
@@ -92,7 +92,7 @@ class AmericanoRulesDialog extends StatelessWidget {
       actions: [
         FilledButton.tonal(
           onPressed: () => Navigator.pop(context),
-          child: Text(Localization.t('common.close')),
+          child: Text(context.l10n.commonClose),
         ),
       ],
     );

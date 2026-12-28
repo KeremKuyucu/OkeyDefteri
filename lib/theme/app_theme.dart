@@ -1,33 +1,26 @@
 import 'package:dynamic_color/dynamic_color.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/l10n.dart';
+
 /// Dinamik renk kapalıyken veya desteklenmeyen platformlarda kullanılacak
 /// hazır Material 3 seed paletleri.
 enum OkeySeedPalette {
-  feltGreen(
-    seedColor: Color(0xFF2E7D32),
-    labelKey: 'settings.palette_felt_green',
-  ),
-  lavender(
-    seedColor: Color(0xFF6750A4),
-    labelKey: 'settings.palette_lavender',
-  ),
-  oceanBlue(
-    seedColor: Color(0xFF0061A4),
-    labelKey: 'settings.palette_ocean_blue',
-  ),
-  terracotta(
-    seedColor: Color(0xFF9C4130),
-    labelKey: 'settings.palette_terracotta',
-  );
+  feltGreen(seedColor: Color(0xFF2E7D32)),
+  lavender(seedColor: Color(0xFF6750A4)),
+  oceanBlue(seedColor: Color(0xFF0061A4)),
+  terracotta(seedColor: Color(0xFF9C4130));
 
   final Color seedColor;
-  final String labelKey;
 
-  const OkeySeedPalette({
-    required this.seedColor,
-    required this.labelKey,
-  });
+  const OkeySeedPalette({required this.seedColor});
+
+  String label(AppLocalizations l10n) => switch (this) {
+    feltGreen => l10n.settingsPaletteFeltGreen,
+    lavender => l10n.settingsPaletteLavender,
+    oceanBlue => l10n.settingsPaletteOceanBlue,
+    terracotta => l10n.settingsPaletteTerracotta,
+  };
 
   static OkeySeedPalette fromName(String? name) {
     if (name == null) return OkeySeedPalette.feltGreen;

@@ -1,4 +1,4 @@
-import '../services/localization_service.dart';
+import '../l10n/l10n.dart';
 
 /// Skor giriş türleri
 enum ScoreType {
@@ -33,60 +33,60 @@ enum ScoreType {
 }
 
 extension ScoreTypeExtension on ScoreType {
-  String get label {
+  String label(AppLocalizations l10n) {
     switch (this) {
       case ScoreType.islekAtti:
-        return Localization.t('score_types.islek_atti');
+        return l10n.scoreTypesIslekAtti;
       case ScoreType.okeyAtti:
-        return Localization.t('score_types.okey_atti');
+        return l10n.scoreTypesOkeyAtti;
       case ScoreType.okeyiniAldilar:
-        return Localization.t('score_types.okeyini_aldilar');
+        return l10n.scoreTypesOkeyiniAldilar;
       case ScoreType.yanlisElActi:
-        return Localization.t('score_types.yanlis_el_acti');
+        return l10n.scoreTypesYanlisElActi;
       case ScoreType.normalBitti:
-        return Localization.t('score_types.normal_bitti');
+        return l10n.scoreTypesNormalBitti;
       case ScoreType.eldenBitti:
-        return Localization.t('score_types.elden_bitti');
+        return l10n.scoreTypesEldenBitti;
       case ScoreType.okeyAtarakBitti:
-        return Localization.t('score_types.okey_atarak_bitti');
+        return l10n.scoreTypesOkeyAtarakBitti;
       case ScoreType.okeyAtarakEldenBitti:
-        return Localization.t('score_types.okey_atarak_elden_bitti');
+        return l10n.scoreTypesOkeyAtarakEldenBitti;
       case ScoreType.acamadi:
-        return Localization.t('score_types.acamadi');
+        return l10n.scoreTypesAcamadi;
       case ScoreType.attigiTasiAldilar:
-        return Localization.t('score_types.attigi_tasi_aldilar');
+        return l10n.scoreTypesAttigiTasiAldilar;
       case ScoreType.eldeKalanTaslar:
-        return Localization.t('score_types.elde_kalan_taslar');
+        return l10n.scoreTypesEldeKalanTaslar;
       case ScoreType.americanoEldeKalan:
-        return Localization.t('score_types.americano_elde_kalan');
+        return l10n.scoreTypesAmericanoEldeKalan;
       case ScoreType.americanoIslek:
-        return Localization.t('score_types.americano_islek');
+        return l10n.scoreTypesAmericanoIslek;
       case ScoreType.americanoHile:
-        return Localization.t('score_types.americano_hile');
+        return l10n.scoreTypesAmericanoHile;
       case ScoreType.americanoKazandi:
-        return Localization.t('score_types.americano_kazandi');
+        return l10n.scoreTypesAmericanoKazandi;
       case ScoreType.americanoOkeyElindeKaldi:
-        return Localization.t('score_types.americano_okey_elinde_kaldi');
+        return l10n.scoreTypesAmericanoOkeyElindeKaldi;
       case ScoreType.americanoTakimYokOkeyAldi:
-        return Localization.t('score_types.americano_takim_yok_okey_aldi');
+        return l10n.scoreTypesAmericanoTakimYokOkeyAldi;
       case ScoreType.americanoOkeyAtti:
-        return Localization.t('score_types.americano_okey_atti');
+        return l10n.scoreTypesAmericanoOkeyAtti;
       case ScoreType.americanoYanlisElActi:
-        return Localization.t('score_types.americano_yanlis_el_acti');
+        return l10n.scoreTypesAmericanoYanlisElActi;
       case ScoreType.americanoIslekAtarakBitti:
-        return Localization.t('score_types.americano_islek_atarak_bitti');
+        return l10n.scoreTypesAmericanoIslekAtarakBitti;
       case ScoreType.americanoOkeyAtarakBitti:
-        return Localization.t('score_types.americano_okey_atarak_bitti');
+        return l10n.scoreTypesAmericanoOkeyAtarakBitti;
       case ScoreType.americanoYanlisBitti:
-        return Localization.t('score_types.americano_yanlis_bitti');
+        return l10n.scoreTypesAmericanoYanlisBitti;
       case ScoreType.normalOkeyBitti:
-        return Localization.t('score_types.normal_okey_bitti');
+        return l10n.scoreTypesNormalOkeyBitti;
       case ScoreType.normalOkeyAtarakBitti:
-        return Localization.t('score_types.normal_okey_okey_atti');
+        return l10n.scoreTypesNormalOkeyOkeyAtti;
       case ScoreType.normalOkeyCiftBitti:
-        return Localization.t('score_types.normal_okey_cift_bitti');
+        return l10n.scoreTypesNormalOkeyCiftBitti;
       case ScoreType.normalOkeyCiftVeOkeyBitti:
-        return Localization.t('score_types.normal_okey_cift_ve_okey_bitti');
+        return l10n.scoreTypesNormalOkeyCiftVeOkeyBitti;
     }
   }
 
@@ -278,12 +278,12 @@ extension ScoreTypeExtension on ScoreType {
   }
 
   /// causedBy sorusu label'ı
-  String get causedByLabel {
+  String causedByLabel(AppLocalizations l10n) {
     switch (this) {
       case ScoreType.okeyiniAldilar:
-        return Localization.t('score_types.caused_by_okeyini_aldilar');
+        return l10n.scoreTypesCausedByOkeyiniAldilar;
       case ScoreType.attigiTasiAldilar:
-        return Localization.t('score_types.caused_by_attigi_tasi_aldilar');
+        return l10n.scoreTypesCausedByAttigiTasiAldilar;
       default:
         return '';
     }

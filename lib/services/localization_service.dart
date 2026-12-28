@@ -1,81 +1,42 @@
-import 'dart:convert';
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+
+import '../l10n/generated/app_localizations.dart';
 import 'settings_service.dart';
 
-class Localization {
+/// Seçili dili tutar; metinler `lib/l10n/*.arb` dosyalarındadır.
+abstract final class Localization {
   static const Map<String, String> languages = {
-    'eng': 'English',
-    'tur': 'Türkçe',
+    'en': 'English',
+    'tr': 'Türkçe',
   };
 
-  static Map<String, dynamic>? _localizedStrings;
-  static String _currentLanguage = '';
+  /// 2.2.2 ve öncesinin kaydettiği kodlar
+  static const Map<String, String> _legacyCodes = {'eng': 'en', 'tur': 'tr'};
+
+  static final ValueNotifier<Locale> localeNotifier = ValueNotifier(
+    const Locale('en'),
+  );
+
   static List<String> get supportedLanguages => languages.keys.toList();
-  static String get currentLanguage => _currentLanguage;
+  static String get currentLanguage => localeNotifier.value.languageCode;
 
-  static String getDisplayName(String iso3Code) =>
-      languages[iso3Code] ?? iso3Code;
+  /// BuildContext bulunmayan yerler için; ekranlarda `context.l10n` kullanılır.
+  static AppLocalizations get current =>
+      lookupAppLocalizations(localeNotifier.value);
 
-  static Future<void> init() async {
-    final lang = SettingsService.getLanguage();
-    await changeLanguage(lang);
+  static String getDisplayName(String code) => languages[code] ?? code;
+
+  static void init() => _apply(SettingsService.getLanguage());
+
+  static Future<void> changeLanguage(String code) async {
+    _apply(code);
+    await SettingsService.setLanguage(currentLanguage);
   }
 
-  /// Çalışma anında dil değiştirme
-  static Future<void> changeLanguage(String iso3Code) async {
-    if (!languages.containsKey(iso3Code)) iso3Code = 'eng';
-
-    try {
-      final String jsonString = await rootBundle.loadString(
-        'assets/lang/$iso3Code.json',
-      );
-      _localizedStrings = json.decode(jsonString);
-      _currentLanguage = iso3Code;
-      debugPrint(
-        '🌍 Language Loaded: $_currentLanguage (assets/lang/$iso3Code.json)',
-      );
-    } catch (e) {
-      debugPrint('❌ Language File Could Not Be Loaded ($iso3Code): $e');
-
-      // Hata durumunda (örneğin dosya yoksa) İngilizceyi yüklemeyi dene
-      if (iso3Code != 'eng') {
-        debugPrint('⚠️ Switching to English (fallback)...');
-        await changeLanguage('eng');
-      } else {
-        _localizedStrings = {}; // Hiçbir şey yoksa boş map ata
-      }
-    }
-  }
-
-  /// Çeviri motoru
-  static String t(String key, {List<dynamic>? args}) {
-    if (_localizedStrings == null) return key;
-
-    final List<String> keys = key.split('.');
-    dynamic current = _localizedStrings;
-
-    // JSON içinde ilerle (Map -> Map -> String)
-    for (String k in keys) {
-      if (current is Map && current.containsKey(k)) {
-        current = current[k];
-      } else {
-        // Anahtar bulunamazsa key'in kendisini döndür (Development için)
-        return key;
-      }
-    }
-
-    // Artık 'current' direkt olarak String değeridir.
-    // Eski yapıdaki ['tur'] seçimine gerek kalmadı çünkü dosya zaten Türkçe.
-    String text = current.toString();
-
-    // Argümanları yerleştir ({0}, {1} vb.)
-    if (args != null) {
-      for (int i = 0; i < args.length; i++) {
-        text = text.replaceAll('{$i}', args[i].toString());
-      }
-    }
-
-    return text.replaceAll('\\n', '\n');
+  static void _apply(String code) {
+    final resolved = _legacyCodes[code] ?? code;
+    localeNotifier.value = Locale(
+      languages.containsKey(resolved) ? resolved : 'en',
+    );
   }
 }

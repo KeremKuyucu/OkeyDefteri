@@ -6,7 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/game_models.dart';
 import '../services/auth_service.dart';
 import '../services/cloud_service.dart';
-import '../services/localization_service.dart';
+import '../l10n/l10n.dart';
 import '../services/settings_service.dart';
 import '../services/storage_service.dart';
 import '../widgets/active_game_card.dart';
@@ -110,7 +110,7 @@ class _HomeScreenState extends State<HomeScreen> {
     } catch (e) {
       if (mounted) {
         _showSnackBar(
-          Localization.t('cloud.sign_in_error', args: [e.toString()]),
+          context.l10n.cloudSignInError(e.toString()),
           isError: true,
         );
       }
@@ -122,7 +122,7 @@ class _HomeScreenState extends State<HomeScreen> {
     try {
       await AuthService.signOut();
       if (mounted) {
-        _showSnackBar(Localization.t('cloud.signed_out'));
+        _showSnackBar(context.l10n.cloudSignedOut);
         await _loadData();
       }
     } finally {
@@ -144,10 +144,7 @@ class _HomeScreenState extends State<HomeScreen> {
       if (!mounted) return;
       if (newGames.isNotEmpty) {
         _showSnackBar(
-          Localization.t(
-            'cloud.auto_sync_success',
-            args: [newGames.length.toString()],
-          ),
+          context.l10n.cloudAutoSyncSuccess(newGames.length.toString()),
         );
       }
     } catch (e) {
@@ -169,17 +166,16 @@ class _HomeScreenState extends State<HomeScreen> {
       if (mounted) {
         _showSnackBar(
           newGames.isEmpty
-              ? Localization.t('cloud.up_to_date')
-              : Localization.t(
-                  'cloud.restore_success',
-                  args: [newGames.length.toString()],
-                ),
+              ? context.l10n.cloudUpToDate
+              : context.l10n.cloudRestoreSuccess(newGames.length),
         );
         await _loadData();
       }
     } catch (e) {
       debugPrint('Restore from cloud error: $e');
-      _showSnackBar(Localization.t('cloud.restore_failed'), isError: true);
+      if (mounted) {
+        _showSnackBar(context.l10n.cloudRestoreFailed, isError: true);
+      }
     } finally {
       if (mounted) setState(() => _isSyncing = false);
     }
@@ -192,18 +188,14 @@ class _HomeScreenState extends State<HomeScreen> {
       final games = await StorageService.getSavedGames();
       final count = await CloudService.pushLocalGames(games);
       final failed = games.length - count;
+      if (!mounted) return;
       if (failed == 0) {
-        _showSnackBar(
-          Localization.t('cloud.push_success', args: [count.toString()]),
-        );
+        _showSnackBar(context.l10n.cloudPushSuccess(count));
       } else {
         _showSnackBar(
           count == 0
-              ? Localization.t('cloud.push_failed')
-              : Localization.t(
-                  'cloud.push_partial',
-                  args: [count.toString(), failed.toString()],
-                ),
+              ? context.l10n.cloudPushFailed
+              : context.l10n.cloudPushPartial(count, failed),
           isError: true,
         );
       }
@@ -241,7 +233,7 @@ class _HomeScreenState extends State<HomeScreen> {
               final isSignedIn = AuthService.isSignedIn;
               final avatarUrl = AuthService.avatarUrl;
               return IconButton(
-                tooltip: Localization.t('cloud.title'),
+                tooltip: context.l10n.cloudTitle,
                 onPressed: () => _showCloudMenu(context),
                 icon: _isSyncing
                     ? SizedBox(
@@ -272,7 +264,7 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         actions: [
           IconButton(
-            tooltip: Localization.t('settings.title'),
+            tooltip: context.l10n.settingsTitle,
             icon: const Icon(Icons.settings_outlined),
             onPressed: _showSettings,
           ),
@@ -307,8 +299,8 @@ class _HomeScreenState extends State<HomeScreen> {
               // Ana birincil aksiyon: Yeni Oyun
               _HomeActionCard(
                 icon: Icons.add_circle_rounded,
-                label: Localization.t('home.new_game'),
-                subtitle: Localization.t('home.new_game_subtitle'),
+                label: context.l10n.homeNewGame,
+                subtitle: context.l10n.homeNewGameSubtitle,
                 containerColor: colorScheme.primaryContainer,
                 contentColor: colorScheme.onPrimaryContainer,
                 iconContainerColor: colorScheme.primary,
@@ -333,11 +325,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     Expanded(
                       child: _HomeCompactCard(
                         icon: Icons.history_rounded,
-                        label: Localization.t('home.past_games'),
-                        subtitle: Localization.t(
-                          'home.past_games_info',
-                          args: [_totalGames],
-                        ),
+                        label: context.l10n.homePastGames,
+                        subtitle: context.l10n.homePastGamesInfo(_totalGames),
                         iconContainerColor: colorScheme.secondaryContainer,
                         iconColor: colorScheme.onSecondaryContainer,
                         onTap: () {
@@ -354,8 +343,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     Expanded(
                       child: _HomeCompactCard(
                         icon: Icons.emoji_events_rounded,
-                        label: Localization.t('home.career'),
-                        subtitle: Localization.t('home.career_subtitle'),
+                        label: context.l10n.homeCareer,
+                        subtitle: context.l10n.homeCareerSubtitle,
                         iconContainerColor: colorScheme.tertiaryContainer,
                         iconColor: colorScheme.onTertiaryContainer,
                         onTap: () {
@@ -375,8 +364,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
               _HomeActionCard(
                 icon: Icons.auto_stories_rounded,
-                label: Localization.t('home.rules'),
-                subtitle: Localization.t('home.rules_subtitle'),
+                label: context.l10n.homeRules,
+                subtitle: context.l10n.homeRulesSubtitle,
                 containerColor: colorScheme.surfaceContainerLow,
                 contentColor: colorScheme.onSurface,
                 iconContainerColor: colorScheme.surfaceContainerHighest,
@@ -422,7 +411,7 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         const SizedBox(height: 14),
         Text(
-          Localization.t('home.okey_defteri'),
+          context.l10n.homeOkeyDefteri,
           textAlign: TextAlign.center,
           style: theme.textTheme.headlineMedium?.copyWith(
             color: colorScheme.onSurface,

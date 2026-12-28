@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/game_models.dart';
-import '../services/localization_service.dart';
+import '../l10n/l10n.dart';
 import '../theme/app_theme.dart';
 
 /// Normal Okey tur sonu bitirme bottom sheet'i
@@ -122,14 +122,14 @@ class _NormalOkeyRoundEndDialogState extends State<NormalOkeyRoundEndDialog> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '${Localization.t('normal_okey.title')} — ${Localization.t('game.round', args: [widget.game.currentRound])}',
+                        '${context.l10n.normalOkeyTitle} — ${context.l10n.gameRound(widget.game.currentRound)}',
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w700,
                           fontFeatures: AppTheme.tabularFigures,
                         ),
                       ),
                       Text(
-                        Localization.t('game.end_game'),
+                        context.l10n.gameEndGame,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: colorScheme.onSurfaceVariant,
                         ),
@@ -152,12 +152,12 @@ class _NormalOkeyRoundEndDialogState extends State<NormalOkeyRoundEndDialog> {
                 ButtonSegment<bool>(
                   value: false,
                   icon: const Icon(Icons.emoji_events_outlined, size: 18),
-                  label: Text(Localization.t('game.round_winner_mode')),
+                  label: Text(context.l10n.gameRoundWinnerMode),
                 ),
                 ButtonSegment<bool>(
                   value: true,
                   icon: const Icon(Icons.block_rounded, size: 18),
-                  label: Text(Localization.t('game.round_no_winner_mode')),
+                  label: Text(context.l10n.gameRoundNoWinnerMode),
                 ),
               ],
               selected: {_noWinner},
@@ -172,7 +172,7 @@ class _NormalOkeyRoundEndDialogState extends State<NormalOkeyRoundEndDialog> {
 
             if (!_noWinner) ...[
               Text(
-                Localization.t('game.who_finished'),
+                context.l10n.gameWhoFinished,
                 style: theme.textTheme.labelLarge?.copyWith(
                   color: colorScheme.onSurfaceVariant,
                   fontWeight: FontWeight.w700,
@@ -195,7 +195,7 @@ class _NormalOkeyRoundEndDialogState extends State<NormalOkeyRoundEndDialog> {
 
               if (_winnerId != null) ...[
                 Text(
-                  Localization.t('normal_okey.finish_options'),
+                  context.l10n.normalOkeyFinishOptions,
                   style: theme.textTheme.labelLarge?.copyWith(
                     color: colorScheme.onSurfaceVariant,
                     fontWeight: FontWeight.w700,
@@ -211,7 +211,7 @@ class _NormalOkeyRoundEndDialogState extends State<NormalOkeyRoundEndDialog> {
                       selectedColor: scoreColors.specialContainer,
                       checkmarkColor: scoreColors.onSpecialContainer,
                       label: Text(
-                        '🃏 ${Localization.t('normal_okey.okey_finish')}',
+                        '🃏 ${context.l10n.normalOkeyOkeyFinish}',
                         style: TextStyle(
                           color: _isOkey
                               ? scoreColors.onSpecialContainer
@@ -226,7 +226,7 @@ class _NormalOkeyRoundEndDialogState extends State<NormalOkeyRoundEndDialog> {
                       selectedColor: colorScheme.tertiaryContainer,
                       checkmarkColor: colorScheme.onTertiaryContainer,
                       label: Text(
-                        '👥 ${Localization.t('normal_okey.cift_finish')}',
+                        '👥 ${context.l10n.normalOkeyCiftFinish}',
                         style: TextStyle(
                           color: _isCift
                               ? colorScheme.onTertiaryContainer
@@ -277,13 +277,7 @@ class _NormalOkeyRoundEndDialogState extends State<NormalOkeyRoundEndDialog> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                Localization.t(
-                                  'normal_okey.points_preview',
-                                  args: [
-                                    winner?.name ?? '',
-                                    '+$_calculatedPoints',
-                                  ],
-                                ),
+                                context.l10n.normalOkeyPointsPreview(winner?.name ?? '', '+$_calculatedPoints'),
                                 style: theme.textTheme.titleSmall?.copyWith(
                                   color: colorScheme.onPrimaryContainer,
                                   fontWeight: FontWeight.w700,
@@ -293,20 +287,12 @@ class _NormalOkeyRoundEndDialogState extends State<NormalOkeyRoundEndDialog> {
                               const SizedBox(height: 2),
                               Text(
                                 _isOkey && _isCift
-                                    ? Localization.t(
-                                        'normal_okey.both_multiplier',
-                                      )
+                                    ? context.l10n.normalOkeyBothMultiplier
                                     : _isOkey
-                                        ? Localization.t(
-                                            'normal_okey.okey_finish',
-                                          )
+                                        ? context.l10n.normalOkeyOkeyFinish
                                         : _isCift
-                                            ? Localization.t(
-                                                'normal_okey.cift_finish',
-                                              )
-                                            : Localization.t(
-                                                'normal_okey.base_point',
-                                              ),
+                                            ? context.l10n.normalOkeyCiftFinish
+                                            : context.l10n.normalOkeyBasePoint,
                                 style: theme.textTheme.bodySmall?.copyWith(
                                   color: colorScheme.onPrimaryContainer
                                       .withValues(alpha: 0.8),
@@ -338,7 +324,7 @@ class _NormalOkeyRoundEndDialogState extends State<NormalOkeyRoundEndDialog> {
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
-                          Localization.t('game.no_winner_desc_classic'),
+                          context.l10n.gameNoWinnerDescClassic,
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: scoreColors.onWarningContainer,
                           ),
@@ -362,7 +348,7 @@ class _NormalOkeyRoundEndDialogState extends State<NormalOkeyRoundEndDialog> {
                           'points': _calculatedPoints,
                         })
                     : null,
-                child: Text(Localization.t('common.save')),
+                child: Text(context.l10n.commonSave),
               ),
             ),
           ],

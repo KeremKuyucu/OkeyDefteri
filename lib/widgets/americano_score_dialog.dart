@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../models/game_models.dart';
-import '../services/localization_service.dart';
+import '../l10n/l10n.dart';
 import '../theme/app_theme.dart';
 import 'score_input_dialog.dart';
 
@@ -247,18 +247,15 @@ class _AmericanoRoundScoreDialogState extends State<AmericanoRoundScoreDialog> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        Localization.t(
-                          'americano.round_end_title',
-                          args: [widget.roundNumber],
-                        ),
+                        context.l10n.americanoRoundEndTitle(widget.roundNumber),
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w700,
                           fontFeatures: AppTheme.tabularFigures,
                         ),
                       ),
                       Text(
-                        '${Localization.t('americano.round_rule')}: '
-                        '${AmericanoRound.forRound(widget.roundNumber)?.title ?? ''}',
+                        '${context.l10n.americanoRoundRule}: '
+                        '${AmericanoRound.forRound(widget.roundNumber)?.title(context.l10n) ?? ''}',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: colorScheme.onSurfaceVariant,
                         ),
@@ -281,12 +278,12 @@ class _AmericanoRoundScoreDialogState extends State<AmericanoRoundScoreDialog> {
                 ButtonSegment<bool>(
                   value: false,
                   icon: const Icon(Icons.emoji_events_outlined, size: 18),
-                  label: Text(Localization.t('game.round_winner_mode')),
+                  label: Text(context.l10n.gameRoundWinnerMode),
                 ),
                 ButtonSegment<bool>(
                   value: true,
                   icon: const Icon(Icons.block_rounded, size: 18),
-                  label: Text(Localization.t('game.round_no_winner_mode')),
+                  label: Text(context.l10n.gameRoundNoWinnerMode),
                 ),
               ],
               selected: {_noWinner},
@@ -301,7 +298,7 @@ class _AmericanoRoundScoreDialogState extends State<AmericanoRoundScoreDialog> {
 
             if (!_noWinner) ...[
               Text(
-                Localization.t('americano.who_finished'),
+                context.l10n.americanoWhoFinished,
                 style: theme.textTheme.labelLarge?.copyWith(
                   color: colorScheme.onSurfaceVariant,
                   fontWeight: FontWeight.w700,
@@ -336,7 +333,7 @@ class _AmericanoRoundScoreDialogState extends State<AmericanoRoundScoreDialog> {
                     ButtonSegment<AmericanoFinishOption>(
                       value: AmericanoFinishOption.normal,
                       label: Text(
-                        Localization.t('americano.finish_normal'),
+                        context.l10n.americanoFinishNormal,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -344,7 +341,7 @@ class _AmericanoRoundScoreDialogState extends State<AmericanoRoundScoreDialog> {
                     ButtonSegment<AmericanoFinishOption>(
                       value: AmericanoFinishOption.okey,
                       label: Text(
-                        Localization.t('americano.finish_okey'),
+                        context.l10n.americanoFinishOkey,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -352,7 +349,7 @@ class _AmericanoRoundScoreDialogState extends State<AmericanoRoundScoreDialog> {
                     ButtonSegment<AmericanoFinishOption>(
                       value: AmericanoFinishOption.wrong,
                       label: Text(
-                        Localization.t('americano.finish_wrong'),
+                        context.l10n.americanoFinishWrong,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -371,14 +368,14 @@ class _AmericanoRoundScoreDialogState extends State<AmericanoRoundScoreDialog> {
             const SizedBox(height: 10),
 
             Text(
-              Localization.t('americano.remaining_cards'),
+              context.l10n.americanoRemainingCards,
               style: theme.textTheme.titleSmall?.copyWith(
                 fontWeight: FontWeight.w700,
               ),
             ),
             const SizedBox(height: 2),
             Text(
-              Localization.t('americano.joker_info'),
+              context.l10n.americanoJokerInfo,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: colorScheme.onSurfaceVariant,
                 fontFeatures: AppTheme.tabularFigures,
@@ -395,7 +392,7 @@ class _AmericanoRoundScoreDialogState extends State<AmericanoRoundScoreDialog> {
                 onPressed: _canSave
                     ? () => Navigator.pop(context, _buildResults())
                     : null,
-                child: Text(Localization.t('americano.save_round')),
+                child: Text(context.l10n.americanoSaveRound),
               ),
             ),
           ],
@@ -425,24 +422,15 @@ class _AmericanoRoundScoreDialogState extends State<AmericanoRoundScoreDialog> {
 
     Color finishBadgeBg = scoreColors.goodContainer;
     Color finishBadgeFg = scoreColors.onGoodContainer;
-    String finishBadgeText = Localization.t(
-      'americano.points_value',
-      args: [-30],
-    );
+    String finishBadgeText = context.l10n.americanoPointsValue(-30);
     if (_finishOption == AmericanoFinishOption.wrong) {
       finishBadgeBg = colorScheme.errorContainer;
       finishBadgeFg = colorScheme.onErrorContainer;
-      finishBadgeText = Localization.t(
-        'americano.points_value',
-        args: ['+100'],
-      );
+      finishBadgeText = context.l10n.americanoPointsValue('+100');
     } else if (_finishOption == AmericanoFinishOption.okey) {
       finishBadgeBg = scoreColors.specialContainer;
       finishBadgeFg = scoreColors.onSpecialContainer;
-      finishBadgeText = Localization.t(
-        'americano.points_value',
-        args: [-100],
-      );
+      finishBadgeText = context.l10n.americanoPointsValue(-100);
     }
 
     return Padding(
@@ -517,7 +505,7 @@ class _AmericanoRoundScoreDialogState extends State<AmericanoRoundScoreDialog> {
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Text(
-                              Localization.t('americano.teammate_badge'),
+                              context.l10n.americanoTeammateBadge,
                               style: theme.textTheme.labelSmall?.copyWith(
                                 color: scoreColors.onGoodContainer,
                                 fontWeight: FontWeight.w700,
@@ -529,10 +517,7 @@ class _AmericanoRoundScoreDialogState extends State<AmericanoRoundScoreDialog> {
                     ),
                   ),
                   Text(
-                    Localization.t(
-                      'americano.points_value',
-                      args: [player.totalScore],
-                    ),
+                    context.l10n.americanoPointsValue(player.totalScore),
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: player.totalScore > 200
                           ? scoreColors.penalty
@@ -559,7 +544,7 @@ class _AmericanoRoundScoreDialogState extends State<AmericanoRoundScoreDialog> {
                     children: [
                       Expanded(
                         child: Text(
-                          Localization.t('americano.teammate_no_penalty'),
+                          context.l10n.americanoTeammateNoPenalty,
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: scoreColors.onGoodContainer,
                             fontWeight: FontWeight.w600,
@@ -567,7 +552,7 @@ class _AmericanoRoundScoreDialogState extends State<AmericanoRoundScoreDialog> {
                         ),
                       ),
                       Text(
-                        Localization.t('americano.points_value', args: [0]),
+                        context.l10n.americanoPointsValue(0),
                         style: theme.textTheme.labelMedium?.copyWith(
                           color: scoreColors.onGoodContainer,
                           fontWeight: FontWeight.w800,
@@ -589,18 +574,18 @@ class _AmericanoRoundScoreDialogState extends State<AmericanoRoundScoreDialog> {
                   ),
                   onChanged: (_) => setState(() {}),
                   decoration: InputDecoration(
-                    labelText: Localization.t('americano.remaining_cards_hint'),
-                    helperText: Localization.t('americano.okey_hand_helper'),
+                    labelText: context.l10n.americanoRemainingCardsHint,
+                    helperText: context.l10n.americanoOkeyHandHelper,
                     helperMaxLines: 2,
-                    suffixText: Localization.t('common.points_unit'),
+                    suffixText: context.l10n.commonPointsUnit,
                     suffixIcon: IconButton(
-                      tooltip: Localization.t('game.calc_method_calculator'),
+                      tooltip: context.l10n.gameCalcMethodCalculator,
                       icon: const Icon(Icons.calculate_outlined),
                       onPressed: () async {
                         final total = await CalculatorDialog.show(
                           context,
                           title:
-                              '${player.name} — ${Localization.t('game.calc_title')}',
+                              '${player.name} — ${context.l10n.gameCalcTitle}',
                           isAmericano: true,
                         );
                         if (total != null && mounted) {
@@ -624,28 +609,28 @@ class _AmericanoRoundScoreDialogState extends State<AmericanoRoundScoreDialog> {
                 children: [
                   _penaltyChip(
                     context,
-                    label: '🎯 ${Localization.t('americano.islek')}',
+                    label: '🎯 ${context.l10n.americanoIslek}',
                     isSelected: _islekFlags[player.id] ?? false,
                     onSelected: (v) =>
                         setState(() => _islekFlags[player.id] = v),
                   ),
                   _penaltyChip(
                     context,
-                    label: '🚫 ${Localization.t('americano.hile')}',
+                    label: '🚫 ${context.l10n.americanoHile}',
                     isSelected: _hileFlags[player.id] ?? false,
                     onSelected: (v) =>
                         setState(() => _hileFlags[player.id] = v),
                   ),
                   _penaltyChip(
                     context,
-                    label: '🃏 ${Localization.t('americano.okey_atti')}',
+                    label: '🃏 ${context.l10n.americanoOkeyAtti}',
                     isSelected: _okeyAttiFlags[player.id] ?? false,
                     onSelected: (v) =>
                         setState(() => _okeyAttiFlags[player.id] = v),
                   ),
                   _penaltyChip(
                     context,
-                    label: '❌ ${Localization.t('americano.yanlis_el_acti')}',
+                    label: '❌ ${context.l10n.americanoYanlisElActi}',
                     isSelected: _yanlisElActiFlags[player.id] ?? false,
                     onSelected: (v) =>
                         setState(() => _yanlisElActiFlags[player.id] = v),
@@ -653,7 +638,7 @@ class _AmericanoRoundScoreDialogState extends State<AmericanoRoundScoreDialog> {
                   _penaltyChip(
                     context,
                     label:
-                        '🏁 ${Localization.t('americano.islek_atarak_bitti')}',
+                        '🏁 ${context.l10n.americanoIslekAtarakBitti}',
                     isSelected: _islekAtarakBittiFlags[player.id] ?? false,
                     onSelected: (v) =>
                         setState(() => _islekAtarakBittiFlags[player.id] = v),

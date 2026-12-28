@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../services/localization_service.dart';
+import '../l10n/l10n.dart';
 
 class TablePreviewWidget extends StatelessWidget {
   final String player1Name;
@@ -21,16 +21,16 @@ class TablePreviewWidget extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
 
     final p1 = player1Name.isEmpty
-        ? Localization.t('new_game.player_1')
+        ? context.l10n.newGamePlayer1
         : player1Name;
     final p2 = player2Name.isEmpty
-        ? Localization.t('new_game.player_2')
+        ? context.l10n.newGamePlayer2
         : player2Name;
     final p3 = player3Name.isEmpty
-        ? Localization.t('new_game.player_3')
+        ? context.l10n.newGamePlayer3
         : player3Name;
     final p4 = player4Name.isEmpty
-        ? Localization.t('new_game.player_4')
+        ? context.l10n.newGamePlayer4
         : player4Name;
 
     return Card.filled(

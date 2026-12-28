@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/game_models.dart';
-import '../services/localization_service.dart';
+import '../l10n/l10n.dart';
 import '../widgets/game_mode_selector.dart';
 import '../widgets/table_preview_widget.dart';
 import '../widgets/team_form_card.dart';
@@ -20,11 +20,11 @@ class NewGameScreen extends StatefulWidget {
 }
 
 class _NewGameScreenState extends State<NewGameScreen> {
-  final _team1NameController = TextEditingController(
-    text: Localization.t('new_game.team_1'),
+  late final _team1NameController = TextEditingController(
+    text: context.l10n.newGameTeam1,
   );
-  final _team2NameController = TextEditingController(
-    text: Localization.t('new_game.team_2'),
+  late final _team2NameController = TextEditingController(
+    text: context.l10n.newGameTeam2,
   );
   final _player1Controller = TextEditingController();
   final _player2Controller = TextEditingController();
@@ -62,7 +62,7 @@ class _NewGameScreenState extends State<NewGameScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            Localization.t('new_game.player_name_required'),
+            context.l10n.newGamePlayerNameRequired,
             style: TextStyle(
               color: colorScheme.onErrorContainer,
               fontWeight: FontWeight.w600,
@@ -85,13 +85,13 @@ class _NewGameScreenState extends State<NewGameScreen> {
       ),
       team1: Team(
         id: 'team1_$nowMs',
-        name: t1.isNotEmpty ? t1 : Localization.t('new_game.team_1'),
+        name: t1.isNotEmpty ? t1 : context.l10n.newGameTeam1,
         player1: Player(id: 'p1_$nowMs', name: p1, seatIndex: 0),
         player2: Player(id: 'p3_$nowMs', name: p3, seatIndex: 2),
       ),
       team2: Team(
         id: 'team2_$nowMs',
-        name: t2.isNotEmpty ? t2 : Localization.t('new_game.team_2'),
+        name: t2.isNotEmpty ? t2 : context.l10n.newGameTeam2,
         player1: Player(id: 'p2_$nowMs', name: p2, seatIndex: 1),
         player2: Player(id: 'p4_$nowMs', name: p4, seatIndex: 3),
       ),
@@ -114,7 +114,7 @@ class _NewGameScreenState extends State<NewGameScreen> {
     final colorScheme = theme.colorScheme;
 
     return Scaffold(
-      appBar: AppBar(title: Text(Localization.t('new_game.title'))),
+      appBar: AppBar(title: Text(context.l10n.newGameTitle)),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
@@ -141,7 +141,7 @@ class _NewGameScreenState extends State<NewGameScreen> {
                           ),
                           const SizedBox(width: 8),
                           Text(
-                            Localization.t('new_game.table_layout'),
+                            context.l10n.newGameTableLayout,
                             style: theme.textTheme.titleSmall?.copyWith(
                               color: colorScheme.primary,
                               fontWeight: FontWeight.w700,
@@ -151,7 +151,7 @@ class _NewGameScreenState extends State<NewGameScreen> {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        Localization.t('new_game.table_layout_info'),
+                        context.l10n.newGameTableLayoutInfo,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: colorScheme.onSurfaceVariant,
                           height: 1.5,
@@ -182,13 +182,13 @@ class _NewGameScreenState extends State<NewGameScreen> {
                       color: colorScheme.primary,
                     ),
                     title: Text(
-                      Localization.t('katlamali.mode_title'),
+                      context.l10n.katlamaliModeTitle,
                       style: theme.textTheme.titleSmall?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
                     ),
                     subtitle: Text(
-                      Localization.t('katlamali.mode_desc'),
+                      context.l10n.katlamaliModeDesc,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: colorScheme.onSurfaceVariant,
                       ),
@@ -203,8 +203,8 @@ class _NewGameScreenState extends State<NewGameScreen> {
               // Takım 1
               TeamFormCard(
                 teamController: _team1NameController,
-                player1Label: Localization.t('new_game.player_1_top'),
-                player2Label: Localization.t('new_game.player_3_bottom'),
+                player1Label: context.l10n.newGamePlayer1Top,
+                player2Label: context.l10n.newGamePlayer3Bottom,
                 player1Controller: _player1Controller,
                 player2Controller: _player3Controller,
                 accentColor: colorScheme.primary,
@@ -216,8 +216,8 @@ class _NewGameScreenState extends State<NewGameScreen> {
               // Takım 2
               TeamFormCard(
                 teamController: _team2NameController,
-                player1Label: Localization.t('new_game.player_2_right'),
-                player2Label: Localization.t('new_game.player_4_left'),
+                player1Label: context.l10n.newGamePlayer2Right,
+                player2Label: context.l10n.newGamePlayer4Left,
                 player1Controller: _player2Controller,
                 player2Controller: _player4Controller,
                 accentColor: colorScheme.tertiary,
@@ -250,7 +250,7 @@ class _NewGameScreenState extends State<NewGameScreen> {
                   onPressed: _startGame,
                   icon: const Icon(Icons.play_arrow_rounded, size: 26),
                   label: Text(
-                    Localization.t('new_game.start_game'),
+                    context.l10n.newGameStartGame,
                     style: theme.textTheme.titleMedium?.copyWith(
                       color: colorScheme.onPrimary,
                       fontWeight: FontWeight.w700,

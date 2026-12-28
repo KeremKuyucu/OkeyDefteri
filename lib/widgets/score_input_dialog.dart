@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../models/game_models.dart';
 import '../screens/tile_scanner_screen.dart';
-import '../services/localization_service.dart';
+import '../l10n/l10n.dart';
 import '../services/settings_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/text_utils.dart';
@@ -163,7 +163,7 @@ class _CalculatorDialogState extends State<CalculatorDialog> {
                             ? Align(
                                 alignment: Alignment.centerLeft,
                                 child: Text(
-                                  Localization.t('game.calc_empty_hint'),
+                                  context.l10n.gameCalcEmptyHint,
                                   style: theme.textTheme.bodySmall?.copyWith(
                                     color: colorScheme.onSurfaceVariant,
                                   ),
@@ -228,7 +228,7 @@ class _CalculatorDialogState extends State<CalculatorDialog> {
                 label: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Flexible(child: Text(Localization.t('scanner.scan_button'))),
+                    Flexible(child: Text(context.l10n.scannerScanButton)),
                     const SizedBox(width: 8),
                     const BetaBadge(),
                   ],
@@ -252,7 +252,7 @@ class _CalculatorDialogState extends State<CalculatorDialog> {
                       ),
                       backgroundColor: scoreColors.warningContainer,
                       label: Text(
-                        Localization.t('game.calc_okey_bonus'),
+                        context.l10n.gameCalcOkeyBonus,
                         style: TextStyle(
                           color: scoreColors.onWarningContainer,
                           fontWeight: FontWeight.w700,
@@ -269,7 +269,7 @@ class _CalculatorDialogState extends State<CalculatorDialog> {
                       ),
                       backgroundColor: scoreColors.specialContainer,
                       label: Text(
-                        Localization.t('game.calc_joker_bonus'),
+                        context.l10n.gameCalcJokerBonus,
                         style: TextStyle(
                           color: scoreColors.onSpecialContainer,
                           fontWeight: FontWeight.w700,
@@ -288,10 +288,7 @@ class _CalculatorDialogState extends State<CalculatorDialog> {
                       ),
                       backgroundColor: colorScheme.errorContainer,
                       label: Text(
-                        Localization.t(
-                          'game.calc_cant_open',
-                          args: [widget.cantOpenPoints],
-                        ),
+                        context.l10n.gameCalcCantOpen(widget.cantOpenPoints!),
                         style: TextStyle(
                           color: colorScheme.onErrorContainer,
                           fontWeight: FontWeight.w700,
@@ -317,7 +314,7 @@ class _CalculatorDialogState extends State<CalculatorDialog> {
                 onPressed: () => Navigator.pop(context, _total),
                 icon: const Icon(Icons.check_circle_outline_rounded),
                 label: Text(
-                  Localization.t('game.calc_confirm', args: [_total]),
+                  context.l10n.gameCalcConfirm(_total),
                   style: const TextStyle(
                     fontWeight: FontWeight.w700,
                     fontFeatures: AppTheme.tabularFigures,
@@ -354,14 +351,14 @@ class _CalculatorDialogState extends State<CalculatorDialog> {
             for (int n = 11; n <= 13; n++) _tileButton(context, n),
             _actionTileButton(
               icon: Icons.backspace_outlined,
-              tooltip: Localization.t('common.undo'),
+              tooltip: context.l10n.commonUndo,
               bgColor: scoreColors.warningContainer,
               fgColor: scoreColors.onWarningContainer,
               onTap: _numbers.isNotEmpty ? _removeLastNumber : null,
             ),
             _actionTileButton(
               icon: Icons.clear_all_rounded,
-              tooltip: Localization.t('common.clear'),
+              tooltip: context.l10n.commonClear,
               bgColor: colorScheme.errorContainer,
               fgColor: colorScheme.onErrorContainer,
               onTap: _numbers.isNotEmpty ? _onClear : null,
@@ -572,7 +569,7 @@ class _ScoreInputDialogState extends State<ScoreInputDialog> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                type.causedByLabel,
+                type.causedByLabel(context.l10n),
                 style: theme.textTheme.titleLarge?.copyWith(
                   fontWeight: FontWeight.w700,
                 ),
@@ -603,7 +600,7 @@ class _ScoreInputDialogState extends State<ScoreInputDialog> {
                       subtitle: type == ScoreType.attigiTasiAldilar &&
                               p.isCiftliGidiyor
                           ? Text(
-                              Localization.t('game.double_x2_badge'),
+                              context.l10n.gameDoubleX2Badge,
                               style: TextStyle(
                                 color: colorScheme.primary,
                                 fontWeight: FontWeight.w600,
@@ -619,7 +616,7 @@ class _ScoreInputDialogState extends State<ScoreInputDialog> {
               const SizedBox(height: 4),
               TextButton(
                 onPressed: () => Navigator.pop(sheetCtx),
-                child: Text(Localization.t('common.cancel')),
+                child: Text(context.l10n.commonCancel),
               ),
             ],
           ),
@@ -664,7 +661,7 @@ class _ScoreInputDialogState extends State<ScoreInputDialog> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  Localization.t('game.calc_method_title'),
+                  context.l10n.gameCalcMethodTitle,
                   style: theme.textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
@@ -682,14 +679,14 @@ class _ScoreInputDialogState extends State<ScoreInputDialog> {
                       color: colorScheme.onPrimaryContainer,
                     ),
                     title: Text(
-                      Localization.t('game.calc_method_calculator'),
+                      context.l10n.gameCalcMethodCalculator,
                       style: TextStyle(
                         color: colorScheme.onPrimaryContainer,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
                     subtitle: Text(
-                      Localization.t('game.calc_method_calculator_desc'),
+                      context.l10n.gameCalcMethodCalculatorDesc,
                       style: TextStyle(
                         color: colorScheme.onPrimaryContainer
                             .withValues(alpha: 0.8),
@@ -715,11 +712,11 @@ class _ScoreInputDialogState extends State<ScoreInputDialog> {
                       color: colorScheme.primary,
                     ),
                     title: Text(
-                      Localization.t('game.calc_method_direct'),
+                      context.l10n.gameCalcMethodDirect,
                       style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
                     subtitle: Text(
-                      Localization.t('game.calc_method_direct_desc'),
+                      context.l10n.gameCalcMethodDirectDesc,
                     ),
                     trailing: const Icon(Icons.chevron_right_rounded),
                     onTap: () => Navigator.pop(sheetCtx, 'manual'),
@@ -742,7 +739,7 @@ class _ScoreInputDialogState extends State<ScoreInputDialog> {
                         children: [
                           Flexible(
                             child: Text(
-                              Localization.t('scanner.scan_button'),
+                              context.l10n.scannerScanButton,
                               style:
                                   const TextStyle(fontWeight: FontWeight.w700),
                             ),
@@ -751,7 +748,7 @@ class _ScoreInputDialogState extends State<ScoreInputDialog> {
                           const BetaBadge(),
                         ],
                       ),
-                      subtitle: Text(Localization.t('scanner.method_desc')),
+                      subtitle: Text(context.l10n.scannerMethodDesc),
                       trailing: const Icon(Icons.chevron_right_rounded),
                       onTap: () => Navigator.pop(sheetCtx, 'camera'),
                     ),
@@ -774,7 +771,7 @@ class _ScoreInputDialogState extends State<ScoreInputDialog> {
         }
         final calcResult = await CalculatorDialog.show(
           context,
-          title: Localization.t('game.calc_title'),
+          title: context.l10n.gameCalcTitle,
           initialNumbers: scannedTiles,
         );
         if (calcResult != null && mounted) {
@@ -802,13 +799,13 @@ class _ScoreInputDialogState extends State<ScoreInputDialog> {
           final theme = Theme.of(ctx);
           final colorScheme = theme.colorScheme;
           return AlertDialog(
-            title: Text(type.label),
+            title: Text(type.label(context.l10n)),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  Localization.t('game.select_taken_tile'),
+                  context.l10n.gameSelectTakenTile,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: colorScheme.onSurfaceVariant,
                   ),
@@ -847,10 +844,7 @@ class _ScoreInputDialogState extends State<ScoreInputDialog> {
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
-                      Localization.t(
-                        'game.tile_taken_preview',
-                        args: ['$selectedTile', '${selectedTile! * 10}'],
-                      ),
+                      context.l10n.gameTileTakenPreview('$selectedTile', '${selectedTile! * 10}'),
                       textAlign: TextAlign.center,
                       style: theme.textTheme.titleMedium?.copyWith(
                         color: colorScheme.onPrimaryContainer,
@@ -865,13 +859,13 @@ class _ScoreInputDialogState extends State<ScoreInputDialog> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(dialogCtx),
-                child: Text(Localization.t('common.cancel')),
+                child: Text(context.l10n.commonCancel),
               ),
               FilledButton(
                 onPressed: selectedTile == null
                     ? null
                     : () => Navigator.pop(dialogCtx, selectedTile! * 10),
-                child: Text(Localization.t('common.save')),
+                child: Text(context.l10n.commonSave),
               ),
             ],
           );
@@ -889,7 +883,7 @@ class _ScoreInputDialogState extends State<ScoreInputDialog> {
     final result = await showDialog<int>(
       context: context,
       builder: (dialogCtx) => AlertDialog(
-        title: Text(type.label),
+        title: Text(type.label(context.l10n)),
         content: TextField(
           controller: _manualController,
           keyboardType: TextInputType.number,
@@ -900,14 +894,14 @@ class _ScoreInputDialogState extends State<ScoreInputDialog> {
                 fontFeatures: AppTheme.tabularFigures,
               ),
           decoration: InputDecoration(
-            hintText: Localization.t('game.enter_points_hint'),
-            suffixText: Localization.t('common.points_unit'),
+            hintText: context.l10n.gameEnterPointsHint,
+            suffixText: context.l10n.commonPointsUnit,
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogCtx),
-            child: Text(Localization.t('common.cancel')),
+            child: Text(context.l10n.commonCancel),
           ),
           FilledButton(
             onPressed: () {
@@ -916,7 +910,7 @@ class _ScoreInputDialogState extends State<ScoreInputDialog> {
                 Navigator.pop(dialogCtx, value);
               }
             },
-            child: Text(Localization.t('common.save')),
+            child: Text(context.l10n.commonSave),
           ),
         ],
       ),
@@ -979,7 +973,7 @@ class _ScoreInputDialogState extends State<ScoreInputDialog> {
                         ),
                       ),
                       Text(
-                        '${Localization.t('game.score_label', args: [widget.player.totalScore])} • ${Localization.t('game.round', args: [widget.currentRound])}',
+                        '${context.l10n.gameScoreLabel(widget.player.totalScore)} • ${context.l10n.gameRound(widget.currentRound)}',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: colorScheme.onSurfaceVariant,
                           fontFeatures: AppTheme.tabularFigures,
@@ -1021,7 +1015,7 @@ class _ScoreInputDialogState extends State<ScoreInputDialog> {
                         const SizedBox(width: 6),
                         Flexible(
                           child: Text(
-                            Localization.t('game.ciftli_banner'),
+                            context.l10n.gameCiftliBanner,
                             style: theme.textTheme.labelMedium?.copyWith(
                               color: scoreColors.onWarningContainer,
                               fontWeight: FontWeight.w700,
@@ -1035,7 +1029,7 @@ class _ScoreInputDialogState extends State<ScoreInputDialog> {
               ),
 
             // BİTİRME bölümü
-            _buildSectionHeader(context, Localization.t('game.section_finish')),
+            _buildSectionHeader(context, context.l10n.gameSectionFinish),
             const SizedBox(height: 8),
             _buildScoreTile(
               context,
@@ -1073,7 +1067,7 @@ class _ScoreInputDialogState extends State<ScoreInputDialog> {
             // CEZA bölümü
             _buildSectionHeader(
               context,
-              Localization.t('game.section_penalty'),
+              context.l10n.gameSectionPenalty,
             ),
             const SizedBox(height: 8),
             Wrap(
@@ -1082,7 +1076,7 @@ class _ScoreInputDialogState extends State<ScoreInputDialog> {
               children: [
                 FilterChip(
                   selected: _isOkeyFinish,
-                  label: Text(Localization.t('game.opponent_okey_x2')),
+                  label: Text(context.l10n.gameOpponentOkeyX2),
                   selectedColor: scoreColors.warningContainer,
                   checkmarkColor: scoreColors.onWarningContainer,
                   labelStyle: TextStyle(
@@ -1095,7 +1089,7 @@ class _ScoreInputDialogState extends State<ScoreInputDialog> {
                 ),
                 FilterChip(
                   selected: _isEldenFinish,
-                  label: Text(Localization.t('game.opponent_elden_x2')),
+                  label: Text(context.l10n.gameOpponentEldenX2),
                   selectedColor: colorScheme.secondaryContainer,
                   checkmarkColor: colorScheme.onSecondaryContainer,
                   labelStyle: TextStyle(
@@ -1108,7 +1102,7 @@ class _ScoreInputDialogState extends State<ScoreInputDialog> {
                 ),
                 FilterChip(
                   selected: _isCiftliFinish,
-                  label: Text(Localization.t('game.opponent_ciftli_x2')),
+                  label: Text(context.l10n.gameOpponentCiftliX2),
                   selectedColor: colorScheme.tertiaryContainer,
                   checkmarkColor: colorScheme.onTertiaryContainer,
                   labelStyle: TextStyle(
@@ -1164,7 +1158,7 @@ class _ScoreInputDialogState extends State<ScoreInputDialog> {
             const SizedBox(height: 18),
 
             // MANUEL GİRİŞ bölümü
-            _buildSectionHeader(context, Localization.t('game.section_manual')),
+            _buildSectionHeader(context, context.l10n.gameSectionManual),
             const SizedBox(height: 8),
             _buildScoreTile(
               context,
@@ -1223,7 +1217,7 @@ class _ScoreInputDialogState extends State<ScoreInputDialog> {
     final points = type.defaultPoints * (_isDoubled(type) ? 2 : 1);
     final isNegative = points < 0;
     final isFinish = type.isFinishType;
-    final unit = Localization.t('common.points_unit');
+    final unit = context.l10n.commonPointsUnit;
 
     return Card.filled(
       color: containerColor,
@@ -1263,7 +1257,7 @@ class _ScoreInputDialogState extends State<ScoreInputDialog> {
                       children: [
                         Flexible(
                           child: Text(
-                            '${type.emoji} ${type.label}',
+                            '${type.emoji} ${type.label(context.l10n)}',
                             style: theme.textTheme.titleSmall?.copyWith(
                               color: onContainerColor,
                               fontWeight: FontWeight.w700,
@@ -1297,10 +1291,10 @@ class _ScoreInputDialogState extends State<ScoreInputDialog> {
                     Text(
                       isManual
                           ? (type == ScoreType.eldeKalanTaslar
-                              ? Localization.t('game.manual_remaining_hint')
-                              : Localization.t('game.manual_direct_hint'))
+                              ? context.l10n.gameManualRemainingHint
+                              : context.l10n.gameManualDirectHint)
                           : (isFinish
-                              ? '${isNegative ? "" : "+"}$points $unit • ${Localization.t('game.points_with_win')}'
+                              ? '${isNegative ? "" : "+"}$points $unit • ${context.l10n.gamePointsWithWin}'
                               : '${isNegative ? "" : "+"}$points $unit'),
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: onContainerColor.withValues(alpha: 0.78),

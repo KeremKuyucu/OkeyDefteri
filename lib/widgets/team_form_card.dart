@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../services/localization_service.dart';
+import '../l10n/l10n.dart';
 
 class TeamFormCard extends StatelessWidget {
   final TextEditingController teamController;
@@ -63,7 +63,7 @@ class TeamFormCard extends StatelessWidget {
                       fontWeight: FontWeight.w700,
                     ),
                     decoration: InputDecoration(
-                      labelText: Localization.t('new_game.team_name'),
+                      labelText: context.l10n.newGameTeamName,
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(16),
                         borderSide: BorderSide(color: accentColor, width: 2),

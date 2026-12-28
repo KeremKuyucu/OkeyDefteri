@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../services/localization_service.dart';
+import '../l10n/l10n.dart';
 import '../services/purchase_service.dart';
 import '../theme/app_theme.dart';
 
@@ -34,11 +34,11 @@ class _ProUpgradeSheetState extends State<ProUpgradeSheet> {
     });
   }
 
-  void _finish(String messageKey, {bool isError = false}) {
+  void _finish(L10nSelector message, {bool isError = false}) {
     if (!mounted) return;
     setState(() {
       _activeAction = null;
-      _message = Localization.t(messageKey);
+      _message = message(context.l10n);
       _isError = isError;
     });
   }
@@ -47,17 +47,17 @@ class _ProUpgradeSheetState extends State<ProUpgradeSheet> {
     _start(_ProAction.buy);
     switch (await PurchaseService.buyPro()) {
       case ProPurchaseResult.purchased:
-        _finish('pro.purchase_success');
+        _finish((l10n) => l10n.proPurchaseSuccess);
       case ProPurchaseResult.pending:
-        _finish('pro.purchase_pending');
+        _finish((l10n) => l10n.proPurchasePending);
       case ProPurchaseResult.canceled:
-        _finish('pro.purchase_canceled');
+        _finish((l10n) => l10n.proPurchaseCanceled);
       case ProPurchaseResult.unavailable:
-        _finish('pro.store_unavailable', isError: true);
+        _finish((l10n) => l10n.proStoreUnavailable, isError: true);
       case ProPurchaseResult.productNotFound:
-        _finish('pro.product_unavailable', isError: true);
+        _finish((l10n) => l10n.proProductUnavailable, isError: true);
       case ProPurchaseResult.error:
-        _finish('pro.purchase_error', isError: true);
+        _finish((l10n) => l10n.proPurchaseError, isError: true);
     }
   }
 
@@ -65,15 +65,15 @@ class _ProUpgradeSheetState extends State<ProUpgradeSheet> {
     _start(_ProAction.restore);
     switch (await PurchaseService.restorePurchases()) {
       case ProRestoreResult.restored:
-        _finish('pro.restore_found');
+        _finish((l10n) => l10n.proRestoreFound);
       case ProRestoreResult.pending:
-        _finish('pro.purchase_pending');
+        _finish((l10n) => l10n.proPurchasePending);
       case ProRestoreResult.notFound:
-        _finish('pro.restore_not_found');
+        _finish((l10n) => l10n.proRestoreNotFound);
       case ProRestoreResult.unavailable:
-        _finish('pro.store_unavailable', isError: true);
+        _finish((l10n) => l10n.proStoreUnavailable, isError: true);
       case ProRestoreResult.error:
-        _finish('pro.restore_error', isError: true);
+        _finish((l10n) => l10n.proRestoreError, isError: true);
     }
   }
 
@@ -111,7 +111,7 @@ class _ProUpgradeSheetState extends State<ProUpgradeSheet> {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    Localization.t('pro.title'),
+                    context.l10n.proTitle,
                     style: theme.textTheme.headlineSmall?.copyWith(
                       fontWeight: FontWeight.w800,
                       color: colorScheme.onSurface,
@@ -123,7 +123,7 @@ class _ProUpgradeSheetState extends State<ProUpgradeSheet> {
             ),
             const SizedBox(height: 4),
             Text(
-              Localization.t(isPro ? 'pro.active_desc' : 'pro.one_time_note'),
+              isPro ? context.l10n.proActiveDesc : context.l10n.proOneTimeNote,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: colorScheme.onSurfaceVariant,
               ),
@@ -132,8 +132,8 @@ class _ProUpgradeSheetState extends State<ProUpgradeSheet> {
             _benefitCard(
               context,
               icon: Icons.block_rounded,
-              title: Localization.t('pro.benefit_no_ads'),
-              description: Localization.t('pro.benefit_no_ads_desc'),
+              title: context.l10n.proBenefitNoAds,
+              description: context.l10n.proBenefitNoAdsDesc,
             ),
             if (_message != null) ...[
               const SizedBox(height: 14),
@@ -161,11 +161,8 @@ class _ProUpgradeSheetState extends State<ProUpgradeSheet> {
         icon: _actionIcon(_ProAction.buy, Icons.workspace_premium_rounded),
         label: Text(
           hasPrice
-              ? Localization.t(
-                  'pro.buy_with_price',
-                  args: [PurchaseService.proPriceLabel],
-                )
-              : Localization.t('pro.buy'),
+              ? context.l10n.proBuyWithPrice(PurchaseService.proPriceLabel)
+              : context.l10n.proBuy,
           style: const TextStyle(fontFeatures: AppTheme.tabularFigures),
         ),
       ),
@@ -183,7 +180,7 @@ class _ProUpgradeSheetState extends State<ProUpgradeSheet> {
       TextButton.icon(
         onPressed: isIdle ? _restore : null,
         icon: _actionIcon(_ProAction.restore, Icons.restore_rounded),
-        label: Text(Localization.t('pro.restore')),
+        label: Text(context.l10n.proRestore),
       ),
     ];
   }
@@ -262,7 +259,7 @@ class ProActiveBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(10),
       ),
       child: Text(
-        Localization.t('pro.active'),
+        context.l10n.proActive,
         style: Theme.of(context).textTheme.labelMedium?.copyWith(
           color: scoreColors.onGoodContainer,
           fontWeight: FontWeight.w800,

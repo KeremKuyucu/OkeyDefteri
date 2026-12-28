@@ -163,7 +163,7 @@ void main() {
       'sound_enabled': false,
     });
     await SettingsService.init();
-    await Localization.init();
+    Localization.init();
     await PurchaseService.resetForTesting();
     CameraPlatform.instance = camera = _FakeCamera();
     detector = _FakeDetector([4, 11, 13]);
@@ -213,7 +213,7 @@ void main() {
     }
   }
 
-  Finder transfer() => find.text(Localization.t('scanner.transfer'));
+  Finder transfer() => find.text(Localization.current.scannerTransfer);
 
   testWidgets('önizlemede görünmeyen sayılar toplama katılmaz', (tester) async {
     detector.croppedValue = 10;
@@ -262,7 +262,7 @@ void main() {
   testWidgets('dondurulunca yeni kareler listeyi değiştirmez', (tester) async {
     await openScanner(tester);
     await sendFrames(tester);
-    await tester.tap(find.text(Localization.t('scanner.freeze')));
+    await tester.tap(find.text(Localization.current.scannerFreeze));
     await tester.pump();
     expect(camera.isPreviewPaused, isTrue);
 
@@ -270,7 +270,7 @@ void main() {
     await sendFrames(tester, 6);
     expect(find.text('Σ 28'), findsOneWidget);
 
-    await tester.tap(find.text(Localization.t('common.continue')));
+    await tester.tap(find.text(Localization.current.commonContinue));
     await tester.pump();
     await sendFrames(tester);
     expect(camera.isPreviewPaused, isFalse);
@@ -279,10 +279,10 @@ void main() {
 
   testWidgets('flaş açılıp kapanır', (tester) async {
     await openScanner(tester);
-    await tester.tap(find.byTooltip(Localization.t('scanner.torch_on')));
+    await tester.tap(find.byTooltip(Localization.current.scannerTorchOn));
     await tester.pump();
     expect(camera.flashMode, FlashMode.torch);
-    await tester.tap(find.byTooltip(Localization.t('scanner.torch_off')));
+    await tester.tap(find.byTooltip(Localization.current.scannerTorchOff));
     await tester.pump();
     expect(camera.flashMode, FlashMode.off);
   });
@@ -319,11 +319,11 @@ void main() {
     camera.createError = CameraException('CameraAccessDenied', '');
     await openScanner(tester);
     expect(
-      find.text(Localization.t('scanner.error_permission')),
+      find.text(Localization.current.scannerErrorPermission),
       findsOneWidget,
     );
     camera.createError = null;
-    await tester.tap(find.text(Localization.t('scanner.retry')));
+    await tester.tap(find.text(Localization.current.scannerRetry));
     await tester.pumpAndSettle();
     expect(transfer(), findsOneWidget);
   });
@@ -332,14 +332,14 @@ void main() {
     camera.hasCamera = false;
     await openScanner(tester);
     expect(
-      find.text(Localization.t('scanner.error_no_camera')),
+      find.text(Localization.current.scannerErrorNoCamera),
       findsOneWidget,
     );
   });
 
   testWidgets('Android dışında desteklenmiyor mesajı gösterir', (tester) async {
     await openScanner(tester);
-    expect(find.text(Localization.t('scanner.unsupported')), findsOneWidget);
+    expect(find.text(Localization.current.scannerUnsupported), findsOneWidget);
     expect(camera.activeCameras, 0);
   }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
 

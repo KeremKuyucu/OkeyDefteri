@@ -58,11 +58,13 @@ void main() {
       final score = '${type.defaultPoints}';
       expect(find.text(score), findsWidgets);
 
-      await tester.tap(find.byTooltip(Localization.t('game.history')));
+      await tester.tap(find.byTooltip(Localization.current.gameHistory));
       await tester.pumpAndSettle();
-      await tester.longPress(find.textContaining(type.label));
+      await tester.longPress(
+        find.textContaining(type.label(Localization.current)),
+      );
       await tester.pumpAndSettle();
-      await tester.tap(find.text(Localization.t('common.delete')));
+      await tester.tap(find.text(Localization.current.commonDelete));
       await tester.pumpAndSettle();
 
       final saved = await StorageService.getActiveGame();
@@ -80,13 +82,13 @@ void main() {
     tester,
   ) async {
     await pumpScreen(tester, const HomeScreen(), size: const Size(540, 1800));
-    await tester.tap(find.text(Localization.t('home.new_game')));
+    await tester.tap(find.text(Localization.current.homeNewGame));
     await tester.pumpAndSettle();
     final fields = find.byType(TextField);
     for (var i = 0; i < 6; i++) {
       await tester.enterText(fields.at(i), 'Ad $i');
     }
-    await tester.tap(find.text(Localization.t('new_game.start_game')));
+    await tester.tap(find.text(Localization.current.newGameStartGame));
     await tester.pumpAndSettle();
     await tester.tap(find.text('×2').first);
     await tester.pumpAndSettle();
@@ -107,9 +109,9 @@ void main() {
       await pumpScreen(tester, const PastGamesScreen());
       await tester.tap(find.text('VS').last);
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip(Localization.t('game.end_game')));
+      await tester.tap(find.byTooltip(Localization.current.gameEndGame));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(Localization.t('common.yes')));
+      await tester.tap(find.text(Localization.current.commonYes));
       await tester.pumpAndSettle();
 
       expect((await StorageService.getActiveGame())?.id, 'yeni');
@@ -125,9 +127,9 @@ void main() {
     await pumpScreen(tester, const HomeScreen(), size: const Size(540, 1800));
     await tester.tap(find.byType(ActiveGameCard));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip(Localization.t('game.end_game')));
+    await tester.tap(find.byTooltip(Localization.current.gameEndGame));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(Localization.t('common.yes')));
+    await tester.tap(find.text(Localization.current.commonYes));
     await tester.pumpAndSettle();
     expect(find.byType(HomeScreen), findsOneWidget);
     expect(find.byType(ActiveGameCard), findsNothing);
@@ -150,7 +152,7 @@ void main() {
           pending.isEmpty ? pending.add(done) : done();
       final game = makeGame(mode: mode);
       await pumpScreen(tester, screenOf(game));
-      final next = find.text(Localization.t('game.next_round'));
+      final next = find.text(Localization.current.gameNextRound);
       await tester.tap(next);
       await tester.tap(next);
       pending.single();
@@ -170,7 +172,7 @@ void main() {
       VoidCallback? done;
       AdService.interstitialPresenterForTesting = (d) => done = d;
       await pumpScreen(tester, screenOf(makeGame(mode: mode)));
-      await tester.tap(find.text(Localization.t('game.next_round')));
+      await tester.tap(find.text(Localization.current.gameNextRound));
       await tester.pumpWidget(const SizedBox());
       expect(done!, returnsNormally);
     }, variant: noAds);
@@ -179,7 +181,7 @@ void main() {
   testWidgets('paylaşa iki kez dokunmak hata vermez', (tester) async {
     await StorageService.saveGame(makeGame(isFinished: true));
     await pumpScreen(tester, const PastGamesScreen());
-    final share = find.byTooltip(Localization.t('common.share'));
+    final share = find.byTooltip(Localization.current.commonShare);
     await tester.tap(share);
     await tester.tap(share);
     await tester.pump();
@@ -201,7 +203,7 @@ void main() {
       size: const Size(400, 1600),
     );
     final banner = find.text(
-      Localization.t('game_share.winner', args: ['Bizimkiler']),
+      Localization.current.gameShareWinner('Bizimkiler'),
     );
     final game = makeGame();
     game.team1.player1.scores.add(entry(ScoreType.normalBitti));
@@ -229,7 +231,7 @@ void main() {
       size: const Size(400, 1600),
     );
     expect(
-      find.text(Localization.t('game_share.winner', args: ['Ayşe'])),
+      find.text(Localization.current.gameShareWinner('Ayşe')),
       findsNothing,
     );
     expect(find.text('🥇'), findsNWidgets(2));

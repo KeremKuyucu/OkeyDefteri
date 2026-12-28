@@ -64,7 +64,9 @@ void main() {
       );
       await tester.tap(find.text('Can'));
       await tester.pumpAndSettle();
-      await tester.tap(find.textContaining(ScoreType.acamadi.label));
+      await tester.tap(
+        find.textContaining(ScoreType.acamadi.label(Localization.current)),
+      );
       await tester.pumpAndSettle();
       return game;
     }
@@ -110,7 +112,9 @@ void main() {
       await tester.tap(find.text('Can'));
       await tester.pumpAndSettle();
       expect(find.textContaining('-202 puan'), findsWidgets);
-      await tester.tap(find.textContaining(ScoreType.normalBitti.label));
+      await tester.tap(
+        find.textContaining(ScoreType.normalBitti.label(Localization.current)),
+      );
       await tester.pumpAndSettle();
       expect(game.team2.player1.totalScore, -202);
     }, variant: noAds);
@@ -138,13 +142,18 @@ void main() {
       await tester.pumpAndSettle();
       expect(state, findsOneWidget);
       Finder inSheet(Finder f) => find.descendant(of: state, matching: f);
-      await tester.tap(inSheet(find.textContaining('${finish.label} (')));
+      await tester.tap(
+        inSheet(find.textContaining('${finish.label(Localization.current)} (')),
+      );
       await tester.tap(inSheet(find.text('Ayşe')));
       await tester.pumpAndSettle();
-      await tester.enterText(inSheet(find.byType(TextField)).first, loserPoints);
+      await tester.enterText(
+        inSheet(find.byType(TextField)).first,
+        loserPoints,
+      );
       await tester.enterText(inSheet(find.byType(TextField)).last, '10');
       await tester.pumpAndSettle();
-      await tester.tap(inSheet(find.text(Localization.t('common.save'))));
+      await tester.tap(inSheet(find.text(Localization.current.commonSave)));
       await tester.pumpAndSettle();
       return game;
     }
@@ -227,10 +236,15 @@ void main() {
     );
     // Kırılım kartında "(×1)" ekiyle, hata analizinde yalın yazar
     for (final type in [ScoreType.americanoIslek, ScoreType.americanoHile]) {
-      expect(find.text('${type.emoji} ${type.label}'), findsOneWidget);
+      expect(
+        find.text('${type.emoji} ${type.label(Localization.current)}'),
+        findsOneWidget,
+      );
     }
     expect(
-      find.text('${ScoreType.acamadi.emoji} ${ScoreType.acamadi.label}'),
+      find.text(
+        '${ScoreType.acamadi.emoji} ${ScoreType.acamadi.label(Localization.current)}',
+      ),
       findsNothing,
     );
   });
@@ -321,7 +335,7 @@ void main() {
       game.team1.player1.scores.add(entry(ScoreType.acamadi));
       await openWith(tester, [game]);
       await tester.tap(
-        find.text(Localization.t('career.filter_least_penalty')),
+        find.text(Localization.current.careerFilterLeastPenalty),
       );
       await tester.pumpAndSettle();
       double top(String name) => tester.getTopLeft(cardOf(name)).dy;

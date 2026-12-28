@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/game_models.dart';
-import '../services/localization_service.dart';
+import '../l10n/l10n.dart';
 import '../theme/app_theme.dart';
 import '../utils/text_utils.dart';
 
@@ -61,7 +61,7 @@ class GameShareCard extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 14),
             child: _buildSectionTitle(
               context,
-              Localization.t('stats.detailed_score_breakdown'),
+              context.l10n.statsDetailedScoreBreakdown,
             ),
           ),
           const SizedBox(height: 8),
@@ -80,10 +80,10 @@ class GameShareCard extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final modeLabel = game.isAmericano
-        ? '🃏 ${Localization.t('game_modes.americano')}'
+        ? '🃏 ${context.l10n.gameModesAmericano}'
         : game.isNormalOkey
-            ? '🎴 ${Localization.t('game_modes.normal_okey')}'
-            : '🀄 ${Localization.t('game_modes.okey_101')}';
+            ? '🎴 ${context.l10n.gameModesNormalOkey}'
+            : '🀄 ${context.l10n.gameModesOkey101}';
 
     return Container(
       width: double.infinity,
@@ -109,7 +109,7 @@ class GameShareCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                Localization.t('app.name'),
+                context.l10n.appName,
                 style: theme.textTheme.titleMedium?.copyWith(
                   color: colorScheme.onPrimaryContainer,
                   fontWeight: FontWeight.w800,
@@ -133,10 +133,7 @@ class GameShareCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(10),
             ),
             child: Text(
-              Localization.t(
-                'past_games.round',
-                args: [game.currentRound.toString()],
-              ),
+              context.l10n.pastGamesRound(game.currentRound.toString()),
               style: theme.textTheme.labelMedium?.copyWith(
                 color: colorScheme.onPrimaryContainer,
                 fontWeight: FontWeight.w700,
@@ -180,7 +177,7 @@ class GameShareCard extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                Localization.t('game_share.winner', args: [name]),
+                context.l10n.gameShareWinner(name),
                 style: theme.textTheme.titleSmall?.copyWith(
                   color: colorScheme.onSecondaryContainer,
                   fontWeight: FontWeight.w800,
@@ -402,7 +399,7 @@ class GameShareCard extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  '${player.winCount}${Localization.t('game_share.win_abbr')} • ${player.penaltyCount}${Localization.t('game_share.penalty_abbr')}',
+                  '${player.winCount}${context.l10n.gameShareWinAbbr} • ${player.penaltyCount}${context.l10n.gameSharePenaltyAbbr}',
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: colorScheme.onSurfaceVariant,
                     fontFeatures: AppTheme.tabularFigures,
@@ -442,7 +439,7 @@ class GameShareCard extends StatelessWidget {
           Expanded(
             child: _buildMiniStat(
               context,
-              '🏆 ${Localization.t('game_share.total_finishes')}',
+              '🏆 ${context.l10n.gameShareTotalFinishes}',
               '$totalWins',
             ),
           ),
@@ -450,7 +447,7 @@ class GameShareCard extends StatelessWidget {
           Expanded(
             child: _buildMiniStat(
               context,
-              '⚠️ ${Localization.t('game_share.total_penalties')}',
+              '⚠️ ${context.l10n.gameShareTotalPenalties}',
               '$totalPenalties',
             ),
           ),
@@ -458,7 +455,7 @@ class GameShareCard extends StatelessWidget {
           Expanded(
             child: _buildMiniStat(
               context,
-              '🎯 ${Localization.t('game_share.round_count')}',
+              '🎯 ${context.l10n.gameShareRoundCount}',
               '${game.currentRound}',
             ),
           ),
@@ -612,7 +609,7 @@ class GameShareCard extends StatelessWidget {
               if (breakdown.isEmpty) ...[
                 const SizedBox(height: 4),
                 Text(
-                  Localization.t('stats.no_scores'),
+                  context.l10n.statsNoScores,
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: colorScheme.onSurfaceVariant,
                     fontStyle: FontStyle.italic,
@@ -668,7 +665,7 @@ class GameShareCard extends StatelessWidget {
                                 children: [
                                   Flexible(
                                     child: Text(
-                                      '${type.label}${count > 1 ? " (×$count)" : ""}',
+                                      '${type.label(context.l10n)}${count > 1 ? " (×$count)" : ""}',
                                       style: theme.textTheme.labelSmall
                                           ?.copyWith(
                                         color: colorScheme.onSurface,
@@ -726,11 +723,8 @@ class GameShareCard extends StatelessWidget {
     final hours = duration.inHours;
     final minutes = duration.inMinutes % 60;
     final durationStr = hours > 0
-        ? Localization.t(
-            'past_games.hour_minute',
-            args: [hours.toString(), minutes.toString()],
-          )
-        : Localization.t('past_games.minute', args: [minutes.toString()]);
+        ? context.l10n.pastGamesHourMinute(hours.toString(), minutes.toString())
+        : context.l10n.pastGamesMinute(minutes.toString());
 
     final dateStr = game.endedAt != null
         ? _formatDate(game.endedAt!)
@@ -781,7 +775,7 @@ class GameShareCard extends StatelessWidget {
           ),
           const SizedBox(width: 10),
           Text(
-            Localization.t('app.name'),
+            context.l10n.appName,
             style: theme.textTheme.labelSmall?.copyWith(
               color: colorScheme.primary,
               fontSize: 10,

@@ -66,7 +66,7 @@ class SettingsService {
   }
 
   static String getLanguage() {
-    return _prefs?.getString(_languageKey) ?? 'eng';
+    return _prefs?.getString(_languageKey) ?? 'en';
   }
 
   static Future<void> setLanguage(String value) async {

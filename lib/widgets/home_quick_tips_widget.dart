@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../services/localization_service.dart';
+import '../l10n/l10n.dart';
 
 class HomeQuickTipsWidget extends StatelessWidget {
   final VoidCallback? onDismiss;
@@ -32,7 +32,7 @@ class HomeQuickTipsWidget extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    Localization.t('home.quick_tips'),
+                    context.l10n.homeQuickTips,
                     style: theme.textTheme.titleSmall?.copyWith(
                       color: colorScheme.primary,
                       fontWeight: FontWeight.w700,
@@ -41,7 +41,7 @@ class HomeQuickTipsWidget extends StatelessWidget {
                 ),
                 if (onDismiss != null)
                   IconButton(
-                    tooltip: Localization.t('common.dismiss'),
+                    tooltip: context.l10n.commonDismiss,
                     visualDensity: VisualDensity.compact,
                     icon: Icon(
                       Icons.close_rounded,
@@ -55,22 +55,22 @@ class HomeQuickTipsWidget extends StatelessWidget {
             const SizedBox(height: 12),
             _TipRow(
               icon: Icons.touch_app_rounded,
-              text: Localization.t('home.quick_tips_1'),
+              text: context.l10n.homeQuickTips1,
             ),
             const SizedBox(height: 10),
             _TipRow(
               icon: Icons.undo_rounded,
-              text: Localization.t('home.quick_tips_2'),
+              text: context.l10n.homeQuickTips2,
             ),
             const SizedBox(height: 10),
             _TipRow(
               icon: Icons.calculate_rounded,
-              text: Localization.t('home.quick_tips_3'),
+              text: context.l10n.homeQuickTips3,
             ),
             const SizedBox(height: 10),
             _TipRow(
               icon: Icons.groups_rounded,
-              text: Localization.t('home.quick_tips_4'),
+              text: context.l10n.homeQuickTips4,
             ),
           ],
         ),

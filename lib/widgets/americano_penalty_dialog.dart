@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/game_models.dart';
-import '../services/localization_service.dart';
+import '../l10n/l10n.dart';
 
 class AmericanoPenaltyDialog extends StatefulWidget {
   final Player player;
@@ -68,7 +68,7 @@ class _AmericanoPenaltyDialogState extends State<AmericanoPenaltyDialog> {
                       ),
                     ),
                     Text(
-                      Localization.t('americano.add_penalty'),
+                      context.l10n.americanoAddPenalty,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: colorScheme.onSurfaceVariant,
                       ),
@@ -88,7 +88,7 @@ class _AmericanoPenaltyDialogState extends State<AmericanoPenaltyDialog> {
                 selectedColor: colorScheme.errorContainer,
                 checkmarkColor: colorScheme.onErrorContainer,
                 label: Text(
-                  '🎯 ${Localization.t('americano.islek')}',
+                  '🎯 ${context.l10n.americanoIslek}',
                   style: TextStyle(
                     color: islek
                         ? colorScheme.onErrorContainer
@@ -103,7 +103,7 @@ class _AmericanoPenaltyDialogState extends State<AmericanoPenaltyDialog> {
                 selectedColor: colorScheme.errorContainer,
                 checkmarkColor: colorScheme.onErrorContainer,
                 label: Text(
-                  '🚫 ${Localization.t('americano.hile')}',
+                  '🚫 ${context.l10n.americanoHile}',
                   style: TextStyle(
                     color: hile
                         ? colorScheme.onErrorContainer
@@ -121,7 +121,7 @@ class _AmericanoPenaltyDialogState extends State<AmericanoPenaltyDialog> {
               Expanded(
                 child: OutlinedButton(
                   onPressed: () => Navigator.pop(context),
-                  child: Text(Localization.t('common.cancel')),
+                  child: Text(context.l10n.commonCancel),
                 ),
               ),
               const SizedBox(width: 12),
@@ -135,7 +135,7 @@ class _AmericanoPenaltyDialogState extends State<AmericanoPenaltyDialog> {
                       ? () =>
                           Navigator.pop(context, {'islek': islek, 'hile': hile})
                       : null,
-                  child: Text(Localization.t('common.save')),
+                  child: Text(context.l10n.commonSave),
                 ),
               ),
             ],
