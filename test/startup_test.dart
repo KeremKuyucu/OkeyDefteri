@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
 import 'package:okey_defteri/services/ad_service.dart';
 import 'package:okey_defteri/services/settings_service.dart';
 import 'package:okey_defteri/services/telemetry_service.dart';
@@ -46,7 +47,13 @@ void main() {
     await SettingsService.init();
     final network = _HangingHttp();
     await HttpOverrides.runWithHttpOverrides(() async {
-      await TelemetryService.init().timeout(const Duration(seconds: 1));
+      TelemetryService.configure(
+        app: 'okey_defteri',
+        isEnabled: SettingsService.getTelemetryEnabled,
+        client: http.Client(),
+      );
+      TelemetryService.start();
+      unawaited(TelemetryService.appOpened());
       await Future<void>.delayed(const Duration(milliseconds: 100));
     }, network);
     expect(network.requests, 1);

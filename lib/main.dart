@@ -1,5 +1,4 @@
 import 'package:dynamic_color/dynamic_color.dart';
-import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -7,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'l10n/l10n.dart';
 import 'screens/home_screen.dart';
 import 'services/ad_service.dart';
+import 'services/auth_service.dart';
 import 'services/localization_service.dart';
 import 'services/purchase_service.dart';
 import 'services/settings_service.dart';
@@ -16,37 +16,22 @@ import 'theme/app_theme.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Global hata yakalama (Flutter UI & Framework hataları)
-  FlutterError.onError = (details) {
-    FlutterError.presentError(details);
-    TelemetryService.sendError(
-      event: 'flutter_uncaught_error',
-      message: details.exceptionAsString(),
-      stackTrace: details.stack,
-      metadata: {
-        'library': details.library,
-        if (details.context != null) 'context': details.context.toString(),
-      },
-    );
-  };
-
-  PlatformDispatcher.instance.onError = (error, stack) {
-    TelemetryService.sendError(
-      event: 'platform_uncaught_error',
-      message: error.toString(),
-      stackTrace: stack,
-    );
-    return true;
-  };
+  TelemetryService.configure(
+    app: 'okey_defteri',
+    isEnabled: SettingsService.getTelemetryEnabled,
+    userId: () => AuthService.currentUserId,
+  );
+  TelemetryService.captureErrors();
 
   await SettingsService.init();
+  TelemetryService.start();
   await PurchaseService.init();
   await AdService.init();
   await Supabase.initialize(
     url: 'https://brgwnlbgasameiuuoxte.supabase.co',
     publishableKey: 'sb_publishable_dYkNlqj0PL3jZsq2Kt0Yyg_pi1gyIdl',
   );
-  await TelemetryService.init();
+  TelemetryService.appOpened();
   Localization.init();
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
